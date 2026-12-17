@@ -5,7 +5,7 @@
  *   - chosen hotel on top (photo, price per night per room, "Total for 2 rooms · 2 nights: $720", Booked toggle,
  *     booking links, Change)
  *   - options: bundled research (App.data.hotelsFor) + server hotels near the stop (online only): first live prices for
- *     the stop's dates (/api/hotels/live, "Live prices · <provider> · updated N min ago"), else /api/hotels?bbox=;
+ *     the stop's dates (/api/hotels/live, "Live prices · <provider> · updated N min ago"), with /api/hotels?bbox= in parallel;
  *     merged and deduped by name (a live price replaces an older bundled one); two controls only: sort (Price / Rating / Closest) and max price per night
  *   - no list for the city: no sort/filter, just "Search on Booking.com" / "Google Hotels" (dates + guests filled in)
  *     and "＋ Add the hotel you booked": ONE field with place search (picking a place fills the name) + optional price
@@ -72,32 +72,39 @@
   /** Guests in one room: live prices are per room (the sheet multiplies by the room count, like Costs does). */
   const adultsPerRoom = (plan) => Math.min(12, Math.max(1, Math.ceil(travelersOf(plan) / roomsOf(plan))));
   const liveKey = (stay, plan) => [stay.lat, stay.lng, stay.checkin, stay.checkout, adultsPerRoom(plan), (plan.currency || "USD").toUpperCase()].join("|");
-  /** Hotels near the stop from the server (online only), in this order:
-   *  1. live prices for the stop's dates (/api/hotels/live: LiteAPI / Google Hotels / OpenStreetMap fallback), ~6 s max;
-   *  2. otherwise hotels the server already has around the stop (/api/hotels?bbox), ~4 s max.
-   *  Always settles, so the "Looking for hotels…" heading turns into the search links + "add your own" instead of
-   *  spinning forever. Failures are silent: the bundled list (if any) is still there. */
+  /** Hotels near the stop from the server (online only). Two requests run at the same time:
+   *  - hotels the server already has around the stop (/api/hotels?bbox), ~4 s max: settles the "Looking for hotels…"
+   *    heading quickly, so a slow or missing live provider never keeps people waiting;
+   *  - live prices for the stop's dates (/api/hotels/live: LiteAPI / Google Hotels / OpenStreetMap fallback), ~6 s max:
+   *    when they arrive they replace the nearby list ("Live prices · <provider> · updated N min ago").
+   *  Failures are silent: the bundled list (if any) is still there. */
   function fetchLive(stay, plan) {
     const key = liveKey(stay, plan);
     if (live[stay.id]?.key === key || !has(stay) || !/^https?:/.test(location.protocol)) return;
     const entry = live[stay.id] = { key, list: "loading", meta: null };
+    let gotLive = false, pending = 2;
     const settle = (list, meta) => {
       if (live[stay.id] !== entry) return;
       entry.list = Array.isArray(list) ? list : []; entry.meta = meta || null;
       if (sheetOn(stay)) App.sheets.refresh();
     };
-    const nearby = () => {
-      const dLat = 0.12, dLng = 0.12 / Math.max(0.2, Math.cos((stay.lat * Math.PI) / 180));
-      const bbox = [stay.lng - dLng, stay.lat - dLat, stay.lng + dLng, stay.lat + dLat].map((x) => x.toFixed(4)).join(",");
-      return getJSON(`/api/hotels?bbox=${bbox}`, NEARBY_TIMEOUT).then((j) => settle(Array.isArray(j) ? j : j?.hotels || j?.items || []));
-    };
-    if (!(stay.checkin && stay.checkout && stay.checkout > stay.checkin)) { nearby(); return; }
+    const done = () => { if (--pending === 0 && entry.list === "loading") settle([]); };
+    const dLat = 0.12, dLng = 0.12 / Math.max(0.2, Math.cos((stay.lat * Math.PI) / 180));
+    const bbox = [stay.lng - dLng, stay.lat - dLat, stay.lng + dLng, stay.lat + dLat].map((x) => x.toFixed(4)).join(",");
+    getJSON(`/api/hotels?bbox=${bbox}`, NEARBY_TIMEOUT).then((j) => {
+      if (!gotLive) settle(Array.isArray(j) ? j : j?.hotels || j?.items || []);
+      done();
+    });
+    if (!(stay.checkin && stay.checkout && stay.checkout > stay.checkin)) { done(); return; }
     const qs = new URLSearchParams({ lat: (+stay.lat).toFixed(5), lng: (+stay.lng).toFixed(5), radiusKm: "5", checkin: stay.checkin, checkout: stay.checkout,
       adults: String(adultsPerRoom(plan)), currency: (plan.currency || "USD").toUpperCase(), q: stay.name || "" });
     getJSON(`/api/hotels/live?${qs}`, LIVE_TIMEOUT).then((j) => {
-      if (!j?.hotels?.length) return nearby();
-      const list = j.hotels.map((h) => ({ ...h, pn: h.perNight ?? null, total: h.total ?? null, priceUsd: undefined }));
-      settle(list, { live: !!j.live, provider: j.provider, providerName: j.providerName, cachedAt: j.cachedAt });
+      if (j?.hotels?.length) {
+        gotLive = true;
+        const list = j.hotels.map((h) => ({ ...h, pn: h.perNight ?? null, total: h.total ?? null, priceUsd: undefined }));
+        settle(list, { live: !!j.live, provider: j.provider, providerName: j.providerName, cachedAt: j.cachedAt });
+      }
+      done();
     });
   }
   /** "Live prices · LiteAPI · updated 5 min ago" */
