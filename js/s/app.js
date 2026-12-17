@@ -163,6 +163,9 @@
   }
   function closeSheet(immediate) {
     if (!cur) return;
+    // Commit a field that's still being edited (its change/blur save) before the sheet goes away.
+    const ae = document.activeElement;
+    if (ae && cur.el.contains(ae) && typeof ae.blur === "function") ae.blur();
     const c = cur; cur = null;
     if (c.def.modal === false) document.body.classList.remove("s-sheet-nonmodal");
     try { c.def.onClose?.(c.args); } catch (e) { console.error(e); }

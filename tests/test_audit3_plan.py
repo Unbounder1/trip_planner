@@ -290,5 +290,7 @@ def test_suggestion_sentences_read_naturally(desktop, user):
     s = open_item(user, desktop, "Beijing Road")
     user.fill(tid(desktop, "item-time"), "19:00")
     desktop.keyboard.press("Escape")
+    # the item sheet saves on the next tick (so the plan never re-renders under a click): wait for it
+    desktop.wait_for_function("() => { const p = App.store.active(); return p.suggestions.some(x => x.type === 'edit_event' && x.status === 'open' && x.authorId === App.group.meId(p)); }", timeout=3000)
     txt = desktop.evaluate("() => { const p = App.store.active(); const s = p.suggestions.filter(x => x.type === 'edit_event' && x.status === 'open' && x.authorId === App.group.meId(p)).pop(); return App.plan.util.sentence(p, s); }")
     assert re.match(r"Bea suggests changing Beijing Road.*'s time to 7pm", txt), txt
