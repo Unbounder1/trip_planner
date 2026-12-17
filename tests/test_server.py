@@ -211,9 +211,11 @@ def test_join_with_a_code_from_home(server, maya, new_page):
     u = User(maya)
     create_trip(u, stops=[("Tokyo", 2)], start="2027-04-01")
     maya.wait_for_timeout(1500)
-    u.click(tid(maya, "invite-btn"))
-    code_el = tid(maya, "join-code")
-    expect(code_el).to_have_text(re.compile(r"^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$"), timeout=10000)
+    with u.budget("share a join code", 2):
+        u.click(tid(maya, "invite-btn"))
+        code_el = tid(maya, "join-code")
+        expect(code_el).to_have_text(re.compile(r"^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$"), timeout=10000)
+        u.click(maya.get_by_role("button", name="Copy code"))
     code = code_el.inner_text().strip()
     maya.keyboard.press("Escape")
 
@@ -221,9 +223,12 @@ def test_join_with_a_code_from_home(server, maya, new_page):
     signup(sam, server, "Sam")
     expect(tid(sam, "home")).to_be_visible(timeout=10000)
     sam.keyboard.press("Escape")
-    sam.get_by_role("button", name=re.compile(r"join a trip", re.I)).first.click()
-    sam.get_by_role("textbox").last.fill(code.lower())       # any case, with the dash
-    sam.keyboard.press("Enter")
-    expect(sam.get_by_text(re.compile(r"invited you", re.I)).first).to_be_visible(timeout=10000)
-    tid(sam, "join-accept").click()
-    expect(tid(sam, "trip-name")).to_have_value(re.compile("Tokyo"), timeout=10000)
+    s = User(sam)
+    with s.budget("join a trip with a code", 3):
+        s.click(sam.get_by_role("button", name=re.compile(r"join a trip", re.I)).first)
+        box = sam.get_by_role("textbox").last
+        box.fill(code.lower())                 # any case, with the dash
+        s.key("Enter")                         # typing + Enter = one action
+        expect(sam.get_by_text(re.compile(r"invited you", re.I)).first).to_be_visible(timeout=10000)
+        s.click(tid(sam, "join-accept"))
+        expect(tid(sam, "trip-name")).to_have_value(re.compile("Tokyo"), timeout=10000)

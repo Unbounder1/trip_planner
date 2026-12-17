@@ -82,10 +82,11 @@ def test_live_guide_for_a_city_without_bundled_guide(guide_server, upstream, new
     stop = tid(page, "stop").filter(has_text="Lisbon").first
     expect(stop.locator(".sp-stop-photo").first).to_have_attribute("style", re.compile(re.escape(upstream.base) + "/img/"), timeout=8000)
 
-    user.click(stop.get_by_test_id("guide-link"))
-    s = sheet(page)
-    expect(s).to_be_visible()
-    expect(s.get_by_text("Belém Tower").first).to_be_visible(timeout=8000)
+    with user.budget("see things to do and food for any city", 1):
+        user.click(stop.get_by_test_id("guide-link"))
+        s = sheet(page)
+        expect(s).to_be_visible()
+        expect(s.get_by_text("Belém Tower").first).to_be_visible(timeout=8000)
     expect(s).to_contain_text("Places")
     expect(s).to_contain_text("Food")
     expect(s).to_contain_text("Cervejaria Ramiro")          # OpenStreetMap restaurant
