@@ -1,0 +1,612 @@
+{
+ "stayId": "zhangjiajie-city",
+ "city": "Zhangjiajie City",
+ "updatedAt": "2026-12-17T00:00:00Z",
+ "tagline": "Tianmen Mountain's Heaven's Gate, then New Year's Eve in town",
+ "summary": "Zhangjiajie city (Yongding District) is the transport hub of the region, about 40 minutes south of Wulingyuan, at the foot of Tianmen Mountain. The stay is one night: New Year's Eve on Tianmen Mountain and in the old town, then a morning train to Guangzhou on Jan 1.\n\nImportant change for 2026: the famous 7.5 km city-centre cableway has been out of service since 13 Oct 2026 (its upper section since Nov 2025), so Routes A and B are suspended with no reopening date. Only Route C runs: a free shuttle from the city cableway station to the Mountain Gate, the Tianmen Cave Express Cableway up, a short walk, the 999 steps or an escalator to Heaven's Gate (Tianmen Cave), then 7 tunnel escalators to the summit. You go back down the same way. You lose the long cable ride and the 99-bend road, but the cave, the summit cliff walks and the glass skywalks are all still reachable.\n\nIn late December the summit (about 1,500 m) is around or below 0 °C, often in cloud, and rime ice was already reported there on 10 Dec 2026. Expect bigger crowds on Dec 31 because the New Year holiday starts Jan 1. Evenings are for Tujia food and the lit-up Dayong Ancient City / 72 Wonder Tower area.",
+ "weather": {
+  "summary": "City about 3–10 °C, often grey and damp. Tianmen summit (about 1,500 m) around −3 to 4 °C, often in cloud, with rime ice or snow possible (rime ice was reported on 10 Dec 2026). Skywalks and the 999 steps can close for ice.",
+  "highC": 10,
+  "lowC": 3,
+  "daylight": "about 07:25–17:50",
+  "packing": [
+   "Warm layers, hat and gloves for the summit",
+   "Shoes with good grip",
+   "Passports (Tianmen tickets and the train are real-name)",
+   "Power bank",
+   "Snacks and water for the summit and the 5–6 h train on Jan 1"
+  ]
+ },
+ "gettingAround": "The city is compact. The Tianmen Mountain cableway lower station (ticket office, free Route C shuttle) is next to Zhangjiajie railway station, and Dayong Ancient City / 72 Wonder Tower are about 1–1.5 km north. Didi works well; standard cars take 4, so book a 6-seat car (商务六座) or two cars. Typical short ride CNY 10–20. Zhangjiajie West (high-speed station, where trains to Guangzhou leave) is about 7–8 km north of the centre: 20–25 min by car, about CNY 25–40.",
+ "arrival": "From Wulingyuan: about 35–40 km by expressway, 40–50 min by Didi (about CNY 120–180 for a 6-seat car, estimate). For Dec 31, drive straight to a hotel near the Tianmen cableway / railway station, drop bags, and walk to the cableway lower station for the free shuttle.",
+ "neighborhoods": [
+  {
+   "name": "Tianmen cableway / railway station area",
+   "why": "Best base for one night: walk to the Route C shuttle on Dec 31, 20–25 min to Zhangjiajie West on Jan 1, many restaurants.",
+   "lat": 29.111,
+   "lng": 110.48
+  },
+  {
+   "name": "Dayong Ancient City / 72 Wonder Tower / Huilong Rd",
+   "why": "Livelier evening area with food streets (Nanmenkou) and lit-up buildings; about 1.5 km north of the cableway station.",
+   "lat": 29.124,
+   "lng": 110.483
+  }
+ ],
+ "mustKnow": [
+  "Tianmen Mountain: ONLY Route C is running (city cableway suspended since 13 Oct 2026, no reopening date). Do not buy Route A/B or 'one-way route 1/2' tickets. Price is still CNY 288.",
+  "Book Tianmen with passports 1–3 days ahead (earlier for Dec 31): official WeChat channel, Trip.com or Klook. It's a real-name, timed-entry ticket; carry original passports.",
+  "Hours since 13 Oct 2026: ticket sales 07:30–16:00, services from 08:00, last entry 16:00. Aim for the shuttle around 08:30–09:00.",
+  "Extras: Heaven's Gate escalator CNY 32 up (down is free), summit forest cable car CNY 25 one way, glass-skywalk shoe covers CNY 5–10.",
+  "The East Line glass walkway closed for maintenance in May 2026; current status unverified. The West Line skywalk and Ghost Valley plank road are the usual alternatives. Any skywalk can close for ice.",
+  "Tianmen Cave Express Cableway has short maintenance stops (e.g. 8–12 Oct 2026). Check the day-of notice on the official WeChat account.",
+  "Jan 1 train: tickets go on sale Dec 18 at 16:30 Beijing time; it is the first day of the New Year holiday, so book the moment sales open and keep a waitlist (候补) as backup.",
+  "New Year's Eve: no official 2026–27 countdown event was found (unverified). Dayong Ancient City (free entry since its July 2026 relaunch) and 72 Wonder Tower are the likely crowds; keep it modest given the early train.",
+  "Restaurants right at the cableway station are hit-and-miss and touristy; check prices and reviews first.",
+  "Tell restaurants 微辣 (mild) or 不辣 (not spicy) if needed: Xiangxi food is oily, salty and spicy."
+ ],
+ "places": [
+  {
+   "name": "Tianmen Mountain",
+   "category": "nature",
+   "summary": "A 1,518 m mountain above the city with Tianmen Cave (Heaven's Gate), a 131 m-high natural arch, plus cliff plank roads and glass skywalks on the summit. Only Route C runs in winter 2026–27.",
+   "whyGo": "Heaven's Gate and the cliff-edge walks are the signature sights of the city.",
+   "duration": "6–7 h door to door (Route C)",
+   "bestTime": "Shuttle by 08:30–09:00; up before the 10:00 crowds",
+   "tips": "Flow: free shuttle from city cableway station → Mountain Gate → Tianmen Cave Express Cableway → Fuyuan walkway → 999 steps or escalator (CNY 32) → Tianmen Cave → 7 tunnel escalators → summit. Return the same way (escalator down is free). About 0.5–1 km more walking than old Route A.",
+   "ticket": "CNY 288 (Route C combo); extras CNY 32 / 25 / 5–10",
+   "priceUsd": 41,
+   "hours": "Ticket sales 07:30–16:00, services from 08:00, last entry 16:00 (from 13 Oct 2026)",
+   "lat": 29.0499,
+   "lng": 110.4789,
+   "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Tianmen_38330-Zhangjiajie_%2849047525877%29.jpg/960px-Tianmen_38330-Zhangjiajie_%2849047525877%29.jpg",
+   "url": "https://www.zhangjiajieguide.com/travel-notices/tianmen-mountain-cableway-suspension.html"
+  },
+  {
+   "name": "Tianmen Mountain cableway station (Route C shuttle)",
+   "category": "transit",
+   "summary": "Lower station of the suspended city cableway, next to Zhangjiajie railway station. The ticket office and customer service are still open and the free Route C shuttle to the Mountain Gate leaves from here.",
+   "whyGo": "Start point for Tianmen on Dec 31.",
+   "duration": "20–30 min shuttle",
+   "bestTime": "08:30–09:00",
+   "tips": "Collect/verify tickets here with passports.",
+   "ticket": "Shuttle free",
+   "priceUsd": 0,
+   "hours": "From about 07:30",
+   "lat": 29.1143,
+   "lng": 110.4788,
+   "url": "https://www.zhangjiajieguide.com/travel-notices/tianmen-mountain-cableway-suspension.html"
+  },
+  {
+   "name": "Tianmen Cave (Heaven's Gate)",
+   "category": "nature",
+   "summary": "A huge natural arch high in the cliff, reached by 999 steps from Tianmen Cave Square or by the paid escalator.",
+   "whyGo": "The iconic photo; in cloud, the arch looms out of the mist.",
+   "duration": "45–60 min",
+   "bestTime": "Morning",
+   "tips": "999 steps take 30–45 min and can close for ice; the escalator is CNY 32 up, free down.",
+   "ticket": "Included (escalator CNY 32)",
+   "priceUsd": 0,
+   "hours": "With the mountain",
+   "lat": 29.056,
+   "lng": 110.48,
+   "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Tianmen_38330-Zhangjiajie_%2849047525877%29.jpg/960px-Tianmen_38330-Zhangjiajie_%2849047525877%29.jpg",
+   "url": "https://www.chinadiscovery.com/hunan/zhangjiajie/tianmen-mountain/visiting-routes.html"
+  },
+  {
+   "name": "Tianmen summit glass skywalks & plank roads",
+   "category": "experience",
+   "summary": "Cliff-hugging walkways along the summit: Panlong Cliff glass walk, West Line glass skywalk and Ghost Valley plank road (East Line glass walkway closed for maintenance in May 2026, status unverified).",
+   "whyGo": "The 'walk on air' experience, 1,400 m up.",
+   "duration": "2–3 h for the summit loop",
+   "bestTime": "Late morning, when cloud often lifts",
+   "tips": "Shoe covers CNY 5–10. Closed if icy. The forest cable car to Tianmen Temple (CNY 25) saves a long walk.",
+   "ticket": "Included; shoe covers CNY 5–10",
+   "priceUsd": 1,
+   "hours": "Daylight",
+   "lat": 29.0497,
+   "lng": 110.4735,
+   "url": "https://www.hunantoday.cn/news/xhn/202605/32651190.html"
+  },
+  {
+   "name": "Tianmen Mountain Temple",
+   "category": "sight",
+   "summary": "Rebuilt Buddhist temple at the western end of the summit.",
+   "whyGo": "Quiet end point of the summit loop.",
+   "duration": "30 min",
+   "bestTime": "Midday",
+   "tips": "Reach it by the summit forest cable car (CNY 25 one way) or on foot.",
+   "ticket": "Included",
+   "priceUsd": 0,
+   "hours": "Daylight",
+   "lat": 29.0407,
+   "lng": 110.478,
+   "url": "https://www.chinadiscovery.com/hunan/zhangjiajie/tianmen-mountain/visiting-routes.html"
+  },
+  {
+   "name": "Dayong Ancient City",
+   "category": "sight",
+   "summary": "A rebuilt 'ancient town' quarter of Tujia-style streets, shops and performances in central Yongding; relaunched as a youth/nightlife district in July 2026 with free entry.",
+   "whyGo": "Easiest place for a New Year's Eve stroll and snacks.",
+   "duration": "1–2 h",
+   "bestTime": "Evening, lit up",
+   "tips": "Free entry (per July 2026 relaunch reports). NYE events unverified.",
+   "ticket": "Free",
+   "priceUsd": 0,
+   "hours": "Evenings, roughly until 22:00 (unverified)",
+   "lat": 29.1227,
+   "lng": 110.4806,
+   "url": "https://m.tech.china.com/hea/articles/20260710/202607101914030.html"
+  },
+  {
+   "name": "72 Wonder Tower",
+   "category": "sight",
+   "summary": "Huge stilted-building (diaojiaolou) style complex by the river, said to be the tallest of its kind, lit up at night with shops and food.",
+   "whyGo": "Spectacular night photos close to Dayong Ancient City.",
+   "duration": "1 h",
+   "bestTime": "After dark",
+   "tips": "Walk around outside for free; inside attractions may charge.",
+   "ticket": "Free to walk around (inside extras vary)",
+   "priceUsd": 0,
+   "hours": "Evenings (unverified)",
+   "lat": 29.1245,
+   "lng": 110.484,
+   "url": "https://www.travelchinaguide.com/cityguides/hunan/zhangjiajie/best-restaurants.htm"
+  },
+  {
+   "name": "Tujia Folk Custom Park",
+   "category": "museum",
+   "summary": "Theme park of Tujia architecture, crafts and song-and-dance shows in the west of the city.",
+   "whyGo": "Indoor-ish backup if Tianmen is closed by ice.",
+   "duration": "2 h",
+   "bestTime": "Daytime",
+   "tips": "Check winter show times; ticket price unverified.",
+   "ticket": "Unverified",
+   "priceUsd": null,
+   "hours": "About 08:00–18:00 (unverified)",
+   "lat": 29.1275,
+   "lng": 110.4582,
+   "url": null
+  },
+  {
+   "name": "Zhangjiajie West Station",
+   "category": "transit",
+   "summary": "High-speed station north of the city for trains to Guangzhou.",
+   "whyGo": "Departure on Jan 1.",
+   "duration": "Arrive 45–60 min early",
+   "bestTime": "08:05–08:15 for G6115",
+   "tips": "Passport check + security queue; holiday crowds. Buy lunch for the train here or before.",
+   "ticket": "G6115 2nd class about US$77; T6095 about US$82",
+   "priceUsd": 77,
+   "hours": "Station opens early morning",
+   "lat": 29.1714,
+   "lng": 110.458,
+   "url": "https://www.trip.com/trains/china/route/zhangjiajie-to-guangzhou/"
+  }
+ ],
+ "food": [
+  {
+   "name": "Zhaisao Dangjia",
+   "localName": "寨嫂当家",
+   "cuisine": "Tujia home cooking",
+   "price": "$",
+   "area": "Huatiancheng, Xingmin Rd (also a Tianmen cableway branch)",
+   "summary": "Locals' favourite for fast, authentic Tujia dishes; good value for a group.",
+   "mustOrder": [
+    "秘制三下锅 three-pot",
+    "寨嫂钵子鸡 crock chicken",
+    "乡村土猪肉 country pork stir-fry",
+    "牛腩炖扁豆 brisket with beans"
+   ],
+   "lat": 29.117,
+   "lng": 110.477,
+   "hours": "About 10:30–21:30 (unverified)",
+   "tips": "About CNY 50 pp. Coordinates approximate: search the Chinese name in Amap."
+  },
+  {
+   "name": "Gongpopo Tujia Kitchen",
+   "localName": "龚婆婆土厨",
+   "cuisine": "Tujia",
+   "price": "$",
+   "area": "About 900 m south of the Tianmen cableway lower station",
+   "summary": "Homestyle Tujia kitchen with both spicy and milder dishes; close to the cableway hotels.",
+   "mustOrder": [
+    "砂锅口味猪脚 clay-pot pig's trotters",
+    "三下锅 three-pot",
+    "外婆菜炒蛋 grandma's veg with egg"
+   ],
+   "lat": 29.1062,
+   "lng": 110.479,
+   "hours": "Unverified",
+   "tips": "About CNY 50 pp. Coordinates approximate."
+  },
+  {
+   "name": "Yixinyuan Private Kitchen",
+   "localName": "颐馨源私房菜",
+   "cuisine": "Tujia / Hunan",
+   "price": "$",
+   "area": "About 1 km northwest of Zhangjiajie railway station",
+   "summary": "Broad menu of stir-fries, cold dishes and hotpot; Tujia three-pot is the draw.",
+   "mustOrder": [
+    "土家三下锅 three-pot",
+    "干锅岩骨鱼 dry-pot rock fish",
+    "养生一锅鲜 meatball & veg soup"
+   ],
+   "lat": 29.1135,
+   "lng": 110.4745,
+   "hours": "Unverified",
+   "tips": "About CNY 48 pp. Coordinates approximate."
+  },
+  {
+   "name": "Fuzhengyi Sanxiaguo",
+   "localName": "富正毅三下锅",
+   "cuisine": "Tujia three-pot",
+   "price": "$",
+   "area": "Near Dayong Ancient City / 72 Wonder Tower",
+   "summary": "Ctrip's #1-ranked local snack/three-pot chain; ideal NYE dinner before strolling the old town.",
+   "mustOrder": [
+    "三下锅 (肥肠/猪肚/牛肚) three-pot",
+    "土家腊肉 smoked bacon",
+    "酸辣椒炒肉 sour-chilli pork"
+   ],
+   "lat": 29.1225,
+   "lng": 110.4795,
+   "hours": "Unverified",
+   "tips": "Expect a queue on Dec 31; go before 18:00. Coordinates approximate."
+  },
+  {
+   "name": "Yinxiang Lao Zaotai Sanxiaguo (Tianmen cableway branch)",
+   "localName": "印象老灶台三下锅(天门山索道店)",
+   "cuisine": "Tujia, wood-fired",
+   "price": "$$",
+   "area": "Tianmen cableway station area",
+   "summary": "Wood-fired Tujia cooking; spring-water boiled fish and three-pot. Convenient right after Tianmen.",
+   "mustOrder": [
+    "老灶泉水煮鱼 spring-water fish",
+    "三下锅 three-pot",
+    "土家酸鱼 Tujia sour fish"
+   ],
+   "lat": 29.1135,
+   "lng": 110.48,
+   "hours": "Unverified",
+   "tips": "About CNY 66 pp. Coordinates approximate."
+  },
+  {
+   "name": "Tujia Shi Mofang",
+   "localName": "土家食磨坊",
+   "cuisine": "Tujia",
+   "price": "$",
+   "area": "Dayong Rd",
+   "summary": "Cheap, cheerful Tujia dishes; good lunch or backup dinner.",
+   "mustOrder": [
+    "土家三下锅 three-pot",
+    "石磨豆腐 stone-mill tofu",
+    "腊肉 bacon"
+   ],
+   "lat": 29.118,
+   "lng": 110.481,
+   "hours": "Unverified",
+   "tips": "About CNY 37 pp. Coordinates approximate."
+  },
+  {
+   "name": "Nanmenkou Food Street",
+   "localName": "南门口",
+   "cuisine": "Hunan street food",
+   "price": "$",
+   "area": "No. 11 Huilong Rd, opposite Dayong Ancient City",
+   "summary": "About 37 stalls and branded snack shops: Changsha stinky tofu, Yueyang BBQ, skewers, sugar-oil cakes.",
+   "mustOrder": [
+    "臭豆腐 stinky tofu",
+    "烧烤 BBQ skewers",
+    "糖油粑粑 sugar-oil rice cakes"
+   ],
+   "lat": 29.1255,
+   "lng": 110.486,
+   "hours": "Late afternoon to late night",
+   "tips": "Good NYE grazing; go early-evening before the crowds. Coordinates approximate."
+  },
+  {
+   "name": "Hourong Street night market",
+   "localName": "后溶街",
+   "cuisine": "Night market",
+   "price": "$",
+   "area": "Ziwu Rd",
+   "summary": "Big local 'night canteen' with 100+ vendors of snacks from across China.",
+   "mustOrder": [
+    "凉面 cold noodles",
+    "烤串 skewers",
+    "米豆腐 rice tofu"
+   ],
+   "lat": 29.13,
+   "lng": 110.484,
+   "hours": "Evening to late",
+   "tips": "Cash-light: WeChat/Alipay everywhere. Coordinates approximate."
+  },
+  {
+   "name": "Zhunaoke Liangmian (Nanzheng St)",
+   "localName": "猪脑壳凉面(南正街店)",
+   "cuisine": "Noodles",
+   "price": "$",
+   "area": "Nanzheng St near 72 Wonder Tower",
+   "summary": "High-rated local cold-noodle shop; a quick breakfast or snack.",
+   "mustOrder": [
+    "凉面 cold noodles",
+    "米粉 rice noodles"
+   ],
+   "lat": 29.1235,
+   "lng": 110.482,
+   "hours": "Morning to evening (unverified)",
+   "tips": "About CNY 20 pp. Coordinates approximate."
+  },
+  {
+   "name": "Tianmen summit restaurants",
+   "localName": "天门山山顶餐厅",
+   "cuisine": "Canteen / snacks",
+   "price": "$$",
+   "area": "Tianmen Mountain summit (near the escalator exit and temple)",
+   "summary": "Simple canteens and snack kiosks on the summit: noodles, rice dishes, hot drinks.",
+   "mustOrder": [
+    "热米粉 hot rice noodles",
+    "烤红薯 roasted sweet potato"
+   ],
+   "lat": 29.051,
+   "lng": 110.479,
+   "hours": "Roughly 10:00–15:00 (winter, unverified)",
+   "tips": "Pricey; bring snacks as backup. Location approximate."
+  }
+ ],
+ "schedule": [
+  {
+   "date": "2026-12-31",
+   "title": "Tianmen Mountain (Route C) and New Year's Eve",
+   "summary": "Arrive from Wulingyuan, drop bags, ride the shuttle and express cableway to Heaven's Gate and the summit skywalks, then a Tujia dinner and a low-key NYE stroll in Dayong Ancient City.",
+   "items": [
+    {
+     "start": "08:20",
+     "end": "08:40",
+     "type": "hotel",
+     "title": "Drop luggage at hotel near the cableway station",
+     "lat": 29.111,
+     "lng": 110.48,
+     "notes": "Early check-in rarely available; ask to store bags."
+    },
+    {
+     "start": "08:40",
+     "end": "09:00",
+     "type": "activity",
+     "title": "Tianmen ticket check at the city cableway station (passports)",
+     "place": "Tianmen Mountain cableway station (Route C shuttle)",
+     "lat": 29.1143,
+     "lng": 110.4788,
+     "cost": {
+      "amount": 288,
+      "currency": "CNY",
+      "usd": 41
+     }
+    },
+    {
+     "start": "09:00",
+     "end": "09:30",
+     "type": "travel",
+     "title": "Free shuttle to the Mountain Gate",
+     "notes": "About 20–30 min."
+    },
+    {
+     "start": "09:30",
+     "end": "10:00",
+     "type": "travel",
+     "title": "Tianmen Cave Express Cableway up",
+     "lat": 29.0618,
+     "lng": 110.4747,
+     "notes": "Then walk the Fuyuan walkway to Tianmen Cave Square."
+    },
+    {
+     "start": "10:00",
+     "end": "10:45",
+     "type": "activity",
+     "title": "999 steps (or escalator) to Heaven's Gate",
+     "place": "Tianmen Cave (Heaven's Gate)",
+     "lat": 29.056,
+     "lng": 110.48,
+     "notes": "Escalator CNY 32 up if the steps are icy or legs are tired.",
+     "cost": {
+      "amount": 32,
+      "currency": "CNY",
+      "usd": 5
+     }
+    },
+    {
+     "start": "10:45",
+     "end": "11:15",
+     "type": "travel",
+     "title": "7-section tunnel escalator to the summit"
+    },
+    {
+     "start": "11:15",
+     "end": "12:30",
+     "type": "activity",
+     "title": "Summit cliff walk: Panlong Cliff + West Line glass skywalk, Ghost Valley plank road",
+     "place": "Tianmen summit glass skywalks & plank roads",
+     "lat": 29.0497,
+     "lng": 110.4735,
+     "notes": "Shoe covers CNY 5–10. Closed if icy.",
+     "cost": {
+      "amount": 10,
+      "currency": "CNY",
+      "usd": 1
+     }
+    },
+    {
+     "start": "12:30",
+     "end": "13:15",
+     "type": "meal",
+     "title": "Lunch on the summit (or packed)",
+     "place": "Tianmen summit restaurants",
+     "lat": 29.051,
+     "lng": 110.479,
+     "cost": {
+      "amount": 50,
+      "currency": "CNY",
+      "usd": 7
+     }
+    },
+    {
+     "start": "13:15",
+     "end": "14:15",
+     "type": "activity",
+     "title": "Optional: forest cable car to Tianmen Mountain Temple",
+     "place": "Tianmen Mountain Temple",
+     "lat": 29.0407,
+     "lng": 110.478,
+     "notes": "CNY 25 one way; skip if fogged in.",
+     "cost": {
+      "amount": 25,
+      "currency": "CNY",
+      "usd": 4
+     }
+    },
+    {
+     "start": "14:15",
+     "end": "15:45",
+     "type": "travel",
+     "title": "Descend: tunnel escalators → free escalator down → Fuyuan walkway → express cableway",
+     "notes": "Allow extra time for NYE queues."
+    },
+    {
+     "start": "15:45",
+     "end": "16:15",
+     "type": "travel",
+     "title": "Shuttle back to city cableway station",
+     "place": "Tianmen Mountain cableway station (Route C shuttle)",
+     "lat": 29.1143,
+     "lng": 110.4788
+    },
+    {
+     "start": "16:15",
+     "end": "17:30",
+     "type": "hotel",
+     "title": "Check in, rest",
+     "lat": 29.111,
+     "lng": 110.48
+    },
+    {
+     "start": "17:30",
+     "end": "19:00",
+     "type": "meal",
+     "title": "NYE dinner: Fuzhengyi Sanxiaguo (or Zhaisao Dangjia)",
+     "place": "Fuzhengyi Sanxiaguo",
+     "lat": 29.1225,
+     "lng": 110.4795,
+     "notes": "Go before 18:00 to avoid queues.",
+     "cost": {
+      "amount": 60,
+      "currency": "CNY",
+      "usd": 8
+     }
+    },
+    {
+     "start": "19:00",
+     "end": "21:30",
+     "type": "nightlife",
+     "title": "Dayong Ancient City + 72 Wonder Tower lights, Nanmenkou snacks",
+     "place": "Dayong Ancient City",
+     "lat": 29.1227,
+     "lng": 110.4806,
+     "notes": "Free. Countdown events unverified."
+    },
+    {
+     "start": "21:30",
+     "end": "22:00",
+     "type": "travel",
+     "title": "Back to hotel (Didi, about CNY 10–15)",
+     "notes": "Optional midnight countdown, but tomorrow starts at 06:45."
+    }
+   ]
+  },
+  {
+   "date": "2027-01-01",
+   "title": "Morning train to Guangzhou",
+   "summary": "Early breakfast and checkout, 20–25 min to Zhangjiajie West, then G6115 09:05 (or T6095 09:42). First day of the holiday: allow extra time.",
+   "items": [
+    {
+     "start": "06:45",
+     "end": "07:20",
+     "type": "meal",
+     "title": "Breakfast: rice noodles / buns near the hotel",
+     "notes": "Buy lunch snacks for the 5–6 h train."
+    },
+    {
+     "start": "07:20",
+     "end": "07:35",
+     "type": "hotel",
+     "title": "Check out"
+    },
+    {
+     "start": "07:35",
+     "end": "08:05",
+     "type": "travel",
+     "title": "6-seat Didi to Zhangjiajie West",
+     "place": "Zhangjiajie West Station",
+     "lat": 29.1714,
+     "lng": 110.458,
+     "notes": "About 20–25 min, about CNY 25–40 per car.",
+     "cost": {
+      "amount": 8,
+      "currency": "CNY",
+      "usd": 1
+     }
+    },
+    {
+     "start": "08:05",
+     "end": "08:50",
+     "type": "travel",
+     "title": "Passport check, security, waiting hall",
+     "place": "Zhangjiajie West Station",
+     "lat": 29.1714,
+     "lng": 110.458,
+     "notes": "Gates close about 5 min before departure. For T6095 (09:42) everything can shift about 35 min later."
+    },
+    {
+     "start": "09:05",
+     "end": "14:10",
+     "type": "travel",
+     "title": "G6115 Zhangjiajie West → Guangzhou North",
+     "place": "Zhangjiajie West Station",
+     "notes": "2nd class about US$77. Alt: T6095 09:42 → 15:30 Guangzhou South. On sale Dec 18, 16:30.",
+     "cost": {
+      "amount": 547,
+      "currency": "CNY",
+      "usd": 77
+     }
+    }
+   ]
+  }
+ ],
+ "rainyDay": [
+  "If Tianmen is iced/closed: Tujia Folk Custom Park, or a long Tujia lunch and Dayong Ancient City",
+  "Indoor: 72 Wonder Tower shops and food halls",
+  "If only the skywalks are closed, Tianmen is still worth it for Heaven's Gate and the escalator ride"
+ ],
+ "budgetTips": [
+  "Climb the 999 steps instead of the CNY 32 escalator (free down anyway)",
+  "Skip the summit forest cable car (CNY 25) and walk if there's time",
+  "Eat at locals' places (Zhaisao Dangjia, Tujia Shi Mofang, about CNY 40–50 pp) rather than at the cableway plaza",
+  "Stay near the railway/cableway station to avoid extra taxis",
+  "Buy Tianmen on the official WeChat channel to avoid reseller markups (Trip.com/Klook are fine for English)"
+ ],
+ "sources": [
+  "https://www.zhangjiajieguide.com/travel-notices/tianmen-mountain-cableway-suspension.html",
+  "https://i.ifeng.com/c/8x6fWllxyWX",
+  "https://i.ifeng.com/c/8x1RVAwbJWG",
+  "https://www.chinadiscovery.com/hunan/zhangjiajie/tianmen-mountain/visiting-routes.html",
+  "https://www.hunantoday.cn/news/xhn/202605/32651190.html",
+  "https://m.gmw.cn/2026-12/11/content_1304593971.htm",
+  "https://www.klook.com/activity/6613",
+  "https://chinasurvivalkit.com/blog/zhangjiajie-national-forest-park-tickets",
+  "https://www.travelchinaguide.com/cityguides/hunan/zhangjiajie/best-restaurants.htm",
+  "https://gs.ctrip.com/html5/you/foods/23.html",
+  "https://m.tech.china.com/hea/articles/20260710/202607101914030.html",
+  "https://www.trip.com/trains/china/route/zhangjiajie-to-guangzhou/",
+  "https://www.openstreetmap.org (coordinates)"
+ ]
+}

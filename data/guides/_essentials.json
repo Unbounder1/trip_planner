@@ -1,0 +1,921 @@
+{
+  "updatedAt": "2026-12-17T05:35:28Z",
+  "sections": [
+    {
+      "id": "visa",
+      "title": "Visa & entry",
+      "icon": "🛂",
+      "summary": "US passports are still NOT on China's 30-day visa-free list (embassy FAQ updated Dec 8, 2026). This route can work without a visa as two separate 240-hour visa-free transits, but a 10-year L visa is the lower-risk option.",
+      "items": [
+        {
+          "title": "US citizens: no 30-day visa-free entry",
+          "body": "The Chinese Embassy in the US FAQ, updated December 2026, lists 49 countries that get 30 days visa-free (extended to Dec 31, 2028). The list includes the UK, Canada, France, Germany, Australia, Japan and South Korea. The United States is not on it. US passport holders therefore need either a visa or the 240-hour visa-free transit (TWV).",
+          "important": true,
+          "links": [
+            {
+              "label": "Embassy FAQ (Dec 2026)",
+              "url": "https://us.china-embassy.gov.cn/eng./lsfw/zj/notice/202412/t20241224_11516392.htm"
+            }
+          ]
+        },
+        {
+          "title": "This itinerary fits two separate 240-hour transits",
+          "body": "The 240-hour TWV covers US nationals going through mainland China to a third country or region. Hong Kong counts as a separate region. Leg A is US → Chengdu → (Zhangjiajie, Guangzhou) → leave via West Kowloon to Hong Kong on Jan 3. Leg B is Hong Kong → re-enter at West Kowloon on Jan 6 → (Shenzhen, Harbin, Shanghai) → fly PVG → US on Jan 13. In each leg the origin and destination differ, which the rule requires, and each leg is about 7 days. The clock starts at 00:00 the day after entry and allows 240 hours (10 days). Leg A only works if you enter on Dec 24 or later.",
+          "important": true,
+          "links": [
+            {
+              "label": "NIA: visa-free transit policies",
+              "url": "https://en.nia.gov.cn/n147418/n147463/c183412/content.html"
+            },
+            {
+              "label": "China Briefing port table & FAQ",
+              "url": "https://www.china-briefing.com/news/China-resumes-144-hour-visa-free-transit-policy-for-foreigners-who-can-apply/"
+            }
+          ]
+        },
+        {
+          "title": "Ports and permitted areas for each stop",
+          "body": "The following are all on the 65-port list. Chengdu Tianfu and Shuangliu airports cover 11 Sichuan cities. Zhangjiajie is in Hunan, which is covered province-wide. Guangzhou Baiyun, Shenzhen Bao'an and Hong Kong West Kowloon station (added Nov 2025) cover all of Guangdong. Harbin Taiping covers Harbin city only. Shanghai Pudong covers Shanghai. Since Dec 2024 you may cross between permitted areas in the 24 eligible provinces. In Heilongjiang the permitted area is Harbin city only, so do not add side trips to Yabuli or Snow Town (Xuexiang) on a TWV.",
+          "important": true,
+          "links": [
+            {
+              "label": "China Briefing port table",
+              "url": "https://www.china-briefing.com/news/China-resumes-144-hour-visa-free-transit-policy-for-foreigners-who-can-apply/"
+            }
+          ]
+        },
+        {
+          "title": "TWV must-haves at check-in and at the border",
+          "body": "Before you board, each traveler needs a confirmed, dated onward ticket to a third region. For leg A that is the Guangzhou → West Kowloon train ticket (on sale ~Dec 20). For leg B it is the PVG → US flight. You cannot enter on TWV and buy the onward ticket later. Request the 240-hour transit at the immigration counter, which may have a dedicated TWV lane. Airlines sometimes refuse boarding because staff are unfamiliar with TWV, so carry printouts of every onward ticket and hotel booking.",
+          "important": true,
+          "links": [
+            {
+              "label": "China Briefing FAQ",
+              "url": "https://www.china-briefing.com/news/China-resumes-144-hour-visa-free-transit-policy-for-foreigners-who-can-apply/"
+            }
+          ]
+        },
+        {
+          "title": "Safer alternative: 10-year L tourist visa",
+          "body": "US citizens normally receive a 10-year multiple-entry L visa. The reduced fee is $140, with $25 extra for express service, and it is valid through Dec 31, 2026. Embassy guidance says processing takes about 4 business days. A visa removes all port, area and onward-ticket risk and allows flexible changes, such as a side trip outside Harbin. With departure about 10 days away and holidays in between, getting an appointment in time is uncertain. Check your nearest visa center today.",
+          "important": false,
+          "links": [
+            {
+              "label": "Embassy fee notice",
+              "url": "https://us.china-embassy.gov.cn/eng./lsfw/zj/notice/202412/t20241227_11519914.htm"
+            }
+          ]
+        },
+        {
+          "title": "Online arrival card (mainland)",
+          "body": "Since Nov 20, 2025, foreigners can fill in the China arrival card online for free before landing. Official channels are the NIA web page, the NIA 12367 app, and WeChat or Alipay mini-programs. Paper cards and kiosks are still available at the port. Fake fee-charging sites exist, so use only the official link. You need a new card for each entry, which means once for Chengdu and again at West Kowloon.",
+          "important": true,
+          "links": [
+            {
+              "label": "Official NIA arrival card",
+              "url": "https://s.nia.gov.cn/ArrivalCardFillingPC/"
+            },
+            {
+              "label": "Shanghai gov notice",
+              "url": "https://english.shanghai.gov.cn/en-CustomsImmigration/20251112/c90227e252884a949f2091c37a0818ac.html"
+            }
+          ]
+        },
+        {
+          "title": "Hong Kong entry",
+          "body": "US passport holders can visit Hong Kong visa-free for up to 90 days. Hong Kong stopped issuing arrival and departure cards in Oct 2024, and you receive a landing slip instead, so keep it. At West Kowloon, mainland exit and Hong Kong entry are handled in the same building (co-location). Allow at least 30 minutes for immigration.",
+          "important": false,
+          "links": [
+            {
+              "label": "HK government: immigration clearance",
+              "url": "https://www.gov.hk/en/residents/immigration/control/clearance.htm"
+            }
+          ]
+        },
+        {
+          "title": "Other nationalities differ",
+          "body": "Passports from the UK, Canada, most of the EU, Australia, New Zealand, Japan and South Korea get 30 days visa-free with multiple entries (embassy FAQ). If anyone in the group holds one of those, they can skip TWV and visas. Passports such as India or the Philippines are not on the TWV list and need a visa. Check each traveler's passport individually. Passports must be valid for the whole stay, and 6+ months of validity is the safe rule.",
+          "important": false,
+          "links": [
+            {
+              "label": "Embassy FAQ",
+              "url": "https://us.china-embassy.gov.cn/eng./lsfw/zj/notice/202412/t20241224_11516392.htm"
+            },
+            {
+              "label": "NIA TWV country list",
+              "url": "https://en.nia.gov.cn/n147418/n147463/c183412/content.html"
+            }
+          ]
+        },
+        {
+          "title": "US travel advisory & exit bans",
+          "body": "The State Department rates mainland China and Hong Kong at Level 2 (Exercise increased caution). The main concerns are arbitrary law enforcement and exit bans. Enroll in STEP so the embassy can reach you. Avoid photographing military or police sites, and stay away from protests.",
+          "important": false,
+          "links": [
+            {
+              "label": "State Dept China advisory",
+              "url": "https://travel.state.gov/en/international-travel/travel-advisories/china.html"
+            },
+            {
+              "label": "STEP enrollment",
+              "url": "https://mytravel.state.gov/s/step"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "money",
+      "title": "Money & payments",
+      "icon": "💳",
+      "summary": "Mainland China runs on Alipay and WeChat Pay, and both now take US Visa/Mastercard. Hong Kong is card and Octopus friendly. Still carry some cash.",
+      "items": [
+        {
+          "title": "Set up Alipay at home (each person)",
+          "body": "Download Alipay (international version) and register with your US phone number. Add a Visa or Mastercard under Bank Cards, then complete passport identity verification. Test it with a small payment. Ask your bank to allow China transactions, and use cards with no foreign transaction fee. Payments of ¥200 or less have no Alipay fee, and payments above ¥200 carry a 3% fee on the full amount.",
+          "important": true,
+          "links": [
+            {
+              "label": "Trip.com Alipay guide 2026",
+              "url": "https://www.trip.com/guide/info/how-to-use-alipay.html"
+            }
+          ]
+        },
+        {
+          "title": "WeChat Pay as backup",
+          "body": "WeChat Pay also links foreign cards (Me → Services → Wallet → Cards). As of March 2026, WeChat Pay waives the 3% fee on foreign-card payments under ¥200. Some small vendors and mini-programs only take one of the two apps, so set up both. A new WeChat account may need a friend to verify it, so do this before the trip.",
+          "important": false,
+          "links": [
+            {
+              "label": "Beijing gov: WeChat fee waiver",
+              "url": "https://english.beijing.gov.cn/travellinginbeijing/essentials/inboundtourismfacilitationmeasures/202603/t20260326_4566766.html"
+            }
+          ]
+        },
+        {
+          "title": "Limits are fuzzy, so plan big payments",
+          "body": "Reported per-transaction limits for foreign cards range from about ¥6,000 to US$5,000, with annual caps around US$50,000. Sources conflict, and your bank's fraud system can also block payments. For large group bills such as hotels or tours, pay on Trip.com with a credit card instead.",
+          "important": false,
+          "links": [
+            {
+              "label": "mychina.guide: limits & fees",
+              "url": "https://mychina.guide/questions/foreigners-use-alipay-wechat-pay-china-international-credit-cards"
+            }
+          ]
+        },
+        {
+          "title": "Cash & ATMs",
+          "body": "Carry about ¥500–1,000 per person for cash-only rural stalls, Zhangjiajie village vendors, and payment app outages. Bank of China, ICBC and CCB ATMs most reliably accept US cards. Expect a local fee of about ¥15–30 plus your bank's fee. When the ATM asks, choose to be charged in CNY rather than USD, which avoids dynamic currency conversion (DCC). Cards like Schwab Debit refund ATM fees.",
+          "important": false,
+          "links": [
+            {
+              "label": "chinasurvivalkit: ATMs",
+              "url": "https://chinasurvivalkit.com/blog/china-atm-foreign-cards"
+            }
+          ]
+        },
+        {
+          "title": "Hong Kong: Octopus + cards",
+          "body": "Hong Kong takes Visa/Mastercard and Apple Pay almost everywhere, and the MTR accepts contactless cards at the gates. For an iPhone Octopus with a US card, use the 'Octopus for Tourists' app: HK$100 minimum value plus a HK$50 deposit, HK$3,000 cap, and refunds take 6–8 weeks. A physical Octopus can be bought at airport or MTR customer service. Alipay HK and WeChat Pay HK also work at many shops. The currency is HKD, not RMB.",
+          "important": false,
+          "links": [
+            {
+              "label": "Octopus for tourists (Apple Pay)",
+              "url": "https://www.octopus.com.hk/en/consumer/tourist/apple-pay/index.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "title": "Phone & internet",
+      "icon": "📶",
+      "summary": "Use US roaming or a travel eSIM with a Hong Kong or overseas exit, which routes around the Great Firewall. Do not rely on hotel Wi-Fi plus a VPN.",
+      "items": [
+        {
+          "title": "Best option: roaming or a travel eSIM",
+          "body": "US carrier roaming (T-Mobile, AT&T, Verizon) and most travel eSIMs (Airalo, Holafly, Trip.com, Nomad, etc.) route data through servers outside China. Google, WhatsApp and Instagram then generally work without a VPN. Choose a 'China + Hong Kong' plan and install it before departure. Get at least 1 GB/day per person, because maps and translation use a lot of data. Providers can change routing without notice, so keep one backup.",
+          "important": true,
+          "links": [
+            {
+              "label": "Trip.com: eSIM in China",
+              "url": "https://www.trip.com/guide/info/does-esim-work-in-china.html"
+            }
+          ]
+        },
+        {
+          "title": "What's blocked on Chinese Wi-Fi",
+          "body": "Google services (Gmail, Maps, Drive), WhatsApp, Instagram, Facebook, YouTube, X and most Western news sites are blocked on Chinese networks and hotel Wi-Fi. Download offline Google Maps and anything else you need before you go. Hong Kong has no firewall.",
+          "important": false,
+          "links": [
+            {
+              "label": "Trip.com: VPN guide",
+              "url": "https://www.trip.com/guide/phone/best-vpn-in-china.html"
+            }
+          ]
+        },
+        {
+          "title": "VPNs: legal grey zone",
+          "body": "Unauthorized VPNs are technically illegal in mainland China. Enforcement targets sellers and local companies, and there are no known cases of tourists being fined. VPNs also connect unreliably there. If you want one as a backup, install and test it in the US, because VPN sites and app store pages are blocked in China. Roaming or an eSIM is the low-risk choice.",
+          "important": false,
+          "links": [
+            {
+              "label": "Comparitech: VPN legality",
+              "url": "https://www.comparitech.com/blog/vpn-privacy/are-vpns-legal-in-china/"
+            }
+          ]
+        },
+        {
+          "title": "Keep SMS working",
+          "body": "Bank one-time codes, 12306, Didi and Alipay all send SMS to your US number. Keep your physical SIM active, or use dual-SIM with the eSIM for data and the US line for SMS. Turn off data roaming on the US line if your plan charges per MB.",
+          "important": true,
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "apps",
+      "title": "Apps to install",
+      "icon": "📱",
+      "summary": "Install and log into these at home over US Wi-Fi. Some need SMS verification and are hard to set up in China.",
+      "items": [
+        {
+          "title": "Alipay + WeChat",
+          "body": "Use these for payments, ride-hailing, translation and messaging with locals. Alipay has mini-programs for Didi, Trip.com, train tickets, metro QR codes (scan to ride in most cities) and food delivery. WeChat has photo and chat translation built in.",
+          "important": true,
+          "links": []
+        },
+        {
+          "title": "Amap (高德地图) or Apple Maps",
+          "body": "Google Maps is blocked and inaccurate in China. Amap has an English mode, accurate transit and walking routes, and can call taxis. Apple Maps uses Amap data in China and works well in English. For restaurant names, copy the Chinese characters into the search.",
+          "important": true,
+          "links": []
+        },
+        {
+          "title": "Didi (DiDi Rider / DiDi Greater China)",
+          "body": "This is the ride-hailing app, and it works in English with a US phone number and Visa/Mastercard. Didi is also available inside Alipay. Six-seat cars (六座 / '6-Seater') carry 5 people plus luggage. Availability varies by city and drops at peak times.",
+          "important": false,
+          "links": [
+            {
+              "label": "Trip.com: DiDi for foreigners",
+              "url": "https://www.trip.com/guide/transport/how-to-use-didi-in-china.html"
+            }
+          ]
+        },
+        {
+          "title": "Trip.com + Railway 12306",
+          "body": "Use Trip.com for trains, flights, hotels and attraction tickets. It has English support, takes US cards, and charges a small fee on trains. Railway 12306 is the official rail app with an English mode. You register with your passport, review can take time, and you need an SMS code. 12306 can sometimes book tickets that Trip.com shows as sold out.",
+          "important": false,
+          "links": [
+            {
+              "label": "Trip.com 12306 guide",
+              "url": "https://www.trip.com/guide/train/12306.html"
+            }
+          ]
+        },
+        {
+          "title": "Meituan / Dianping, translators, misc",
+          "body": "Dianping shows restaurant reviews (Chinese UI; WeChat or Alipay mini-programs are easier). Download offline Chinese in Google Translate before you go, or use Apple Translate, Pleco, or WeChat's camera translation. For Hong Kong, install MTR Mobile and Citymapper.",
+          "important": false,
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "trains",
+      "title": "Trains",
+      "icon": "🚄",
+      "summary": "Tickets are real-name and tied to your passport number. Get to the station 45–60 minutes early. Security works like an airport, but faster.",
+      "items": [
+        {
+          "title": "Passport = ticket",
+          "body": "Each ticket is bound to the passenger's passport number, and the name must match the passport MRZ (machine-readable lines). Foreign passports often will not open the automated gates, so use the staffed lane and show your passport. Every traveler must carry their own passport. A renewed passport with a new number will not match the ticket.",
+          "important": true,
+          "links": [
+            {
+              "label": "Trip.com: China train apps",
+              "url": "https://www.trip.com/guide/train/china-train-app.html"
+            }
+          ]
+        },
+        {
+          "title": "Timing at the station",
+          "body": "Arrive 45–60 minutes before departure: 60 for big stations like Guangzhou South and Chengdu East, and for cross-border West Kowloon. You pass ID check, then luggage X-ray, then find the waiting hall and gate number on the screen. Boarding closes about 5 minutes before departure. Liquids are allowed, but lighters and large power banks are restricted.",
+          "important": false,
+          "links": []
+        },
+        {
+          "title": "Cross-border trains (Guangzhou ↔ Hong Kong ↔ Shenzhen)",
+          "body": "At West Kowloon, Chinese and Hong Kong immigration are in the same building. Arrive at least 45 minutes early. These tickets go on sale about 14 days ahead, and holiday departures sell out.",
+          "important": true,
+          "links": [
+            {
+              "label": "MTR High Speed Rail",
+              "url": "https://www.highspeed.mtr.com.hk/en/"
+            }
+          ]
+        },
+        {
+          "title": "Luggage",
+          "body": "There is no checked luggage. Large suitcases go on racks at each end of the carriage or behind the last row. For 5 people, aim for one medium suitcase plus a daypack each. Book seats in the same coach, and at the end of the car if possible, to get rack space.",
+          "important": false,
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "hotels",
+      "title": "Hotels",
+      "icon": "🏨",
+      "summary": "Every hotel must register foreign guests with the police. Bring each passport to check-in.",
+      "items": [
+        {
+          "title": "Passport registration",
+          "body": "Mainland hotels scan every guest's passport and report it to the police (accommodation registration). The hotel's registration is how you comply with the TWV rules. Every guest must be present with their passport at check-in. A few budget or guesthouse properties still cannot accept foreigners, so confirm by message for small Wulingyuan inns.",
+          "important": true,
+          "links": [
+            {
+              "label": "China Briefing (registration rule)",
+              "url": "https://www.china-briefing.com/news/China-resumes-144-hour-visa-free-transit-policy-for-foreigners-who-can-apply/"
+            }
+          ]
+        },
+        {
+          "title": "Deposits & breakfast",
+          "body": "Mainland hotels often take a refundable deposit of ¥200–1,000 by Alipay or card. Rooms booked as '1 bed' may have a strict 2-person limit. Breakfast is usually a per-person add-on.",
+          "important": false,
+          "links": []
+        },
+        {
+          "title": "Rooms for 5",
+          "body": "Common setups are two twin or double rooms plus one single, or a family or triple room plus a double. Hong Kong rooms are very small, so check the square meters, and consider a service apartment for 5.",
+          "important": false,
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "title": "Health & safety",
+      "icon": "🩺",
+      "summary": "China is very safe for tourists. The main risks are cold, traffic and scams.",
+      "items": [
+        {
+          "title": "Travel insurance",
+          "body": "US health plans (including Medicare) generally do not pay overseas. Buy travel medical insurance with evacuation cover. International clinics expect payment up front and you claim reimbursement later. Hospitals in big cities have VIP or international wings.",
+          "important": true,
+          "links": []
+        },
+        {
+          "title": "Pharmacies & meds",
+          "body": "Pharmacies (药店, green cross) are everywhere and stock common medicines. Brand names differ, and some foreign drugs (strong cold medicine, sleep aids) are not sold. Bring prescriptions in original packaging with a doctor's note. Pack Pepto, Imodium, ibuprofen and cold medicine.",
+          "important": false,
+          "links": []
+        },
+        {
+          "title": "Water & food",
+          "body": "Do not drink mainland tap water. Use bottled water or the hotel kettle. Hong Kong tap water is officially safe. Busy restaurants with high turnover are the safest bet. Szechuan food is very spicy, so ask for 不辣 or 微辣.",
+          "important": false,
+          "links": []
+        },
+        {
+          "title": "Scams",
+          "body": "In the tea-house or art-student scam, friendly 'students' invite you to a tea ceremony and the bill comes to ¥1,000s. Decline. Use Didi or metered taxis and refuse unmetered drivers at stations and airports. Watch for fake 'official' arrival card websites that charge a fee.",
+          "important": true,
+          "links": []
+        },
+        {
+          "title": "Traffic",
+          "body": "Silent e-scooters use the sidewalks, and cars turning right do not stop for pedestrians. Look both ways even on green.",
+          "important": false,
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "title": "Weather & packing",
+      "icon": "🧥",
+      "summary": "This trip spans about 45 °C of temperature range. Harbin averages −13 °C highs and −25 °C lows, while Guangzhou and Hong Kong sit around 12–19 °C. Pack in layers.",
+      "items": [
+        {
+          "title": "Expected temperatures",
+          "body": "Typical January ranges: Harbin −25 to −13 °C, sometimes below −30 °C at night. Zhangjiajie 0–8 °C, damp, with possible ice on mountain tops. Chengdu 3–10 °C and grey. Guangzhou 10–19 °C. Hong Kong 14–19 °C. Shenzhen is similar to Hong Kong. Shanghai 1–8 °C, damp and windy.",
+          "important": false,
+          "links": [
+            {
+              "label": "CurrentResults: China January temps",
+              "url": "https://www.currentresults.com/Weather/China/temperature-january.php"
+            }
+          ]
+        },
+        {
+          "title": "Layered packing list",
+          "body": "Bring thermal base layers (2 sets), a fleece or down mid-layer, and a windproof shell for everyone. For Harbin, add a long down parka rated to −30 °C (or rent or buy locally, which is cheap in Harbin), insulated waterproof boots with good grip, wool socks, a balaclava or neck gaiter, a hat that covers the ears, and liner gloves under mittens. Add chemical hand warmers (暖宝宝, sold everywhere) and sunglasses for snow glare. For the south, pack light layers and a compact umbrella.",
+          "important": true,
+          "links": []
+        },
+        {
+          "title": "Cold kills batteries",
+          "body": "At −20 °C phones can shut down within minutes. Keep them in an inner pocket, carry a power bank (under 20,000 mAh, CCC-marked for domestic flights), and use touch-screen gloves.",
+          "important": true,
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "etiquette",
+      "title": "Etiquette & tipping",
+      "icon": "🙏",
+      "summary": "There is no tipping in the mainland. Hong Kong adds a 10% service charge.",
+      "items": [
+        {
+          "title": "Tipping",
+          "body": "Tipping is not expected in mainland China and can confuse people. Private tour guides and drivers are the exception, where ¥50–100/day is appreciated. Hong Kong restaurants add a 10% service charge, and rounding up taxi fares is normal.",
+          "important": false,
+          "links": []
+        },
+        {
+          "title": "Dining",
+          "body": "Dishes are shared family-style. Do not stick chopsticks upright in rice. Call the staff or use the table QR code to order and pay, which is common now and can be translated in the WeChat or Alipay camera. Splitting the bill at the table is unusual, so one person pays and the group settles up later.",
+          "important": false,
+          "links": []
+        },
+        {
+          "title": "Manners",
+          "body": "Queues can be loose, so hold your ground politely. Avoid political topics, and do not photograph people at checkpoints or soldiers. Take shoes off in homes. Keep your voice down on Hong Kong MTR trains. No eating or drinking on the Hong Kong MTR (fines).",
+          "important": false,
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "title": "Power plugs & voltage",
+      "icon": "🔌",
+      "summary": "Both use 220 V. Mainland China takes US flat 2-pin plugs. Hong Kong uses British 3-pin (Type G).",
+      "items": [
+        {
+          "title": "Mainland China",
+          "body": "220 V, 50 Hz. Sockets accept Type A (US flat 2-pin), Type C and Type I (angled 3-pin). Phone and laptop chargers are 100–240 V and work directly. US hair dryers and straighteners (110 V only) will burn out, so use the hotel dryer.",
+          "important": false,
+          "links": []
+        },
+        {
+          "title": "Hong Kong",
+          "body": "220 V, 50 Hz, Type G (UK 3-pin). Bring a universal adapter or two. Hotels often lend them, and 7-Eleven sells them.",
+          "important": false,
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "holidays",
+      "title": "Holidays & crowds",
+      "icon": "🎆",
+      "summary": "The 2027 New Year holiday is Fri Jan 1 – Sun Jan 3 (State Council notice, Nov 5, 2026). Your Jan 1 train and Jan 3 crossing land right in it.",
+      "items": [
+        {
+          "title": "New Year holiday Jan 1–3, 2027",
+          "body": "Three days off with no make-up working day, per the State Council notice. Expect full trains on Jan 1 (Zhangjiajie → Guangzhou), crowded sights, and a big return rush on Jan 3. Book trains the moment they go on sale, about 15 days ahead on 12306.",
+          "important": true,
+          "links": [
+            {
+              "label": "State Council 2027 holiday notice",
+              "url": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm"
+            }
+          ]
+        },
+        {
+          "title": "Dec 31 at Tianmen Mountain",
+          "body": "New Year's Eve and Day draw domestic crowds. Book Tianmen tickets with a time slot early, and arrive at opening time.",
+          "important": false,
+          "links": []
+        },
+        {
+          "title": "Harbin festival weekend",
+          "body": "Harbin Ice and Snow World is busiest on weekends and around the early-January festival opening. Your Sat Jan 9 there will be crowded, so arrive early. Shanghai is calm after the holiday. Chinese New Year 2027 is Feb 6, well after this trip.",
+          "important": false,
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "group",
+      "title": "Group logistics (5 people)",
+      "icon": "👥",
+      "summary": "Order 6-seat cars, settle bills in one app, and book rooms as 2+2+1.",
+      "items": [
+        {
+          "title": "Getting around as 5",
+          "body": "A normal Didi or taxi carries 4 passengers. Order a 6-seater (六座商务) through Didi, or split into 2 cars and share live locations. In Hong Kong, use the MTR, or a Uber XL or 'HK taxi 5-seater'. Red Hong Kong taxis officially take 4–5 depending on the vehicle.",
+          "important": true,
+          "links": [
+            {
+              "label": "Trip.com DiDi guide",
+              "url": "https://www.trip.com/guide/transport/how-to-use-didi-in-china.html"
+            }
+          ]
+        },
+        {
+          "title": "Splitting money",
+          "body": "Have one person pay meals and taxis, and log everything in Splitwise (works offline, syncs over the eSIM). Settle in USD at the end through Venmo or Zelle. Alipay's 'AA' split works best between Chinese accounts, so do not count on it for foreign cards.",
+          "important": false,
+          "links": []
+        },
+        {
+          "title": "Rooms 2+2+1",
+          "body": "Book two twin or double rooms plus a single, or one family room plus a double. Make sure every guest is listed, because hotels register each passport. Spread connecting or adjacent room requests.",
+          "important": false,
+          "links": []
+        },
+        {
+          "title": "Shared documents",
+          "body": "Keep one shared folder (offline copies) with passport scans, all tickets, hotel addresses in Chinese, and the insurance policy. Agree a meeting point in every station in case phones die in the cold.",
+          "important": false,
+          "links": []
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "when": "Now",
+      "task": "Decide each traveler's entry route: 240-hour transit (two legs) or a 10-year L visa. If visa, apply immediately ($140 reduced fee valid to Dec 31, 2026).",
+      "done": false
+    },
+    {
+      "when": "Now",
+      "task": "Confirm all passports are valid 6+ months with 2+ blank pages, and check every traveler's nationality and dual citizenship.",
+      "done": false
+    },
+    {
+      "when": "Now",
+      "task": "Book the Guangzhou → West Kowloon (Jan 3) train ticket as soon as it goes on sale (~Dec 20). It is your onward proof for transit leg A.",
+      "done": false
+    },
+    {
+      "when": "Now",
+      "task": "Book the Zhangjiajie → Guangzhou Jan 1 holiday train the moment sales open (Dec 18).",
+      "done": false
+    },
+    {
+      "when": "Now",
+      "task": "Buy travel medical insurance with evacuation cover for all 5.",
+      "done": false
+    },
+    {
+      "when": "Now",
+      "task": "Enroll in STEP (mytravel.state.gov) and tell your banks about China/Hong Kong travel. Get a no-foreign-fee credit card.",
+      "done": false
+    },
+    {
+      "when": "Now",
+      "task": "Install Alipay and WeChat, link cards, verify passports, and make a test payment.",
+      "done": false
+    },
+    {
+      "when": "Now",
+      "task": "Register a Trip.com account and the Railway 12306 app with your passport (verification can take days).",
+      "done": false
+    },
+    {
+      "when": "1 week before",
+      "task": "Buy and install a China + HK eSIM (or confirm roaming) and download offline Google Maps and Translate Chinese.",
+      "done": false
+    },
+    {
+      "when": "1 week before",
+      "task": "Install Amap or Apple Maps, Didi, Octopus for Tourists, MTR Mobile, and Splitwise. Create a group Splitwise.",
+      "done": false
+    },
+    {
+      "when": "1 week before",
+      "task": "Print onward tickets, hotel bookings (with Chinese addresses), insurance and passport copies. Keep a shared offline folder too.",
+      "done": false
+    },
+    {
+      "when": "1 week before",
+      "task": "Buy or rent Harbin cold gear (parka, boots, mittens) and buy hand warmers. Pack universal adapters (Type G for HK).",
+      "done": false
+    },
+    {
+      "when": "Day before",
+      "task": "Fill in the China online arrival card on the official NIA site or app (free).",
+      "done": false
+    },
+    {
+      "when": "Day before",
+      "task": "Charge power banks (under 20,000 mAh, with visible rating). Carry RMB ¥500–1,000 per person if you can.",
+      "done": false
+    },
+    {
+      "when": "On arrival",
+      "task": "At immigration, ask for '240-hour visa-free transit' and show the onward ticket. Check that the entry stamp or permit states the transit.",
+      "done": false
+    },
+    {
+      "when": "On arrival",
+      "task": "Withdraw cash at a Bank of China or ICBC ATM, test Alipay on a small purchase, and order a 6-seat Didi to the hotel.",
+      "done": false
+    },
+    {
+      "when": "On arrival",
+      "task": "Re-entry Jan 6 at West Kowloon: complete a new arrival card and show the PVG → US Jan 13 flight booking.",
+      "done": false
+    }
+  ],
+  "phrases": [
+    {
+      "en": "Hello",
+      "zh": "你好",
+      "pinyin": "nǐ hǎo"
+    },
+    {
+      "en": "Thank you",
+      "zh": "谢谢",
+      "pinyin": "xièxie"
+    },
+    {
+      "en": "Sorry / excuse me",
+      "zh": "不好意思",
+      "pinyin": "bù hǎo yìsi"
+    },
+    {
+      "en": "Yes / correct",
+      "zh": "对",
+      "pinyin": "duì"
+    },
+    {
+      "en": "No / don't want",
+      "zh": "不要",
+      "pinyin": "bú yào"
+    },
+    {
+      "en": "How much is it?",
+      "zh": "多少钱?",
+      "pinyin": "duōshao qián?"
+    },
+    {
+      "en": "Too expensive, cheaper?",
+      "zh": "太贵了,便宜一点?",
+      "pinyin": "tài guì le, piányi yìdiǎn?"
+    },
+    {
+      "en": "Can I pay with Alipay / WeChat?",
+      "zh": "可以用支付宝/微信付吗?",
+      "pinyin": "kěyǐ yòng Zhīfùbǎo / Wēixìn fù ma?"
+    },
+    {
+      "en": "The bill, please",
+      "zh": "买单",
+      "pinyin": "mǎidān"
+    },
+    {
+      "en": "Not spicy, please",
+      "zh": "不要辣",
+      "pinyin": "bú yào là"
+    },
+    {
+      "en": "A little spicy",
+      "zh": "微辣",
+      "pinyin": "wēi là"
+    },
+    {
+      "en": "No cilantro",
+      "zh": "不要香菜",
+      "pinyin": "bú yào xiāngcài"
+    },
+    {
+      "en": "I am allergic to peanuts",
+      "zh": "我对花生过敏",
+      "pinyin": "wǒ duì huāshēng guòmǐn"
+    },
+    {
+      "en": "I am allergic to shellfish/seafood",
+      "zh": "我对海鲜过敏",
+      "pinyin": "wǒ duì hǎixiān guòmǐn"
+    },
+    {
+      "en": "I don't eat meat (vegetarian)",
+      "zh": "我吃素",
+      "pinyin": "wǒ chī sù"
+    },
+    {
+      "en": "No MSG",
+      "zh": "不要味精",
+      "pinyin": "bú yào wèijīng"
+    },
+    {
+      "en": "Table for five",
+      "zh": "五个人",
+      "pinyin": "wǔ ge rén"
+    },
+    {
+      "en": "This one, please (pointing)",
+      "zh": "我要这个",
+      "pinyin": "wǒ yào zhège"
+    },
+    {
+      "en": "Hot water",
+      "zh": "热水",
+      "pinyin": "rè shuǐ"
+    },
+    {
+      "en": "Where is the toilet?",
+      "zh": "厕所在哪里?",
+      "pinyin": "cèsuǒ zài nǎlǐ?"
+    },
+    {
+      "en": "I have a reservation",
+      "zh": "我有预订",
+      "pinyin": "wǒ yǒu yùdìng"
+    },
+    {
+      "en": "Check in / check out",
+      "zh": "入住 / 退房",
+      "pinyin": "rùzhù / tuìfáng"
+    },
+    {
+      "en": "Can we store our luggage?",
+      "zh": "可以寄存行李吗?",
+      "pinyin": "kěyǐ jìcún xíngli ma?"
+    },
+    {
+      "en": "Please take me to this address",
+      "zh": "请带我去这个地址",
+      "pinyin": "qǐng dài wǒ qù zhège dìzhǐ"
+    },
+    {
+      "en": "Stop here, please",
+      "zh": "就在这里停",
+      "pinyin": "jiù zài zhèlǐ tíng"
+    },
+    {
+      "en": "Please use the meter",
+      "zh": "请打表",
+      "pinyin": "qǐng dǎ biǎo"
+    },
+    {
+      "en": "Train station / airport",
+      "zh": "火车站 / 机场",
+      "pinyin": "huǒchēzhàn / jīchǎng"
+    },
+    {
+      "en": "Which platform/gate?",
+      "zh": "在哪个检票口?",
+      "pinyin": "zài nǎge jiǎnpiàokǒu?"
+    },
+    {
+      "en": "Subway",
+      "zh": "地铁",
+      "pinyin": "dìtiě"
+    },
+    {
+      "en": "I don't understand",
+      "zh": "我听不懂",
+      "pinyin": "wǒ tīng bù dǒng"
+    },
+    {
+      "en": "Do you speak English?",
+      "zh": "你会说英语吗?",
+      "pinyin": "nǐ huì shuō Yīngyǔ ma?"
+    },
+    {
+      "en": "Please write it down",
+      "zh": "请写下来",
+      "pinyin": "qǐng xiě xiàlai"
+    },
+    {
+      "en": "Help!",
+      "zh": "救命!",
+      "pinyin": "jiùmìng!"
+    },
+    {
+      "en": "Call the police",
+      "zh": "请报警",
+      "pinyin": "qǐng bàojǐng"
+    },
+    {
+      "en": "I need a doctor / hospital",
+      "zh": "我需要医生 / 医院",
+      "pinyin": "wǒ xūyào yīshēng / yīyuàn"
+    },
+    {
+      "en": "Pharmacy",
+      "zh": "药店",
+      "pinyin": "yàodiàn"
+    },
+    {
+      "en": "I lost my passport",
+      "zh": "我的护照丢了",
+      "pinyin": "wǒ de hùzhào diū le"
+    },
+    {
+      "en": "It's very cold!",
+      "zh": "好冷啊!",
+      "pinyin": "hǎo lěng a!"
+    },
+    {
+      "en": "Delicious!",
+      "zh": "很好吃!",
+      "pinyin": "hěn hǎochī!"
+    },
+    {
+      "en": "Goodbye",
+      "zh": "再见",
+      "pinyin": "zàijiàn"
+    }
+  ],
+  "emergency": [
+    {
+      "label": "Police (mainland)",
+      "number": "110"
+    },
+    {
+      "label": "Ambulance (mainland)",
+      "number": "120"
+    },
+    {
+      "label": "Fire (mainland)",
+      "number": "119"
+    },
+    {
+      "label": "Traffic accident (mainland)",
+      "number": "122"
+    },
+    {
+      "label": "Police / fire / ambulance (Hong Kong)",
+      "number": "999"
+    },
+    {
+      "label": "China immigration (NIA) service hotline",
+      "number": "12367"
+    },
+    {
+      "label": "Tourist complaint hotline (mainland)",
+      "number": "12345"
+    },
+    {
+      "label": "US Embassy Beijing (24h, after-hours emergencies)",
+      "number": "+86 10 8531 4000"
+    },
+    {
+      "label": "US Consulate Chengdu",
+      "number": "+86 28 8558 3992"
+    },
+    {
+      "label": "US Consulate Guangzhou (American Citizen Services)",
+      "number": "+86 20 3814 5775"
+    },
+    {
+      "label": "US Consulate Shanghai",
+      "number": "+86 21 8011 2400"
+    },
+    {
+      "label": "US Consulate Shenyang (covers Heilongjiang/Harbin)",
+      "number": "+86 24 2322 1198"
+    },
+    {
+      "label": "US Consulate Wuhan (covers Hunan/Zhangjiajie)",
+      "number": "+86 27 8555 7791"
+    },
+    {
+      "label": "US Consulate General Hong Kong",
+      "number": "+852 2523 9011"
+    },
+    {
+      "label": "State Dept overseas emergencies (from abroad)",
+      "number": "+1 202 501 4444"
+    }
+  ],
+  "sources": [
+    "https://us.china-embassy.gov.cn/eng./lsfw/zj/notice/202412/t20241224_11516392.htm",
+    "https://en.nia.gov.cn/n147418/n147463/c183412/content.html",
+    "https://www.china-briefing.com/news/China-resumes-144-hour-visa-free-transit-policy-for-foreigners-who-can-apply/",
+    "https://us.china-embassy.gov.cn/eng./lsfw/zj/notice/202412/t20241227_11519914.htm",
+    "https://s.nia.gov.cn/ArrivalCardFillingPC/",
+    "https://english.shanghai.gov.cn/en-CustomsImmigration/20251112/c90227e252884a949f2091c37a0818ac.html",
+    "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
+    "https://www.news.cn/politics/20261105/f90cd6ad4df94ab4833b141e52ccfc13/c.html",
+    "https://www.gov.hk/en/residents/immigration/control/clearance.htm",
+    "https://travel.state.gov/en/international-travel/travel-advisories/china.html",
+    "https://travel.state.gov/content/travel/en/resourcesold/csi/embassy-and-consulate-lists/china.html",
+    "https://www.trip.com/guide/info/how-to-use-alipay.html",
+    "https://english.beijing.gov.cn/travellinginbeijing/essentials/inboundtourismfacilitationmeasures/202603/t20260326_4566766.html",
+    "https://mychina.guide/questions/foreigners-use-alipay-wechat-pay-china-international-credit-cards",
+    "https://chinasurvivalkit.com/blog/china-atm-foreign-cards",
+    "https://www.octopus.com.hk/en/consumer/tourist/apple-pay/index.html",
+    "https://www.trip.com/guide/info/does-esim-work-in-china.html",
+    "https://www.trip.com/guide/phone/best-vpn-in-china.html",
+    "https://www.comparitech.com/blog/vpn-privacy/are-vpns-legal-in-china/",
+    "https://www.trip.com/guide/train/12306.html",
+    "https://www.trip.com/guide/train/china-train-app.html",
+    "https://www.highspeed.mtr.com.hk/en/latest-news/240-hr-visa-freetransit-policy.html",
+    "https://www.trip.com/guide/transport/how-to-use-didi-in-china.html",
+    "https://www.enghunan.gov.cn/hneng/Services/QuickLinks/QA/202606/t20260608_33679913.html",
+    "https://www.currentresults.com/Weather/China/temperature-january.php",
+    "Note: US consulate phone numbers come partly from archived consulate pages; verify on china.usembassy-china.org.cn before travel. Alipay/WeChat limits vary by source and are flagged as uncertain."
+  ]
+}

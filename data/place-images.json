@@ -1,0 +1,254 @@
+{
+ "wulingyuan": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/1_tianzishan_wulingyuan_zhangjiajie_2012.jpg/960px-1_tianzishan_wulingyuan_zhangjiajie_2012.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Wulingyuan",
+  "extract": "Wulingyuan is a scenic and historical site in the Wulingyuan District of South Central China's Hunan Province. It is noted for more than 3,000 quartzite sandstone pillars and peaks across most of the site, many over 200 metres (660 ft) in height, along with many ravines and gorges with picturesque streams, pools, lakes, rivers, and waterfalls. It features 40 caves, many with large calcite deposits",
+  "title": "Wulingyuan"
+ },
+ "zhangjiajie-city": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/1_tianzishan_wulingyuan_zhangjiajie_2012.jpg/960px-1_tianzishan_wulingyuan_zhangjiajie_2012.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Zhangjiajie",
+  "extract": "Zhangjiajie is a prefecture-level city in the northwestern part of Hunan Province, China. It comprises the district of Yongding, Wulingyuan and counties of Cili and Sangzhi. It contains the Zhangjiajie National Forest Park, part of the Wulingyuan Scenic Area which was designated as a UNESCO World Heritage Site in 1992.",
+  "title": "Zhangjiajie"
+ },
+ "guangzhou": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Canton_Tower_20241027.jpg/960px-Canton_Tower_20241027.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Guangzhou",
+  "extract": "Guangzhou, also known as Canton, is the capital and largest city of Guangdong in southern China. Located on the Pearl River about 120 kilometres (75 mi) northwest of Hong Kong and 145 kilometres (90 mi) north of Macau, Guangzhou has a history of over 2,200 years and was a major terminus of the Silk Road.",
+  "title": "Guangzhou"
+ },
+ "hongkong": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Flag_of_Hong_Kong.svg/960px-Flag_of_Hong_Kong.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Hong_Kong",
+  "extract": "Hong Kong is a special administrative region of China. Situated on China's southern coast just south of Shenzhen, it consists of Hong Kong Island, Kowloon, and the New Territories. With 7.5 million residents in a 1,114-square-kilometre (430 sq mi) territory, Hong Kong is the fourth-most densely populated region in the world.",
+  "title": "Hong Kong"
+ },
+ "shenzhen": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Commercial_area_of_futian_to_east2020.jpg/960px-Commercial_area_of_futian_to_east2020.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Shenzhen",
+  "extract": "Shenzhen is a prefecture-level city in Guangdong, China. A special economic zone, it is located on the east bank of the Pearl River estuary on the central coast of Guangdong, bordering Hong Kong to the south, Dongguan to the north, Huizhou to the northeast, and Macau to the southwest. With a population of 18.2 million in 2025, Shenzhen is the third-most-populous city by urban population in China a",
+  "title": "Shenzhen"
+ },
+ "harbin": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/26935-Harbin_%2829661238117%29.jpg/960px-26935-Harbin_%2829661238117%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Harbin",
+  "extract": "Harbin or Hā'ěrbīn is the capital and largest city of Heilongjiang, China, and the second largest urban population and the largest metropolitan population in Northeast China. Harbin has direct jurisdiction over nine metropolitan districts, two county-level cities, and seven counties. It is the eighth most populous Chinese city according to the 2020 census. The built-up area of Harbin has 5,841,929",
+  "title": "Harbin"
+ },
+ "shanghai": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Huangpu_Park_20124-Shanghai_%2832208802494%29.jpg/960px-Huangpu_Park_20124-Shanghai_%2832208802494%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Shanghai",
+  "extract": "Shanghai is a provincial-level direct-administered municipality in China. It has a population of 30,050,000 in the urban area as of 2026, thus making it China's most populous city and the fifth-largest city in the world by population. The city is located on the southern estuary of the Yangtze River, with the Huangpu River bisecting the city.",
+  "title": "Shanghai"
+ },
+ "start": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Chengdu_East_Railway_Station_2011-05-08.jpg/960px-Chengdu_East_Railway_Station_2011-05-08.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Chengdu_East_railway_station",
+  "extract": "Chengdudong railway station is a railway station in Chenghua District, Chengdu, the capital of Sichuan province, serving the Chengdu–Chongqing intercity railway, the Chengdu–Guiyang high-speed railway, the Dazhou–Chengdu railway and Xi'an–Chengdu high-speed railway. It is connected to Chengdu Metro Line 2 and Line 7.",
+  "title": "Chengdu East railway station"
+ },
+ "Bailong Elevator": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/%E6%B9%96%E5%8D%97_%E5%BC%A0%E5%AE%B6%E7%95%8C_%E7%99%BE%E9%BE%99%E5%A4%A9%E6%A2%AF_-_panoramio.jpg/960px-%E6%B9%96%E5%8D%97_%E5%BC%A0%E5%AE%B6%E7%95%8C_%E7%99%BE%E9%BE%99%E5%A4%A9%E6%A2%AF_-_panoramio.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Bailong_Elevator",
+  "extract": "The Bailong Elevator is a glass double-deck elevator built onto the side of a cliff in the Wulingyuan area of Zhangjiajie, China, an area noted for more than 3,000 quartzite sandstone pillars and peaks across most of the site, many over 200 metres in height.",
+  "title": "Bailong Elevator"
+ },
+ "Yuanjiajie (Avatar Mountains)": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/1_tianzishan_wulingyuan_zhangjiajie_2012.jpg/960px-1_tianzishan_wulingyuan_zhangjiajie_2012.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Zhangjiajie_National_Forest_Park",
+  "extract": "Zhangjiajie National Forest Park is a national forest park located in Zhangjiajie, Hunan Province, China. It is one of several national parks within the Wulingyuan Scenic Area.",
+  "title": "Zhangjiajie National Forest Park"
+ },
+ "Tianzi Mountain": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/China_Tianzi_Gebirge.JPG/960px-China_Tianzi_Gebirge.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Tianzi_Mountain",
+  "extract": "Tianzi Mountain is a mountain in Zhangjiajie in the Hunan Province of China, close to the Suoxi Valley in South Central China. Before the Ming Dynasty, Tianzi Mountain was known as \"Qingyan Mountain\" because of its green stones. The mountain is named after the early Ming dynasty farmer Xiang Dakun of the Tujia ethnic group, who led a successful local farmers' revolt and called himself \"Xiang Wang ",
+  "title": "Tianzi Mountain"
+ },
+ "Golden Whip Stream": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/1_tianzishan_wulingyuan_zhangjiajie_2012.jpg/960px-1_tianzishan_wulingyuan_zhangjiajie_2012.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Zhangjiajie_National_Forest_Park",
+  "extract": "Zhangjiajie National Forest Park is a national forest park located in Zhangjiajie, Hunan Province, China. It is one of several national parks within the Wulingyuan Scenic Area.",
+  "title": "Zhangjiajie National Forest Park"
+ },
+ "Huangshi Village": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/1_tianzishan_wulingyuan_zhangjiajie_2012.jpg/960px-1_tianzishan_wulingyuan_zhangjiajie_2012.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Zhangjiajie_National_Forest_Park",
+  "extract": "Zhangjiajie National Forest Park is a national forest park located in Zhangjiajie, Hunan Province, China. It is one of several national parks within the Wulingyuan Scenic Area.",
+  "title": "Zhangjiajie National Forest Park"
+ },
+ "Grand Canyon Glass Bridge (alt)": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/ZhangjiajieGlassByHighestBridges.jpg/960px-ZhangjiajieGlassByHighestBridges.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Zhangjiajie_Glass_Bridge",
+  "extract": "Zhangjiajie Glass footpath is a skywalk bridge in Zhangjiajie, Hunan, China above the Wulingyuan area. The bridge, built as an attraction for tourists, is glass-bottomed and is transparent. When it opened it was the longest and tallest glass bottomed bridge in the world. The bridge, opened to the public on 20 August 2016, measures 430 metres (1,410 ft) in total length and 6 metres (20 ft) in width",
+  "title": "Zhangjiajie Glass Bridge"
+ },
+ "Tianmen Mountain": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Tianmen_38330-Zhangjiajie_%2849047525877%29.jpg/960px-Tianmen_38330-Zhangjiajie_%2849047525877%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Tianmen_Mountain",
+  "extract": "Tianmen Mountain is a mountain located within Tianmen Mountain National Park, Zhangjiajie, in the northwestern part of Hunan Province, China.",
+  "title": "Tianmen Mountain"
+ },
+ "Canton Tower": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Canton_Tower_20241027_%28cropped%29.jpg/960px-Canton_Tower_20241027_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Canton_Tower",
+  "extract": "The Canton Tower, formally Guangzhou TV Astronomical and Sightseeing Tower, is a 600-metre-tall (2,000 ft) multipurpose observation tower in the Haizhu District of Guangzhou, China. The tower was topped out in 2009 and it became operational on 29 September 2010 in time for the 2010 Asian Games. The tower briefly held the title of tallest tower in the world, replacing Toronto's CN Tower, before bei",
+  "title": "Canton Tower"
+ },
+ "The Bund": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/The_Bund_2.jpg/960px-The_Bund_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/The_Bund",
+  "extract": "The Bund is a waterfront area and a protected historical district in central Shanghai. The area centers on a section of Zhongshan Road within the former Shanghai International Settlement, which runs along the western bank of the Huangpu River in the eastern part of Huangpu. The area along the river faces the modern skyscrapers of Lujiazui in Pudong. The Bund usually refers to the buildings and wha",
+  "title": "The Bund"
+ },
+ "Nanjing Road": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/East_Nanjing_Road_2020_%2850361842166%29.jpg/960px-East_Nanjing_Road_2020_%2850361842166%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Nanjing_Road",
+  "extract": "Nanjing Road) is a road in Shanghai, the eastern part of which is the main shopping district of Shanghai. It is one of the world's busiest shopping streets, along with Fifth Avenue, Oxford Street, Orchard Road, Takeshita Street and the Champs-Élysées. The street is named after Nanjing, capital of Jiangsu province and the former capital of the Republic of China. Today's Nanjing Road comprises two s",
+  "title": "Nanjing Road"
+ },
+ "Shamian Island": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/ShamianIsland.JPG/960px-ShamianIsland.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Shamian",
+  "extract": "Shamian is a sandbank island in the Liwan District of Guangzhou, Guangdong, China. The island's name literally means \"sandy surface\" in Chinese.",
+  "title": "Shamian"
+ },
+ "Chen Clan Ancestral Hall": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Chen_Clan_Ancestral_Hall_2025.06_02.jpg/960px-Chen_Clan_Ancestral_Hall_2025.06_02.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Chen_Clan_Ancestral_Hall",
+  "extract": "The Chen Clan Ancestral Hall or Chen Clan Academy is an academic temple in Guangzhou, China, built by the 72 Chen clans for their juniors' accommodation and preparation for the imperial examinations in 1894 during the Qing dynasty. Later it was changed to be the Chen Clan's Industry College, and then middle schools afterward. Now it houses the Guangdong Folk Art Museum.",
+  "title": "Chen Clan Ancestral Hall"
+ },
+ "Guangzhou South Station": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Aerial_View_%28E%29%2C_Guangzhounan_Railway_Station_20250209.jpg/960px-Aerial_View_%28E%29%2C_Guangzhounan_Railway_Station_20250209.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Guangzhou_South_railway_station",
+  "extract": "Guangzhounan railway station is located in Shibi, Panyu District, Guangzhou, Guangdong Province, China. It is a large modern rail terminal 17 kilometres (11 mi) south of central Guangzhou. For a brief time it was Asia's largest railway station by area when it officially started operation in early 2010.. It's also the world's largest railway station by total area criteria.",
+  "title": "Guangzhou South railway station"
+ },
+ "West Kowloon Station": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Hong_Kong_West_Kowloon_Station_view_201810.jpg/960px-Hong_Kong_West_Kowloon_Station_view_201810.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Hong_Kong_West_Kowloon_station",
+  "extract": "Hong Kong West Kowloon station is the southern terminus of and the only station on the Hong Kong section of the Guangshengang XRL. The station connects to China's high-speed rail (HSR) network across the border through dedicated tunnels and includes a Mainland Port Area where the laws of (mainland) China are enforced. It was constructed by the MTR Corporation Limited as the project manager commiss",
+  "title": "Hong Kong West Kowloon station"
+ },
+ "TST Promenade": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Avenue_of_Stars_201901.jpg/960px-Avenue_of_Stars_201901.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Avenue_of_Stars%2C_Hong_Kong",
+  "extract": "The Avenue of Stars, modelled on the Hollywood Walk of Fame, is an avenue located along the Victoria Harbour waterfront in Tsim Sha Tsui, Hong Kong. It honours celebrities of the Hong Kong film industry.",
+  "title": "Avenue of Stars, Hong Kong"
+ },
+ "Temple Street Night Market": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/GateOfTempleInHongKong.jpg/960px-GateOfTempleInHongKong.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Temple_Street%2C_Hong_Kong",
+  "extract": "Temple Street is a street located in the areas of Jordan and Yau Ma Tei in Kowloon, Hong Kong. It is known for its night market and is one of the busiest flea markets at night in the territory. The night market lies in the Yau Ma Tei, Jordan part of the street. Popular with tourists and locals alike in the evening, it is also common to see the place crowded at dusk. It sells cheap merchandise and ",
+  "title": "Temple Street, Hong Kong"
+ },
+ "Victoria Peak": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/High_West_and_Victoria_Peak_from_Victoria_Gap_%28crop1%29.jpg/960px-High_West_and_Victoria_Peak_from_Victoria_Gap_%28crop1%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Victoria_Peak",
+  "extract": "Victoria Peak is a hill on the western half of Hong Kong Island. It is also known as the Mount Austin, and locally as The Peak only generally. With an elevation of 552 metres (1,811 ft), it is the tallest hill on Hong Kong Island, and the 29th tallest in the territory of Hong Kong. It is a major tourist attraction, offering views of Central, Victoria Harbour, Lamma Island and the surrounding islan",
+  "title": "Victoria Peak"
+ },
+ "Central": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Hong_Kong_Island_Skyline_2009.jpg/960px-Hong_Kong_Island_Skyline_2009.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Central%2C_Hong_Kong",
+  "extract": "Central, also known as Central District, is the central business district of Hong Kong. It is located in the northeastern corner of the Central and Western District, on the north shore of Hong Kong Island, across Victoria Harbour from Tsim Sha Tsui, the southernmost point of Kowloon Peninsula. The area was the heart of Victoria City, although that name is rarely used anymore.",
+  "title": "Central, Hong Kong"
+ },
+ "Ngong Ping 360 / Tian Tan Buddha": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Tian_Tan_Buddha_2023081302.jpg/960px-Tian_Tan_Buddha_2023081302.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/The_Big_Buddha_(Hong_Kong)",
+  "extract": "The Tian Tan Big Buddha is a large bronze sculpture of Gautama Buddha, completed in 1993, and located at Ngong Ping, near Po Lin Monastery on Lantau Island, Hong Kong.",
+  "title": "The Big Buddha (Hong Kong)"
+ },
+ "Futian Station": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Futian_Railway_Station_2018.jpg/960px-Futian_Railway_Station_2018.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Futian_station",
+  "extract": "Futian station is an underground China Railway High-speed and Shenzhen Metro station in Futian District, Shenzhen, Guangdong, China. It is on the Guangzhou–Shenzhen–Hong Kong Express Rail Link and is the last mainland Chinese station before the line enters Hong Kong. The China Railway portion opened on 30 December 2015, initially with high-speed services to Guangzhou South, while the adjoining met",
+  "title": "Futian station"
+ },
+ "OCT Loft": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/OCTshenzhen2020.jpg/960px-OCTshenzhen2020.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Overseas_Chinese_Town",
+  "extract": "Overseas Chinese Town is the colloquial name for a cluster of scenic spots in Nanshan District of Shenzhen, Guangdong Province, China, around the Window of the World Station, Overseas Chinese Town Station, Qiaocheng East Station and Qiaocheng North Station of the Luobao Line and Shekou Line of Shenzhen Metro. The Meilin Line also passes this area and serves OCT Harbour and the University of Hong K",
+  "title": "Overseas Chinese Town"
+ },
+ "Window of the World (alt)": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/WINDOWS_OF_THE_WORLD_SHENZHEN_%2813%29.jpg/960px-WINDOWS_OF_THE_WORLD_SHENZHEN_%2813%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Window_of_the_World",
+  "extract": "The Window of the World is a theme park located in the city of Shenzhen in China. It has about 130 reproductions of world attractions and landmarks.",
+  "title": "Window of the World"
+ },
+ "Huaqiangbei": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Huaqiangbei%26Shennan_Cross2021.jpg/960px-Huaqiangbei%26Shennan_Cross2021.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Huaqiangbei",
+  "extract": "Huaqiangbei is a subdistrict of Futian, Shenzhen, Guangdong Province, China. It is one of Shenzhen's notable retail areas, featuring one of the largest electronics markets in the world. The area's status as a major electronics manufacturing hub, and sprawling electronics marketplaces have earned it occidental nicknames such as \"China's Silicon Valley\", and the \"Silicon Valley of Hardware\". Multipl",
+  "title": "Huaqiangbei"
+ },
+ "Dongmen Pedestrian St": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/ShenZhen_Dongmen.jpg/960px-ShenZhen_Dongmen.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Dongmen%2C_Shenzhen",
+  "extract": "Dongmen is a subdistrict within Luohu District of Shenzhen, in China. It is a shopping district located on Dongmen Pedestrian Street.",
+  "title": "Dongmen, Shenzhen"
+ },
+ "Shenzhen Airport (SZX)": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/20241207_Aerial_view_of_Shenzhen_Bao%27an_International_Airport.jpg/960px-20241207_Aerial_view_of_Shenzhen_Bao%27an_International_Airport.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Shenzhen_Bao'an_International_Airport",
+  "extract": "Shenzhen Bao'an International Airport — formerly Shenzhen Huangtian Airport — is an international airport serving the city of Shenzhen in South Central China's Guangdong province. It is on the east bank of the Pearl River in Bao'an District, 32 km (20 mi) northwest of the city centre. It is a hub for Shenzhen Airlines, China Southern Airlines and Donghai Airlines and for cargo airline SF Airlines ",
+  "title": "Shenzhen Bao'an International Airport"
+ },
+ "Harbin Airport (HRB)": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Harbin_Taiping_International_Airport_6-May-2019.jpg/960px-Harbin_Taiping_International_Airport_6-May-2019.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Harbin_Taiping_International_Airport",
+  "extract": "Harbin Taiping International Airport is an international airport serving Harbin, the capital of Northeast China's Heilongjiang province. The airport handled 24,650,717 passengers in 2025, making it the 22nd busiest airport in mainland China.",
+  "title": "Harbin Taiping International Airport"
+ },
+ "Central Street": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Central_Street%2C_Harbin_16.jpg/960px-Central_Street%2C_Harbin_16.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Central_Street_(Harbin)",
+  "extract": "Central Street or Zhongyang Street is a pedestrian street located in central Harbin, China. Measuring 1450 meters long, it is currently the longest pedestrian street in Asia and the only cobbled street in Harbin. It was built in 1898 by Russian constructors when the city was at its semi-colonial period. Architectures along the street are in various styles including eclectic, Baroque, Renaissance a",
+  "title": "Central Street (Harbin)"
+ },
+ "Ice and Snow World": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Harbin_Ice_Festival.jpg/960px-Harbin_Ice_Festival.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Harbin_International_Ice_and_Snow_Sculpture_Festival",
+  "extract": "Harbin Ice and Snow World is an annual winter festival that takes place in Harbin, Heilongjiang, China, and is now the largest ice and snow festival in the world. The festival includes the popular attraction Ice and Snow World (冰雪大世界). Initially, the festival primarily attracted Chinese participants. Over time, however, it has grown into an international event and competition, drawing 3.56 million",
+  "title": "Harbin International Ice and Snow Sculpture Festival"
+ },
+ "Siberian Tiger Park": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Panthera_tigris_altaica_%E6%9D%B1%E5%8C%97%E8%99%8E_-_panoramio.jpg/960px-Panthera_tigris_altaica_%E6%9D%B1%E5%8C%97%E8%99%8E_-_panoramio.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Siberian_Tiger_Park",
+  "extract": "The Siberian Tiger Park is a zoological park in Harbin, Heilongjiang, Northeast China. It hosts, amongst other animals, the Siberian tiger.",
+  "title": "Siberian Tiger Park"
+ },
+ "Songhua River ice": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/SonghuaRiver_ASTER_20020401.jpg/960px-SonghuaRiver_ASTER_20020401.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Songhua_River",
+  "extract": "The Songhua or Sunghwa River is one of the primary rivers of China, and the longest tributary of the Amur. It flows about 1,897 km (1,179 mi) from Changbai Mountains on the China–North Korea border through China's northeastern Jilin and Heilongjiang provinces.",
+  "title": "Songhua River"
+ },
+ "Pudong Airport (PVG)": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Shanghai_Pudong_Airport_2024_%28cropped%29.jpg/960px-Shanghai_Pudong_Airport_2024_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Shanghai_Pudong_International_Airport",
+  "extract": "Shanghai Pudong International Airport is the main international airport serving Shanghai, China. It serves both international flights and a smaller number of domestic flights, while the city's other major airport, Shanghai–Hongqiao, mainly serves domestic and regional flights in East Asia. Located about 30 km (19 mi) east of the city center, it occupies a 40-square-kilometre (10,000-acre) site adj",
+  "title": "Shanghai Pudong International Airport"
+ },
+ "Yu Garden & Old City": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Shanghai_-_Yu_Garden_-_0035.jpg/960px-Shanghai_-_Yu_Garden_-_0035.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Yu_Garden",
+  "extract": "Yu Garden or Yuyuan Garden is an extensive Chinese garden located beside the City God Temple in the northeast of the Old City of Shanghai at Huangpu District, Shanghai. It abuts the Yuyuan Tourist Mart, the Huxinting Teahouse and the Yu Garden Bazaar.",
+  "title": "Yu Garden"
+ },
+ "Former French Concession": {
+  "image": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/c3/Flag_of_France.svg/960px-Flag_of_France.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/French_concession_of_Shanghai",
+  "extract": "The Shanghai French Concession was a foreign concession in Shanghai, China, from 1849 until 1943. For much of the 20th century, the area covered by the former French Concession remained the premier residential and retail district of Shanghai. It was also one of the centers of Catholicism in China. Despite re-development over the last few decades, the area retains a distinct character and is a popu",
+  "title": "French concession of Shanghai"
+ },
+ "Jing'an Temple": {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/%E9%9D%99%E5%AE%89%E5%AF%BA%C2%B7%E4%B8%8A%E6%B5%B7%E9%9D%99%E5%AE%89.jpg/960px-%E9%9D%99%E5%AE%89%E5%AF%BA%C2%B7%E4%B8%8A%E6%B5%B7%E9%9D%99%E5%AE%89.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "page": "https://en.wikipedia.org/wiki/Jing'an_Temple",
+  "extract": "Jing'an Temple, historically Bubbling Well Temple, is an esoteric Tangmi Buddhist temple on West Nanjing Road in Shanghai.",
+  "title": "Jing'an Temple"
+ }
+}

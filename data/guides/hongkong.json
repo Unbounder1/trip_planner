@@ -1,0 +1,1098 @@
+{
+  "stayId": "hongkong",
+  "city": "Hong Kong",
+  "updatedAt": "2026-12-17T00:00:00Z",
+  "tagline": "Harbour skyline, Peak views, dim sum and a giant Buddha",
+  "summary": "Hong Kong is the most international stop on the trip: a dense, vertical harbour city where the MTR, ferries and trams make almost everything reachable in under 45 minutes. You arrive by high-speed rail into West Kowloon (border control for both sides is inside the station), base in Tsim Sha Tsui/Jordan on the Kowloon side, cross Victoria Harbour by Star Ferry, ride the Peak Tram up for the classic skyline view, and spend a full day on Lantau Island for the Ngong Ping 360 cable car, the Tian Tan (Big) Buddha and the stilt-house fishing village of Tai O.\n\nImportant change for this trip: the nightly 'A Symphony of Lights' harbour show ran for the last time on 18 Nov 2026. It has been replaced for the season by HKTB's WinterFest 'Winter Wonderland' light shows in Tsim Sha Tsui (Cultural Centre, Clock Tower, Space Museum, Museum of Art) and Central (Statue Square, eight-act building light show from 19:00 nightly), which run through 5 Jan 2027, so they still cover the Jan 3 and Jan 4 evenings.\n\nEarly January is Hong Kong's dry, cool season: mostly sunny or hazy, 14–19°C, low humidity, comfortable for walking. Jan 3 (Sun) is the final day of the mainland New Year holiday, so expect crowds at West Kowloon and TST that day; Jan 4–5 are ordinary weekdays (no HK public holidays), which helps with the Peak and Ngong Ping queues.",
+  "weather": {
+    "summary": "Cool, dry and usually sunny or hazy; occasional cold-surge days around 10–12°C and wind on the Peak and at Ngong Ping (which feels several degrees colder). Rain is unusual in January.",
+    "highC": 19,
+    "lowC": 14,
+    "daylight": "07:03–17:55",
+    "packing": [
+      "Light jacket or fleece (wind at the Peak and on Lantau)",
+      "Comfortable walking shoes (Big Buddha has 268 steps; Central is hilly)",
+      "UK-style Type G plug adapter (mainland China uses Type A/I; different plugs)",
+      "Sunglasses and sunscreen (clear winter days are bright)",
+      "Passport for the Jan 6 train (and keep the HK landing slip you get on Jan 3)"
+    ]
+  },
+  "gettingAround": "MTR is the backbone: frequent, clean, signed in English, fares roughly HKD 5–30. Tap in and out with a Tourist/regular Octopus card, Octopus on iPhone (Octopus App for Tourists accepts foreign Visa/Mastercard), or directly with a contactless Visa/Mastercard/UnionPay at MTR gates (works across the heavy-rail network incl. Airport Express; not on Light Rail or MTR buses). Star Ferry (TST↔Central) is ~10 min and HKD 5 on weekdays, HKD 6.5 weekends. Red taxis serve Kowloon and Hong Kong Island and take 4 passengers each, so a group of 5 needs two taxis or one larger 5-seat taxi (rare); use the HKTaxi or Uber apps or hail on the street, have the address in Chinese, and carry cash/Octopus as many taxis still prefer it. Useful MTR lines: Tsuen Wan line (Jordan/TST ↔ Central/Admiralty), Tung Chung line (Kowloon/Hong Kong ↔ Tung Chung for Lantau, change at Lai King from TST side), Island line (Sheung Wan/Central/Admiralty).",
+  "arrival": "T5603 arrives West Kowloon at 11:01 on Sun 3 Jan. Co-located border control is inside the station on the arrival level: mainland exit then HK immigration, then customs; on the last day of the mainland holiday allow 30–45 min. From West Kowloon to a TST/Jordan hotel: walk 5–10 min through the underground link to Austin MTR (Tuen Ma line) and ride 1 stop to East Tsim Sha Tsui, or take two taxis from the station taxi rank (~10–15 min, roughly HKD 50–80 each). Kowloon MTR station (Tung Chung/Airport Express) is also a ~10 min covered walk if the hotel is near Elements/West Kowloon.",
+  "neighborhoods": [
+    {
+      "name": "Tsim Sha Tsui (TST)",
+      "why": "Best base for this plan: harbour promenade, Star Ferry, 10 min from West Kowloon for the Jan 6 train, lots of hotels and food.",
+      "lat": 22.2976,
+      "lng": 114.1722
+    },
+    {
+      "name": "Jordan / Yau Ma Tei",
+      "why": "Cheaper hotels, Temple Street Night Market and old-school cha chaan tengs on the doorstep; walkable to West Kowloon via Austin.",
+      "lat": 22.3052,
+      "lng": 114.1706
+    },
+    {
+      "name": "Central / Sheung Wan",
+      "why": "Peak Tram, Mid-Levels escalator, SoHo restaurants, Man Mo Temple, PMQ and Tai Kwun; nicer but pricier and farther from West Kowloon.",
+      "lat": 22.283,
+      "lng": 114.155
+    },
+    {
+      "name": "West Kowloon (Elements / Kowloon Station)",
+      "why": "Closest to the high-speed rail station and the Palace Museum/M+; quieter, mall-centric, harbour views.",
+      "lat": 22.304,
+      "lng": 114.161
+    }
+  ],
+  "mustKnow": [
+    "Currency is the Hong Kong dollar (HKD), about 7.8 per USD; RMB is not legal tender (a few tourist shops take it at bad rates). Cards and Apple Pay work almost everywhere; keep ~HKD 300–500 cash per person for small eateries, Temple Street stalls and taxis.",
+    "A Symphony of Lights ended on 18 Nov 2026. For Jan 3 watch HKTB's Prudential Winter Wonderland shows around the Cultural Centre/Clock Tower/Space Museum in TST instead (runs to 5 Jan 2027; exact showtimes not published in the sources found, so check discoverhongkong.com on the day). Central's Winter Wonderland light show at Statue Square starts 19:00 nightly.",
+    "Octopus is no longer accepted at Peak Tram turnstiles (since 26 May 2026); buy Peak Tram/Sky Terrace tickets online in advance (thepeak.com.hk or Klook/KKday) or pay at the staffed counter.",
+    "Peak Tram downhill uses an 'Easy Queue' e-ticket system at the Peak Tower: scan your tram ticket at the QR code/kiosk to get a check-in time; without one you wait in the slower standby lane. Get the queue number as soon as you arrive at the top.",
+    "Google, WhatsApp, Instagram etc. work normally in Hong Kong (no Great Firewall). A mainland China SIM/eSIM may roam at extra cost or not at all; buy an eSIM that explicitly covers 'China + Hong Kong + Macau' or a separate HK eSIM/SIM (7-Eleven/Circle K sell tourist SIMs).",
+    "Alipay and WeChat Pay with mainland/foreign cards are accepted at many HK shops and restaurants, but contactless Visa/Mastercard is the more universal option.",
+    "Tipping: sit-down restaurants usually add a 10% service charge, so no extra tip is expected; cha chaan tengs and noodle shops have no service charge and no tipping. Round up taxi fares. Hotel porters ~HKD 10–20 per bag.",
+    "Sharing tables is normal at cha chaan tengs and dim sum halls. A group of 5 is fine but may be split or need a short wait; go off-peak (before 12:00 or after 13:30).",
+    "Stand on the right on escalators, no eating/drinking in MTR paid areas (fines). Mong Kok/TST touts offering 'copy watches' or tailors are best ignored.",
+    "Jan 6 train: real-name checks, security and co-located immigration at West Kowloon open up to 120 min before departure and usually take 30–45 min. Be in the station by ~08:05–08:15 for the 09:08 T5610 and keep passports out.",
+    "Weather warnings: Ngong Ping 360 and the Peak Tram can pause in high winds; check np360.com.hk and thepeak.com.hk the morning of each visit. HK Observatory app (MyObservatory) is the best forecast source."
+  ],
+  "places": [
+    {
+      "name": "West Kowloon Station",
+      "category": "transit",
+      "summary": "Hong Kong's high-speed rail terminus with co-located mainland and HK border control.",
+      "whyGo": "Arrival on Jan 3 and departure to Futian on Jan 6.",
+      "duration": "45–60 min incl. border",
+      "bestTime": "Arrive ~60 min before departure on Jan 6",
+      "tips": "Departure procedures can start 120 min before the train and normally take 30–45 min. The rooftop Sky Corridor has free harbour views if you are early.",
+      "ticket": "T5610 to Futian about USD 10 pp 2nd class; on sale Dec 23, 08:00",
+      "priceUsd": 10,
+      "hours": "Station open ~06:00–24:00",
+      "lat": 22.304,
+      "lng": 114.1655,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Hong_Kong_West_Kowloon_Station_view_201810.jpg/960px-Hong_Kong_West_Kowloon_Station_view_201810.jpg",
+      "url": "https://www.highspeed.mtr.com.hk/en/guide/process-departure.html"
+    },
+    {
+      "name": "TST Promenade",
+      "category": "sight",
+      "summary": "Harbourfront walk from the Star Ferry pier and Clock Tower past the Cultural Centre to the Avenue of Stars, facing the Hong Kong Island skyline.",
+      "whyGo": "The best free skyline view in the city, especially at dusk.",
+      "duration": "1.5–2 h",
+      "bestTime": "16:30–19:00 (sunset ~17:55, then lights come on)",
+      "tips": "Avenue of Stars has the Bruce Lee statue; walk east to the Avenue of Stars then back to the Cultural Centre for the Winter Wonderland projections. Sunday evening of the mainland holiday will be crowded.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "24 h",
+      "lat": 22.2934,
+      "lng": 114.1722,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Avenue_of_Stars_201901.jpg/960px-Avenue_of_Stars_201901.jpg",
+      "url": "https://www.discoverhongkong.com/eng/explore/attractions/avenue-of-stars.html"
+    },
+    {
+      "name": "Prudential Hong Kong Winter Wonderland (TST)",
+      "category": "experience",
+      "summary": "WinterFest 2026 light-and-art shows: starlight concert projection on the Clock Tower, aurora projections on the Museum of Art, the Space Museum dome as a snow globe with 7,000+ light orbs synced to music.",
+      "whyGo": "The replacement for the ended Symphony of Lights during your dates.",
+      "duration": "45 min",
+      "bestTime": "After dark, ~18:30–20:30 on Jan 3",
+      "tips": "Runs 18 Nov 2026–5 Jan 2027. Nightly showtimes were not published in the sources found; check discoverhongkong.com WinterFest page. Nearest MTR: Tsim Sha Tsui Exit E/L or East TST.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "Evenings (exact times unverified)",
+      "lat": 22.2939,
+      "lng": 114.1703,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Hong_Kong_Cultural_Centre_201408.jpg/960px-Hong_Kong_Cultural_Centre_201408.jpg",
+      "url": "https://www.discoverhongkong.com/eng/what-s-new/events/winterfest.html"
+    },
+    {
+      "name": "Temple Street Night Market",
+      "category": "shopping",
+      "summary": "Classic Kowloon night market of trinket stalls, fortune tellers, Cantonese opera singers and dai pai dong seafood/claypot restaurants.",
+      "whyGo": "Old-Hong-Kong street atmosphere and cheap street food after dark.",
+      "duration": "1.5–2 h",
+      "bestTime": "19:30–22:30",
+      "tips": "Stalls set up mid/late afternoon; busiest after 20:00, most pack up around 23:00 (hours vary and are unofficial). Bargain (start ~50%). Watch bags in crowds. Food stalls were added from 2023 under a revival scheme; claypot rice and seafood shacks around Temple St/Arthur St are the highlight.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "~16:00–23:00 (unofficial)",
+      "lat": 22.306,
+      "lng": 114.17,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/GateOfTempleInHongKong.jpg/960px-GateOfTempleInHongKong.jpg",
+      "url": "https://www.discoverhongkong.com/eng/interactive-map/temple-street-night-market.html"
+    },
+    {
+      "name": "Victoria Peak",
+      "category": "sight",
+      "summary": "The 552 m summit area (actually Victoria Gap) with the Peak Tower, Sky Terrace 428 and the Lugard/Harlech Road circle walk.",
+      "whyGo": "The defining view over Victoria Harbour and Kowloon.",
+      "duration": "2.5–3 h incl. tram",
+      "bestTime": "Weekday morning: tram by ~09:00, walk then Sky Terrace at opening",
+      "tips": "Ride the Peak Tram from Garden Road (Central). Buy the Special Combo (tram return + Sky Terrace 428, HKD 182) online. The free Lugard Road circle walk (3.5 km, ~1 h, flat) gives views as good as Sky Terrace. On hazy days the view can be poor; check the Observatory webcams. Downhill: get an Easy Queue number at the Peak Tower first. Alternative down: bus 15 or green minibus 1 to Central (cheap, scenic).",
+      "ticket": "HKD 182 Special Combo; tram only HKD 116 return (fares since 29 Dec 2025)",
+      "priceUsd": 23,
+      "hours": "Tram ~07:30–23:00; Sky Terrace ~10:00–22:00",
+      "lat": 22.2759,
+      "lng": 114.1455,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/High_West_and_Victoria_Peak_from_Victoria_Gap_%28crop1%29.jpg/960px-High_West_and_Victoria_Peak_from_Victoria_Gap_%28crop1%29.jpg",
+      "url": "https://www.thepeak.com.hk/en/ticket-and-booking/purchase-ticket/peak-tram-sky-pass"
+    },
+    {
+      "name": "Peak Tram (Garden Road Lower Terminus)",
+      "category": "transit",
+      "summary": "Funicular from Central to the Peak since 1888, 6th-generation cars since 2022.",
+      "whyGo": "The steep ride up is part of the experience.",
+      "duration": "~7 min ride; queue 0–60+ min",
+      "bestTime": "Before 09:30 on weekdays",
+      "tips": "Sit on the right side going up for harbour views. Octopus no longer works at the turnstiles. The Ruby Special (HKD 342) gets a priority lane if queues are huge.",
+      "ticket": "Included in combo",
+      "priceUsd": null,
+      "hours": "~07:30–23:00",
+      "lat": 22.2777,
+      "lng": 114.1597,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/CWA_6th_Generation_Peak_Tram.jpg/960px-CWA_6th_Generation_Peak_Tram.jpg",
+      "url": "https://www.thepeak.com.hk/"
+    },
+    {
+      "name": "Central",
+      "category": "sight",
+      "summary": "Hong Kong's financial core: Statue Square, HSBC and Bank of China towers, plus the Central–Mid-Levels escalator leading up into SoHo, PMQ, Tai Kwun and Sheung Wan's Hollywood Road.",
+      "whyGo": "Colonial heritage, street food and the city's best hill-street walking.",
+      "duration": "Half day",
+      "bestTime": "Late morning through evening",
+      "tips": "The escalator runs downhill ~06:00–10:00 and uphill ~10:00–24:00, so go up it after 10:00 and walk down via Hollywood Road. Central's Winter Wonderland at Statue Square has an eight-act light show on surrounding landmarks from 19:00 nightly (to 5 Jan 2027).",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "—",
+      "lat": 22.2819,
+      "lng": 114.158,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Hong_Kong_Island_Skyline_2009.jpg/960px-Hong_Kong_Island_Skyline_2009.jpg",
+      "url": "https://www.discoverhongkong.com/eng/explore/neighbourhoods/central.html"
+    },
+    {
+      "name": "Central–Mid-Levels Escalator",
+      "category": "sight",
+      "summary": "800 m covered outdoor escalator system climbing from Queen's Road Central through SoHo to the Mid-Levels.",
+      "whyGo": "Easy way up through Central's best food and bar streets.",
+      "duration": "20–30 min",
+      "bestTime": "After 10:00 (uphill)",
+      "tips": "Hop off at Hollywood Road (Tai Kwun, PMQ), Staunton Street (SoHo) and Gage St/Lyndhurst Terrace for Lan Fong Yuen and Tai Cheong egg tarts.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "06:00–24:00",
+      "lat": 22.2837,
+      "lng": 114.1548,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Central-Mid-Levels_Escalator_and_Walkway_System_2017.jpg/960px-Central-Mid-Levels_Escalator_and_Walkway_System_2017.jpg",
+      "url": "https://www.discoverhongkong.com/eng/interactive-map/central-mid-levels-escalator.html"
+    },
+    {
+      "name": "Man Mo Temple",
+      "category": "sight",
+      "summary": "1847 incense-filled temple on Hollywood Road to the gods of literature and war, hung with giant incense coils.",
+      "whyGo": "Most atmospheric temple on Hong Kong Island, 10 min from the escalator.",
+      "duration": "20–30 min",
+      "bestTime": "Midday light through the smoke",
+      "tips": "Free; photography without flash generally OK. Combine with Hollywood Road antiques and Cat Street.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "~08:00–18:00",
+      "lat": 22.284,
+      "lng": 114.1503,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Man_Mo_Temple%2C_1847-62%2C_Sheung_Wan%2C_Hong_Kong_%2817%29_%2832748033042%29.jpg/960px-Man_Mo_Temple%2C_1847-62%2C_Sheung_Wan%2C_Hong_Kong_%2817%29_%2832748033042%29.jpg",
+      "url": "https://www.discoverhongkong.com/eng/explore/culture/man-mo-temple.html"
+    },
+    {
+      "name": "Tai Kwun",
+      "category": "museum",
+      "summary": "Restored Central Police Station and Victoria Prison compound, now a heritage and arts centre with galleries, bars and restaurants.",
+      "whyGo": "Free, beautifully restored colonial complex right on the escalator route.",
+      "duration": "45–60 min",
+      "bestTime": "Afternoon",
+      "tips": "Free entry to most spaces; JC Contemporary gallery exhibitions may need free timed tickets.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "~08:00–23:00 (galleries ~11:00–19:00, closed some Mondays — check)",
+      "lat": 22.2813,
+      "lng": 114.154,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Tai_Kwun_Parade_Ground_201806.jpg/960px-Tai_Kwun_Parade_Ground_201806.jpg",
+      "url": "https://www.taikwun.hk/"
+    },
+    {
+      "name": "Star Ferry Pier (TST)",
+      "category": "transit",
+      "summary": "Green-and-white ferries crossing Victoria Harbour since 1888, TST ↔ Central (Pier 7) ~10 min.",
+      "whyGo": "Cheapest and most iconic harbour 'cruise' in the world.",
+      "duration": "10 min each way",
+      "bestTime": "Morning crossing to Central; night crossing back after the Central light show",
+      "tips": "Upper deck HKD 5 weekdays (HKD 6.5 weekends). Pay with Octopus, contactless card, or tokens at the pier. Fare rise from 25 Jan 2027 doesn't affect this trip. Sit on the side facing the skyline.",
+      "ticket": "HKD 5 (weekday)",
+      "priceUsd": 0.65,
+      "hours": "~06:30–23:30, every 6–12 min",
+      "lat": 22.2937,
+      "lng": 114.1685,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Hkstarferry.JPG/960px-Hkstarferry.JPG",
+      "url": "https://starferry.com.hk/en/service"
+    },
+    {
+      "name": "Ngong Ping 360 / Tian Tan Buddha",
+      "category": "sight",
+      "summary": "5.7 km cable car (~25 min) from Tung Chung over the bay and mountains to Ngong Ping plateau, home of the 34 m bronze Tian Tan (Big) Buddha and Po Lin Monastery.",
+      "whyGo": "The best half-day outside the city: dramatic cable-car ride and the giant Buddha.",
+      "duration": "5–6 h incl. lunch (7–8 h with Tai O)",
+      "bestTime": "Be at Tung Chung terminal ~09:45 for the 10:00 weekday opening",
+      "tips": "Crystal cabin (glass floor) usually has a shorter queue; HKD 330 combo (Crystal up, Standard down) is good value for 5. Book on np360.com.hk only (fake-site warnings). Cable car maintenance is 12–15 Jan 2027, so Jan 5 is unaffected. Big Buddha: 268 steps; the base is free. Wisdom Path was closed for refurbishment from Jun 2025 (reopening unverified). Bus 23 from Tung Chung is the backup if wind stops the cable car.",
+      "ticket": "HKD 295 Standard RT / HKD 365 Crystal RT / HKD 330 Crystal up + Standard down",
+      "priceUsd": 38,
+      "hours": "Cable car ~10:00–18:00 weekdays; Buddha ~10:00–17:30",
+      "lat": 22.254,
+      "lng": 113.905,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Tian_Tan_Buddha_2023081302.jpg/960px-Tian_Tan_Buddha_2023081302.jpg",
+      "url": "https://www.np360.com.hk/en/tickets-promotions/tickets-tours/cable-car-tickets/"
+    },
+    {
+      "name": "Ngong Ping 360 Tung Chung Terminal",
+      "category": "transit",
+      "summary": "Lower cable-car station, 3–5 min walk from MTR Tung Chung Exit B.",
+      "whyGo": "Start of the Lantau day.",
+      "duration": "Queue 10–60 min",
+      "bestTime": "09:45 on a weekday",
+      "tips": "Ticket holders still queue to board; arriving before opening is the single biggest time-saver.",
+      "ticket": "See Ngong Ping 360",
+      "priceUsd": null,
+      "hours": "~10:00–18:00 weekdays",
+      "lat": 22.2896,
+      "lng": 113.9431,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Ngong_Ping_360_Cable_Car_and_HKG_2021-09.jpg/960px-Ngong_Ping_360_Cable_Car_and_HKG_2021-09.jpg",
+      "url": "https://www.np360.com.hk/"
+    },
+    {
+      "name": "Po Lin Monastery",
+      "category": "sight",
+      "summary": "Major Buddhist monastery founded 1906 beside the Big Buddha, with ornate halls and a well-known vegetarian restaurant.",
+      "whyGo": "Colourful main halls plus a simple monastery lunch.",
+      "duration": "45 min + lunch",
+      "bestTime": "Late morning, then lunch",
+      "tips": "Vegetarian restaurant ~11:30–16:30 (some sources say 11:00); set meals roughly HKD 150–200 pp (unverified for 2027). Buy meal tickets at the Buddha base counter; a snack bar sells cheaper dim sum/tofu fa.",
+      "ticket": "Free; lunch ~HKD 150–200",
+      "priceUsd": 0,
+      "hours": "~09:00–18:00",
+      "lat": 22.2555,
+      "lng": 113.9079,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Po_Lin_Monastery_2.jpg/960px-Po_Lin_Monastery_2.jpg",
+      "url": "https://www.plm.org.hk/"
+    },
+    {
+      "name": "Tai O",
+      "category": "sight",
+      "summary": "Fishing village on Lantau's west coast with stilt houses over tidal creeks, dried-seafood stalls and short boat rides.",
+      "whyGo": "A slower, traditional side of Hong Kong; easy add-on after the Buddha.",
+      "duration": "1.5–2 h",
+      "bestTime": "Early afternoon",
+      "tips": "Bus 21 from Ngong Ping (~20 min). Short boat rides (~HKD 30–50) go out to look for pink dolphins (sightings are rare now). Try grilled squid, egg waffles and shrimp-paste. Return by bus 21 to Ngong Ping for the cable car down, or bus 11 to Tung Chung (~45–50 min) if you didn't buy a return.",
+      "ticket": "Free; bus ~HKD 10–20 each way",
+      "priceUsd": 0,
+      "hours": "Shops ~10:00–18:00",
+      "lat": 22.2544,
+      "lng": 113.8642,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/1_tai_o_hong_kong_2013.jpg/960px-1_tai_o_hong_kong_2013.jpg",
+      "url": "https://www.discoverhongkong.com/eng/explore/neighbourhoods/tai-o.html"
+    }
+  ],
+  "food": [
+    {
+      "name": "Australia Dairy Company",
+      "localName": "澳洲牛奶公司",
+      "cuisine": "Cha chaan teng",
+      "price": "$",
+      "area": "Jordan",
+      "summary": "Famous, brusque cha chaan teng: steamed milk pudding, scrambled-egg sandwiches and macaroni soup, served in about two minutes.",
+      "mustOrder": [
+        "scrambled egg toast",
+        "steamed milk custard",
+        "macaroni with ham soup"
+      ],
+      "lat": 22.3046,
+      "lng": 114.1706,
+      "hours": "~07:30–23:00, closed Thursdays",
+      "tips": "Cash only historically (check); queues move fast, expect to be split and to share tables. Good breakfast on Jan 4 or Jan 6."
+    },
+    {
+      "name": "Mak Man Kee Noodle Shop",
+      "localName": "麥文記麵家",
+      "cuisine": "Wonton noodles",
+      "price": "$",
+      "area": "Jordan",
+      "summary": "Long-running Michelin Bib-listed wonton and beef-brisket noodle shop steps from Temple Street.",
+      "mustOrder": [
+        "shrimp wonton noodles",
+        "beef brisket noodles"
+      ],
+      "lat": 22.3051,
+      "lng": 114.1709,
+      "hours": "~12:00–00:30 (verify)",
+      "tips": "Small bowls; order two each. Bib status for 2026 not confirmed in sources found."
+    },
+    {
+      "name": "Four Seasons Pot Rice",
+      "localName": "四季煲仔飯",
+      "cuisine": "Cantonese claypot rice",
+      "price": "$",
+      "area": "Yau Ma Tei",
+      "summary": "The classic winter claypot-rice spot next to Temple Street, with crispy rice crust and Chinese sausage.",
+      "mustOrder": [
+        "preserved sausage & cured meat claypot rice",
+        "eel claypot rice",
+        "oyster omelette"
+      ],
+      "lat": 22.3086,
+      "lng": 114.1704,
+      "hours": "~16:30–23:00 (verify)",
+      "tips": "Claypots take ~20 min; long queues at 19:00–21:00, go at opening or after 21:00. Perfect Jan 3 dinner before Temple Street."
+    },
+    {
+      "name": "Mido Cafe",
+      "localName": "美都餐室",
+      "cuisine": "Cha chaan teng",
+      "price": "$",
+      "area": "Yau Ma Tei (Temple St)",
+      "summary": "1950s cha chaan teng with green tiles and windows over Tin Hau Temple; a film-location favourite.",
+      "mustOrder": [
+        "baked pork chop rice",
+        "red bean ice",
+        "milk tea"
+      ],
+      "lat": 22.3105,
+      "lng": 114.1701,
+      "hours": "~09:00–21:00 (verify)",
+      "tips": "Ask for upstairs window seats; atmosphere over food."
+    },
+    {
+      "name": "Lin Heung Tea House",
+      "localName": "蓮香樓",
+      "cuisine": "Dim sum (trolleys)",
+      "price": "$$",
+      "area": "Central/Sheung Wan",
+      "summary": "Century-old teahouse revived in 2024 by former staff, still serving dim sum from push-carts in a chaotic old dining hall.",
+      "mustOrder": [
+        "lotus-leaf rice",
+        "big chicken bun (dai bao)",
+        "siu mai"
+      ],
+      "lat": 22.2849,
+      "lng": 114.1541,
+      "hours": "~06:00–16:00 for dim sum (verify)",
+      "tips": "Grab from the trolleys yourself; table sharing normal. 2026 status/hours not independently confirmed; have Maxim's Palace as backup."
+    },
+    {
+      "name": "Maxim's Palace (City Hall)",
+      "localName": "美心皇宮",
+      "cuisine": "Dim sum (trolleys)",
+      "price": "$$",
+      "area": "Central",
+      "summary": "Huge banquet hall overlooking the harbour, one of the last big-name trolley dim sum experiences and easy for a group of 5.",
+      "mustOrder": [
+        "har gow",
+        "char siu bao",
+        "egg tart",
+        "lo mai gai"
+      ],
+      "lat": 22.2817,
+      "lng": 114.1615,
+      "hours": "~11:00–15:00 lunch, ~17:30–23:00 dinner; weekends from ~09:00",
+      "tips": "Take a queue ticket at the door at 10:45 weekdays; very busy on weekends."
+    },
+    {
+      "name": "Tim Ho Wan (Hong Kong Station)",
+      "localName": "添好運",
+      "cuisine": "Dim sum",
+      "price": "$",
+      "area": "Central (IFC / Hong Kong MTR)",
+      "summary": "The famous 'cheapest Michelin' dim sum chain; the Sham Shui Po branch holds the 2026 Bib Gourmand, the HK Station branch is the most convenient.",
+      "mustOrder": [
+        "baked BBQ pork buns",
+        "steamed rice rolls",
+        "pan-fried turnip cake"
+      ],
+      "lat": 22.285,
+      "lng": 114.1584,
+      "hours": "~09:00–21:00 (verify)",
+      "tips": "Order by ticking a sheet. Convenient after the Star Ferry / IFC. Expect a 15–30 min wait at lunch."
+    },
+    {
+      "name": "Yat Lok",
+      "localName": "一樂燒鵝",
+      "cuisine": "Roast goose",
+      "price": "$$",
+      "area": "Central (Stanley St)",
+      "summary": "Tiny roast-meat shop famous for roast goose leg on rice or lai fun noodles, Michelin-recognised for years.",
+      "mustOrder": [
+        "roast goose leg lai fun",
+        "char siu & goose rice"
+      ],
+      "lat": 22.2818,
+      "lng": 114.1556,
+      "hours": "~10:00–21:00 (verify)",
+      "tips": "Very small; go mid-afternoon or early evening, or get takeaway. Michelin status in 2026 not confirmed."
+    },
+    {
+      "name": "Kau Kee",
+      "localName": "九記牛腩",
+      "cuisine": "Beef brisket noodles",
+      "price": "$",
+      "area": "Central (Gough St)",
+      "summary": "Cult beef-brisket noodle shop in Sheung Wan/Central, known for clear-broth brisket and curry tendon.",
+      "mustOrder": [
+        "clear broth beef brisket e-fu noodles",
+        "curry beef tendon"
+      ],
+      "lat": 22.2844,
+      "lng": 114.152,
+      "hours": "~12:30–22:30, closed Sundays & public holidays (verify)",
+      "tips": "Expect a queue and table-sharing; cash only. Fits the Jan 4 Sheung Wan afternoon."
+    },
+    {
+      "name": "Lan Fong Yuen",
+      "localName": "蘭芳園",
+      "cuisine": "Cha chaan teng / dai pai dong",
+      "price": "$",
+      "area": "Central (Gage St)",
+      "summary": "Claims to have invented 'silk stocking' milk tea; tiny stall-front cafe on the escalator route.",
+      "mustOrder": [
+        "silk-stocking milk tea",
+        "pork chop bun",
+        "Hong Kong-style French toast"
+      ],
+      "lat": 22.2832,
+      "lng": 114.1547,
+      "hours": "~07:30–18:00, closed Sundays (verify)",
+      "tips": "Great quick stop while walking up the escalator."
+    },
+    {
+      "name": "Tai Cheong Bakery",
+      "localName": "泰昌餅家",
+      "cuisine": "Bakery (egg tarts)",
+      "price": "$",
+      "area": "Central (Lyndhurst Terrace)",
+      "summary": "Famous shortcrust egg tarts, eaten warm on the street.",
+      "mustOrder": [
+        "egg tart",
+        "sugar puffs (sa yung)"
+      ],
+      "lat": 22.2829,
+      "lng": 114.1543,
+      "hours": "~09:30–19:30 (verify)",
+      "tips": "Takeaway only; buy 5–10 for the group."
+    },
+    {
+      "name": "Po Lin Monastery Vegetarian Restaurant",
+      "localName": "寶蓮禪寺齋堂",
+      "cuisine": "Buddhist vegetarian",
+      "price": "$$",
+      "area": "Ngong Ping, Lantau",
+      "summary": "Set multi-dish vegetarian meals in the monastery hall, a classic lunch after the Big Buddha.",
+      "mustOrder": [
+        "deluxe set meal",
+        "tofu fa (snack bar)"
+      ],
+      "lat": 22.2555,
+      "lng": 113.9077,
+      "hours": "~11:30–16:30",
+      "tips": "Price ~HKD 150–200 pp (third-party, unverified for 2027). Buy meal tickets at the counter at the foot of the Buddha steps."
+    }
+  ],
+  "schedule": [
+    {
+      "date": "2027-01-03",
+      "title": "Arrive by rail, TST harbourfront & Temple Street",
+      "summary": "Last day of the mainland New Year holiday, so West Kowloon and TST will be busy. Easy afternoon, harbour at dusk, Winter Wonderland lights (Symphony of Lights has ended), claypot rice and Temple Street.",
+      "items": [
+        {
+          "start": "10:14",
+          "end": "11:01",
+          "type": "travel",
+          "title": "T5603 Guangzhou South → West Kowloon",
+          "place": "West Kowloon Station",
+          "lat": 22.304,
+          "lng": 114.1655,
+          "notes": "47 min. Keep passports handy.",
+          "cost": {
+            "amount": 32,
+            "currency": "USD",
+            "usd": 32
+          }
+        },
+        {
+          "start": "11:01",
+          "end": "11:45",
+          "type": "travel",
+          "title": "Co-located border control (exit mainland, enter HK)",
+          "place": "West Kowloon Station",
+          "lat": 22.304,
+          "lng": 114.1655,
+          "notes": "Allow 30–45 min on a holiday Sunday. Grab Octopus/check contactless cards, eSIM data on."
+        },
+        {
+          "start": "11:45",
+          "end": "12:30",
+          "type": "hotel",
+          "title": "To hotel in TST/Jordan, drop bags",
+          "lat": 22.2988,
+          "lng": 114.1722,
+          "notes": "Two taxis (~HKD 50–80 each) or walk to Austin MTR, 1 stop to East TST."
+        },
+        {
+          "start": "12:45",
+          "end": "13:45",
+          "type": "meal",
+          "title": "Lunch: cha chaan teng",
+          "place": "Australia Dairy Company",
+          "lat": 22.3046,
+          "lng": 114.1706,
+          "notes": "Quick-turnover classic; expect to share tables.",
+          "cost": {
+            "amount": 70,
+            "currency": "HKD",
+            "usd": 8.97
+          }
+        },
+        {
+          "start": "14:00",
+          "end": "16:00",
+          "type": "free",
+          "title": "Check in, rest / optional Hong Kong Palace Museum or Harbour City shopping",
+          "lat": 22.2988,
+          "lng": 114.1722,
+          "notes": "Palace Museum (West Kowloon) needs timed tickets; skip if tired from the morning train."
+        },
+        {
+          "start": "16:30",
+          "end": "18:15",
+          "type": "activity",
+          "title": "TST Promenade & Avenue of Stars at sunset",
+          "place": "TST Promenade",
+          "lat": 22.2934,
+          "lng": 114.1722,
+          "notes": "Sunset ~17:55; walk from Clock Tower east to Avenue of Stars and back."
+        },
+        {
+          "start": "18:15",
+          "end": "19:15",
+          "type": "activity",
+          "title": "Winter Wonderland lights (Cultural Centre, Clock Tower, Space Museum)",
+          "place": "Prudential Hong Kong Winter Wonderland (TST)",
+          "lat": 22.2939,
+          "lng": 114.1703,
+          "notes": "Replaces the ended Symphony of Lights; check showtimes on discoverhongkong.com."
+        },
+        {
+          "start": "19:30",
+          "end": "20:45",
+          "type": "meal",
+          "title": "Dinner: claypot rice",
+          "place": "Four Seasons Pot Rice",
+          "lat": 22.3086,
+          "lng": 114.1704,
+          "notes": "MTR TST → Jordan or 20 min walk up Nathan Rd. Queue likely; Temple Street dai pai dongs are the backup.",
+          "cost": {
+            "amount": 120,
+            "currency": "HKD",
+            "usd": 15.38
+          }
+        },
+        {
+          "start": "20:45",
+          "end": "22:30",
+          "type": "nightlife",
+          "title": "Temple Street Night Market",
+          "place": "Temple Street Night Market",
+          "lat": 22.306,
+          "lng": 114.17,
+          "notes": "Walk south from Tin Hau Temple to Jordan; bargain, keep bags in front."
+        },
+        {
+          "start": "22:30",
+          "end": "23:00",
+          "type": "hotel",
+          "title": "Walk/MTR back to hotel",
+          "lat": 22.2988,
+          "lng": 114.1722
+        }
+      ]
+    },
+    {
+      "date": "2027-01-04",
+      "title": "Star Ferry, Victoria Peak, Central & Sheung Wan",
+      "summary": "Monday: early Star Ferry and Peak Tram to beat queues, Peak circle walk and Sky Terrace, then dim sum and an afternoon walking down through SoHo, Hollywood Road and Sheung Wan; Central light show and a night ferry back.",
+      "items": [
+        {
+          "start": "07:45",
+          "end": "08:30",
+          "type": "meal",
+          "title": "Breakfast near hotel",
+          "place": "Australia Dairy Company",
+          "lat": 22.3046,
+          "lng": 114.1706,
+          "notes": "Or hotel/7-Eleven to save time.",
+          "cost": {
+            "amount": 60,
+            "currency": "HKD",
+            "usd": 7.69
+          }
+        },
+        {
+          "start": "08:40",
+          "end": "09:00",
+          "type": "travel",
+          "title": "Star Ferry TST → Central",
+          "place": "Star Ferry Pier (TST)",
+          "lat": 22.2937,
+          "lng": 114.1685,
+          "notes": "Weekday upper deck HKD 5; morning light on the Island skyline.",
+          "cost": {
+            "amount": 5,
+            "currency": "HKD",
+            "usd": 0.64
+          }
+        },
+        {
+          "start": "09:00",
+          "end": "09:30",
+          "type": "travel",
+          "title": "Walk to Peak Tram Lower Terminus (Garden Road)",
+          "place": "Peak Tram (Garden Road Lower Terminus)",
+          "lat": 22.2777,
+          "lng": 114.1597,
+          "notes": "~15 min walk via Statue Square/St John's Cathedral; tickets pre-bought online (Octopus no longer accepted at turnstiles)."
+        },
+        {
+          "start": "09:30",
+          "end": "10:00",
+          "type": "travel",
+          "title": "Peak Tram up",
+          "place": "Peak Tram (Garden Road Lower Terminus)",
+          "lat": 22.2777,
+          "lng": 114.1597,
+          "notes": "Sit on the right. On arrival get an Easy Queue number for the downhill ride.",
+          "cost": {
+            "amount": 182,
+            "currency": "HKD",
+            "usd": 23.33
+          }
+        },
+        {
+          "start": "10:00",
+          "end": "11:00",
+          "type": "activity",
+          "title": "Lugard Road Peak circle walk",
+          "place": "Victoria Peak",
+          "lat": 22.2775,
+          "lng": 114.146,
+          "notes": "Flat 3.5 km loop; the best free harbour views."
+        },
+        {
+          "start": "11:00",
+          "end": "11:40",
+          "type": "activity",
+          "title": "Sky Terrace 428",
+          "place": "Victoria Peak",
+          "lat": 22.2713,
+          "lng": 114.15,
+          "notes": "Included in the HKD 182 combo."
+        },
+        {
+          "start": "11:40",
+          "end": "12:15",
+          "type": "travel",
+          "title": "Peak Tram down (Easy Queue) or bus 15 / minibus 1",
+          "place": "Peak Tram (Garden Road Lower Terminus)",
+          "lat": 22.2777,
+          "lng": 114.1597
+        },
+        {
+          "start": "12:30",
+          "end": "13:45",
+          "type": "meal",
+          "title": "Dim sum lunch",
+          "place": "Maxim's Palace (City Hall)",
+          "lat": 22.2817,
+          "lng": 114.1615,
+          "notes": "Harbour-view trolley dim sum; Lin Heung Tea House (Sheung Wan) is the more old-school alternative.",
+          "cost": {
+            "amount": 200,
+            "currency": "HKD",
+            "usd": 25.64
+          }
+        },
+        {
+          "start": "14:00",
+          "end": "15:00",
+          "type": "activity",
+          "title": "Central–Mid-Levels Escalator, Lan Fong Yuen milk tea, Tai Cheong egg tarts",
+          "place": "Central–Mid-Levels Escalator",
+          "lat": 22.2837,
+          "lng": 114.1548,
+          "notes": "Escalator runs uphill after 10:00.",
+          "cost": {
+            "amount": 40,
+            "currency": "HKD",
+            "usd": 5.13
+          }
+        },
+        {
+          "start": "15:00",
+          "end": "15:45",
+          "type": "activity",
+          "title": "Tai Kwun heritage compound",
+          "place": "Tai Kwun",
+          "lat": 22.2813,
+          "lng": 114.154
+        },
+        {
+          "start": "15:45",
+          "end": "17:00",
+          "type": "activity",
+          "title": "Hollywood Road, Man Mo Temple, PMQ, Sheung Wan",
+          "place": "Man Mo Temple",
+          "lat": 22.284,
+          "lng": 114.1503,
+          "notes": "Snack stop: Kau Kee beef brisket on Gough St if hungry (closed Sundays only)."
+        },
+        {
+          "start": "17:00",
+          "end": "18:00",
+          "type": "free",
+          "title": "Rest / shopping in IFC or Pacific Place",
+          "lat": 22.285,
+          "lng": 114.1587
+        },
+        {
+          "start": "18:00",
+          "end": "19:00",
+          "type": "meal",
+          "title": "Dinner: roast goose",
+          "place": "Yat Lok",
+          "lat": 22.2818,
+          "lng": 114.1556,
+          "notes": "Tiny shop — may need to split or take away; Tim Ho Wan (Hong Kong Station) is the backup.",
+          "cost": {
+            "amount": 130,
+            "currency": "HKD",
+            "usd": 16.67
+          }
+        },
+        {
+          "start": "19:00",
+          "end": "19:45",
+          "type": "activity",
+          "title": "Central Winter Wonderland light show",
+          "place": "Central",
+          "lat": 22.2808,
+          "lng": 114.1594,
+          "notes": "Statue Square: eight-act light show on Bank of China, HSBC, Court of Final Appeal from 19:00 (runs to 5 Jan 2027)."
+        },
+        {
+          "start": "20:00",
+          "end": "20:15",
+          "type": "travel",
+          "title": "Star Ferry Central → TST at night",
+          "place": "Star Ferry Pier (TST)",
+          "lat": 22.287,
+          "lng": 114.161,
+          "notes": "Central Pier 7; the skyline at night is the best view of the day.",
+          "cost": {
+            "amount": 5,
+            "currency": "HKD",
+            "usd": 0.64
+          }
+        },
+        {
+          "start": "20:15",
+          "end": "21:30",
+          "type": "free",
+          "title": "Evening at leisure on the TST side",
+          "lat": 22.2988,
+          "lng": 114.1722
+        }
+      ]
+    },
+    {
+      "date": "2027-01-05",
+      "title": "Lantau: Ngong Ping 360, Big Buddha, Po Lin & Tai O",
+      "summary": "Tuesday: be at the cable car before it opens, Buddha and monastery lunch, optional Tai O stilt village, back to Kowloon for a noodle dinner and packing for the early train.",
+      "items": [
+        {
+          "start": "08:00",
+          "end": "08:40",
+          "type": "meal",
+          "title": "Quick breakfast",
+          "lat": 22.2988,
+          "lng": 114.1722,
+          "cost": {
+            "amount": 50,
+            "currency": "HKD",
+            "usd": 6.41
+          }
+        },
+        {
+          "start": "08:50",
+          "end": "09:45",
+          "type": "travel",
+          "title": "MTR to Tung Chung",
+          "place": "Ngong Ping 360 Tung Chung Terminal",
+          "lat": 22.2896,
+          "lng": 113.9431,
+          "notes": "From TST: Tsuen Wan line to Lai King, change to Tung Chung line (~45–50 min). From Austin/Kowloon: walk to Kowloon station for the Tung Chung line direct. Exit B, 5 min walk.",
+          "cost": {
+            "amount": 25,
+            "currency": "HKD",
+            "usd": 3.21
+          }
+        },
+        {
+          "start": "09:45",
+          "end": "10:35",
+          "type": "travel",
+          "title": "Ngong Ping 360 cable car up (Crystal cabin)",
+          "place": "Ngong Ping 360 / Tian Tan Buddha",
+          "lat": 22.2896,
+          "lng": 113.9431,
+          "notes": "Weekday opening ~10:00; ride ~25 min. Pre-book on np360.com.hk; Crystal up + Standard down HKD 330.",
+          "cost": {
+            "amount": 330,
+            "currency": "HKD",
+            "usd": 42.31
+          }
+        },
+        {
+          "start": "10:40",
+          "end": "12:00",
+          "type": "activity",
+          "title": "Tian Tan Buddha (268 steps)",
+          "place": "Ngong Ping 360 / Tian Tan Buddha",
+          "lat": 22.254,
+          "lng": 113.905,
+          "notes": "Free; windy and cool at the top."
+        },
+        {
+          "start": "12:00",
+          "end": "12:30",
+          "type": "activity",
+          "title": "Po Lin Monastery halls",
+          "place": "Po Lin Monastery",
+          "lat": 22.2555,
+          "lng": 113.9079
+        },
+        {
+          "start": "12:30",
+          "end": "13:30",
+          "type": "meal",
+          "title": "Vegetarian lunch",
+          "place": "Po Lin Monastery Vegetarian Restaurant",
+          "lat": 22.2555,
+          "lng": 113.9077,
+          "notes": "Set meals; buy tickets at the Buddha base counter.",
+          "cost": {
+            "amount": 180,
+            "currency": "HKD",
+            "usd": 23.08
+          }
+        },
+        {
+          "start": "13:40",
+          "end": "14:05",
+          "type": "travel",
+          "title": "Bus 21 Ngong Ping → Tai O (optional)",
+          "place": "Tai O",
+          "lat": 22.2544,
+          "lng": 113.8642,
+          "notes": "~20 min; pay by Octopus/cash.",
+          "cost": {
+            "amount": 15,
+            "currency": "HKD",
+            "usd": 1.92
+          }
+        },
+        {
+          "start": "14:05",
+          "end": "15:45",
+          "type": "activity",
+          "title": "Tai O stilt-house village (optional)",
+          "place": "Tai O",
+          "lat": 22.2544,
+          "lng": 113.8642,
+          "notes": "Short boat ride ~HKD 30–50; grilled squid and egg waffles."
+        },
+        {
+          "start": "15:45",
+          "end": "16:15",
+          "type": "travel",
+          "title": "Bus 21 back to Ngong Ping",
+          "lat": 22.256,
+          "lng": 113.902,
+          "notes": "If you skip Tai O, spend the time in Ngong Ping Village and go down earlier.",
+          "cost": {
+            "amount": 15,
+            "currency": "HKD",
+            "usd": 1.92
+          }
+        },
+        {
+          "start": "16:15",
+          "end": "17:00",
+          "type": "travel",
+          "title": "Cable car down (Standard cabin)",
+          "place": "Ngong Ping 360 / Tian Tan Buddha",
+          "lat": 22.256,
+          "lng": 113.902,
+          "notes": "Last ride ~18:00; descent queue can build after 16:00. Late-afternoon light over the airport."
+        },
+        {
+          "start": "17:00",
+          "end": "18:00",
+          "type": "travel",
+          "title": "MTR Tung Chung → Jordan/TST",
+          "lat": 22.2896,
+          "lng": 113.9431,
+          "notes": "Optional stop: Citygate outlets at Tung Chung.",
+          "cost": {
+            "amount": 25,
+            "currency": "HKD",
+            "usd": 3.21
+          }
+        },
+        {
+          "start": "18:30",
+          "end": "19:30",
+          "type": "meal",
+          "title": "Dinner: wonton noodles",
+          "place": "Mak Man Kee Noodle Shop",
+          "lat": 22.3051,
+          "lng": 114.1709,
+          "notes": "Or Mido Cafe / Temple Street dai pai dongs.",
+          "cost": {
+            "amount": 90,
+            "currency": "HKD",
+            "usd": 11.54
+          }
+        },
+        {
+          "start": "19:30",
+          "end": "21:30",
+          "type": "free",
+          "title": "Last evening: TST harbour / pack, buy Jan 6 breakfast",
+          "lat": 22.2988,
+          "lng": 114.1722,
+          "notes": "Confirm T5610 tickets and passports; set alarms."
+        }
+      ]
+    },
+    {
+      "date": "2027-01-06",
+      "title": "Early train to Shenzhen",
+      "summary": "Check out early and be inside West Kowloon about an hour before the 09:08 T5610 to Futian.",
+      "items": [
+        {
+          "start": "07:00",
+          "end": "07:40",
+          "type": "meal",
+          "title": "Breakfast",
+          "place": "Australia Dairy Company",
+          "lat": 22.3046,
+          "lng": 114.1706,
+          "notes": "Opens ~07:30 (closed Thursdays; Jan 6 is a Wednesday), otherwise hotel/convenience store.",
+          "cost": {
+            "amount": 60,
+            "currency": "HKD",
+            "usd": 7.69
+          }
+        },
+        {
+          "start": "07:40",
+          "end": "07:55",
+          "type": "hotel",
+          "title": "Check out",
+          "lat": 22.2988,
+          "lng": 114.1722,
+          "notes": "Use up Octopus balance on breakfast; refund at an MTR counter only if you won't return."
+        },
+        {
+          "start": "07:55",
+          "end": "08:10",
+          "type": "travel",
+          "title": "Taxi or walk/MTR to West Kowloon",
+          "place": "West Kowloon Station",
+          "lat": 22.304,
+          "lng": 114.1655,
+          "notes": "Two taxis ~10–15 min. Weekday morning traffic in TST; don't cut it fine.",
+          "cost": {
+            "amount": 35,
+            "currency": "HKD",
+            "usd": 4.49
+          }
+        },
+        {
+          "start": "08:10",
+          "end": "08:50",
+          "type": "travel",
+          "title": "Ticket/real-name check, security, co-located HK exit + mainland entry",
+          "place": "West Kowloon Station",
+          "lat": 22.304,
+          "lng": 114.1655,
+          "notes": "Usually 30–45 min; gates close a few minutes before departure."
+        },
+        {
+          "start": "09:08",
+          "end": "09:22",
+          "type": "travel",
+          "title": "T5610 West Kowloon → Shenzhen Futian",
+          "place": "West Kowloon Station",
+          "lat": 22.304,
+          "lng": 114.1655,
+          "notes": "14 min. You arrive already cleared into the mainland.",
+          "cost": {
+            "amount": 10,
+            "currency": "USD",
+            "usd": 10
+          }
+        }
+      ]
+    }
+  ],
+  "rainyDay": [
+    "Hong Kong Palace Museum (West Kowloon; timed tickets) and M+ museum next door",
+    "Hong Kong Museum of History (reopened after renovation; check current hours)",
+    "Harbour City / K11 Musea / Elements malls in TST and West Kowloon, all MTR-linked",
+    "Tai Kwun galleries and PMQ design studios in Central",
+    "Hong Kong Science Museum or Space Museum in TST East"
+  ],
+  "budgetTips": [
+    "Use contactless cards or Octopus everywhere; MTR fares are cheap and same-day transfers are quick.",
+    "Lugard Road circle walk gives Peak views free; skip Sky Terrace (save HKD 66 pp vs combo) if the day is hazy.",
+    "Bus 15 or green minibus 1 down from the Peak is a few HKD and skips the tram downhill queue.",
+    "Star Ferry (HKD 5) instead of paid harbour cruises.",
+    "Lunch sets at cha chaan tengs and Tim Ho Wan are HKD 50–90 pp; dinner dim sum halls are pricier.",
+    "Standard cabins on Ngong Ping 360 save HKD 70 pp vs Crystal round trip; the Crystal-up/Standard-down combo is the sweet spot.",
+    "Free light shows (Winter Wonderland TST and Central) replace paid evening entertainment."
+  ],
+  "sources": [
+    "https://onemileatatime.com/news/hong-kong-symphony-of-lights-show-ending/",
+    "https://www.scmp.com/news/hong-kong/hong-kong-economy/article/3374218/what-look-forward-hong-kongs-symphony-lights-takes-its-final-bow",
+    "https://www.thestandard.com.hk/explorer/article/348872/WinterFest-lights-up-five-top-photo-spots",
+    "https://www.thestandard.com.hk/news/article/348078/Hong-Kong-to-stage-largest-ever-WinterFest-as-A-Symphony-of-Lights-prepares-for-final-bow",
+    "https://www.dimsumdaily.hk/?p=618328",
+    "https://www.thepeak.com.hk/en/ticket-and-booking/purchase-ticket/peak-tram-sky-pass",
+    "https://www.np360.com.hk/en/general/ngong-ping-cable-car-to-carry-out-scheduled-maintenance",
+    "https://www.np360.com.hk/en/tickets-promotions/tickets-tours/cable-car-tickets/",
+    "https://starferry.com.hk/en/service",
+    "https://www.highspeed.mtr.com.hk/en/guide/process-departure.html",
+    "https://www.mastercard.com/news/ap/en-hk/newsroom/press-releases/en-hk/2026/mastercard-enhances-travel-experience-with-contactless-card-payment-on-airport-express/",
+    "https://www.octopus.com.hk/en/consumer/tourist/usages/index.html",
+    "https://www.timeout.com/hong-kong/restaurants/po-lin-monastery-vegetarian-kitchen",
+    "https://www.scmp.com/postmag/food-drink/article/3282855/lin-heung-lau-rises-again-how-100-year-old-teahouse-upholds-traditions-while-adapting-times",
+    "https://www.timeout.com/hong-kong/news/6-new-hong-kong-venues-receive-the-2026-michelin-bib-gourmand-031226",
+    "https://www.thestandard.com.hk/news/article/215545/Temple-Street-Night-Market-to-stay-for-the-rest-of-the-year",
+    "https://en.wikipedia.org/wiki/Central%E2%80%93Mid-Levels_escalator_and_walkway_system"
+  ]
+}

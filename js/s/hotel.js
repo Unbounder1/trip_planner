@@ -1,0 +1,366 @@
+/* Tripboard (simple): hotel chooser sheet, one per stop.
+ *
+ * App.sheets.open("hotel", { stayId })
+ *   - rooms stepper (plan.rooms, default ceil(travelers / 2)): the same number the Costs sheet uses
+ *   - chosen hotel on top (photo, price per night per room, "Total for 2 rooms · 2 nights: $720", Booked toggle,
+ *     booking links, Change)
+ *   - options: bundled research (App.data.hotelsFor) + server hotels near the stop (/api/hotels?bbox=, optional),
+ *     merged and deduped by name; two controls only: sort (Price / Rating / Closest) and max price per night
+ *   - no list for the city: no sort/filter, just "Search on Booking.com" / "Google Hotels" (dates + guests filled in)
+ *     and "＋ Add the hotel you booked": ONE field with place search (picking a place fills the name) + optional price
+ * Prices: `pn` = per room per night, `total` = per room for the whole stay (what js/budget.js expects).
+ * Totals come from App.costs.hotelStay so this sheet and the Costs sheet always agree.
+ * "Booked" is stored as stay.hotel.booked (cleared when another hotel is chosen).
+ * Map: the sheet is non-modal (over the plan pane on desktop, under a map on phones) and the options show on the map as
+ * price pills (App.tripmap.showHotels): exactly the filtered list. Hover a card ↔ its pin lights up; click/tap a pin →
+ * the list scrolls to its card. "Search as I move the map" (on by default): after the user pans/zooms, the list shows
+ * only hotels in the visible area ("23 hotels in this area · Show all").
+ */
+(function () {
+  "use strict";
+  const App = window.App, U = App.util, Q = App.q, S = App.store, { $, $$, esc } = U;
+  const enc = encodeURIComponent;
+  const CHASE = "https://secure.chase.com/web/auth/dashboard#/dashboard/travel";
+  const PAGE = 30;
+  const MAX_OPTS = [["", "Any price"], ["50", "Up to $50"], ["100", "Up to $100"], ["200", "Up to $200"], ["400", "Up to $400"]];
+  const ui = { sort: "price", max: "", limit: PAGE, changing: false, adding: false, stayId: null, follow: true, area: null, ids: [], sel: null };
+  const live = {}; // stayId -> "loading" | [] | [hotels]
+
+  const has = (o) => o && o.lat != null && o.lng != null && !isNaN(o.lat) && !isNaN(o.lng);
+  const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9一-鿿]+/g, "");
+  const G = () => App.group;
+
+  function nightsOf(stay) { return Math.max(1, Q.nights(stay) || 1); }
+  /** Normalize any hotel record (bundled, server, own) to { name, pn, total(per room), ... }. */
+  function normHotel(h, stay, src) {
+    const n = nightsOf(stay);
+    let pn = h.perNightUsd ?? h.pn ?? h.pricePerNight ?? h.price ?? null;
+    let total = h.totalUsd ?? h.total ?? null;
+    if (pn == null && total != null) pn = total / n;
+    if (total == null && pn != null) total = pn * n;
+    const images = (h.images || (h.image ? [h.image] : h.photo ? [h.photo] : [])).filter(Boolean);
+    const out = { ...h, name: h.name, pn: pn != null ? Math.round(pn * 100) / 100 : null, total: total != null ? Math.round(total * 100) / 100 : null, images, src };
+    out.km = has(h) && has(stay) ? U.km([h.lng, h.lat], [stay.lng, stay.lat]) : null;
+    return out;
+  }
+  function options(stay) {
+    const seen = new Map();
+    const add = (h, src) => { if (!h?.name) return; const k = norm(h.name); if (!k || seen.has(k)) return; seen.set(k, normHotel(h, stay, src)); };
+    App.data.hotelsFor(stay).forEach((h) => add(h, "bundled"));
+    const l = live[stay.id]; if (Array.isArray(l)) l.forEach((h) => add(h, "server"));
+    return [...seen.values()];
+  }
+  const LIVE_TIMEOUT = 4000;
+  const sheetOn = (stay) => App.sheets.current()?.id === "hotel" && App.sheets.current().args?.stayId === stay.id;
+  /** Hotels near the stop from the server (online only). Always settles within ~4 s: slow or failing → no list, so the
+   *  "Looking for hotels…" heading turns into the search links + "add your own" instead of spinning forever. */
+  function fetchLive(stay) {
+    if (live[stay.id] || !has(stay) || !/^https?:/.test(location.protocol)) return;
+    live[stay.id] = "loading";
+    const dLat = 0.12, dLng = 0.12 / Math.max(0.2, Math.cos((stay.lat * Math.PI) / 180));
+    const bbox = [stay.lng - dLng, stay.lat - dLat, stay.lng + dLng, stay.lat + dLat].map((x) => x.toFixed(4)).join(",");
+    const ctl = window.AbortController ? new AbortController() : null;
+    let done = false;
+    const settle = (list) => {
+      if (done) return; done = true; clearTimeout(timer);
+      live[stay.id] = Array.isArray(list) ? list : [];
+      if (sheetOn(stay)) App.sheets.refresh();
+    };
+    const timer = setTimeout(() => { try { ctl?.abort(); } catch (e) { /* */ } settle([]); }, LIVE_TIMEOUT);
+    fetch(`/api/hotels?bbox=${bbox}`, { credentials: "same-origin", headers: { Accept: "application/json" }, signal: ctl?.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => settle(Array.isArray(j) ? j : j?.hotels || j?.items || []))
+      .catch(() => settle([]));
+  }
+
+  const roomsOf = (plan) => App.costs?.rooms?.(plan) || Math.max(1, +plan.rooms || 1);
+  const travelersOf = (plan) => Math.max(1, G()?.members?.(plan)?.length || plan.people || 2);
+  /** { pn, nights, rooms, total } for this hotel at this stop: shared with the Costs sheet. */
+  function stayNums(h, stay, plan) {
+    if (App.costs?.hotelStay) return App.costs.hotelStay(h, stay, plan);
+    const n = nightsOf(stay), r = roomsOf(plan), per = h.pn != null ? h.pn * n : h.total;
+    return { pn: h.pn, nights: n, rooms: r, total: per != null ? per * r : null };
+  }
+  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  /** "$180 /night per room" + "Total for 2 rooms · 2 nights: $720" */
+  function priceHTML(h, stay, plan, { big } = {}) {
+    const x = stayNums(h, stay, plan);
+    if (x.pn == null && x.total == null) return `<div class="ht-price"><small class="s-muted">${big ? "No price yet" : "Price not listed"}</small></div>`;
+    return `<div class="ht-price">${x.pn != null ? `<span><b>${U.money(x.pn)}</b><small> /night per room</small></span>` : ""}
+      ${x.total != null ? `<span class="ht-total" data-testid="hotel-total">Total for ${plural(x.rooms, "room")} · ${plural(x.nights, "night")}: <b>${U.money(x.total)}</b></span>` : ""}</div>`;
+  }
+  function bookingLinks(h, stay, plan) {
+    const q = `${h.name} ${stay.name}`;
+    const dates = stay.checkin ? `&checkin=${stay.checkin}&checkout=${stay.checkout}` : "";
+    const adults = travelersOf(plan), rooms = roomsOf(plan), cur = plan.currency || "USD";
+    const chase = h.url || App.data.hotels[stay.dataKey]?.searchUrl || null;
+    return [
+      chase ? ["Book on Chase", chase] : null,
+      ["Booking.com", `https://www.booking.com/searchresults.html?ss=${enc(q)}${dates}&group_adults=${adults}&no_rooms=${rooms}&group_children=0&selected_currency=${cur}`],
+      ["Google Hotels", `https://www.google.com/travel/search?q=${enc(q)}${dates}&adults=${adults}&rooms=${rooms}`],
+    ].filter(Boolean);
+  }
+  /** City-wide search links for the empty state. */
+  function searchLinks(stay, plan) {
+    const dates = stay.checkin ? `&checkin=${stay.checkin}&checkout=${stay.checkout}` : "";
+    const adults = travelersOf(plan), rooms = roomsOf(plan), cur = plan.currency || "USD";
+    return [
+      ["Search on Booking.com", `https://www.booking.com/searchresults.html?ss=${enc(stay.name)}${dates}&group_adults=${adults}&no_rooms=${rooms}&group_children=0&selected_currency=${cur}`, "hotel-search-booking"],
+      ["Google Hotels", `https://www.google.com/travel/search?q=${enc("hotels in " + stay.name)}${dates}&adults=${adults}&rooms=${rooms}`, "hotel-search-google"],
+    ];
+  }
+  const stars = (n) => (n ? `<span class="ht-stars" aria-label="${n} stars">${"★".repeat(Math.round(n))}</span>` : "");
+  const photo = (h, cls) => {
+    const src = (h.images || [])[0];
+    return `<div class="${cls} ht-ph">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<span>🏨</span></div>`;
+  };
+  const perk = (h) => (h.theEdit || h.selectHotelCredit ? `<span class="ht-perk" title="Eligible for a credit-card hotel perk">card perk</span>` : "");
+  const distText = (km) => (km == null ? "" : km < 1 ? `${Math.round(km * 1000)} m from center` : `${km.toFixed(km < 10 ? 1 : 0)} km from center`);
+
+  const short = (n) => { n = String(n || "").split(/\s[-–|]\s|·/)[0].trim(); return n.length > 30 ? n.slice(0, 28) + "…" : n; };
+  function organizerName(plan) {
+    return G()?.members(plan).find((m) => m.role === "organizer")?.name || "the organizer";
+  }
+
+  // ───────────── actions ─────────────
+  function choose(plan, stay, h) {
+    // With a nightly price we don't store a per-room stay total: it goes stale when nights change and reads like the
+    // trip's hotel cost. Totals are always worked out from pn × nights × rooms (App.costs.hotelStay).
+    const hotel = { ...U.pickHotelFields({ ...h }), pn: h.pn ?? null, total: h.pn != null ? null : h.total ?? null };
+    const suggest = G()?.suggestMode?.(plan.id);
+    if (suggest) {
+      // Same as the store's interception, with a clearer message for this screen.
+      G().suggest(plan.id, { type: "hotel", targetId: stay.id, data: hotel });
+      App.sheets.close();
+      App.ui.toast(`Suggested ${short(h.name)}. ${organizerName(plan)} will decide.`, { action: App.sheets && { label: "View", fn: () => App.sheets.open("decide") }, ms: 4000 });
+      return;
+    }
+    App.store.setHotel(plan.id, stay.id, hotel);
+    ui.changing = false; ui.adding = false;
+    App.sheets.close();
+    App.ui.toast(`Hotel in ${stay.name}: ${short(h.name)}`, { action: { label: "Undo", fn: () => App.store.undo() } });
+  }
+  function setBooked(plan, stay, on) {
+    App.store.update(plan.id, (p) => { const s = p.stays.find((x) => x.id === stay.id); if (s?.hotel) s.hotel.booked = !!on; }, on ? "mark hotel booked" : "mark hotel not booked");
+  }
+
+  // ───────────── render ─────────────
+  function chosenCard(h, stay, plan) {
+    return `<section class="ht-chosen" data-testid="hotel-chosen">
+      ${photo(h, "ht-chosen-img")}
+      <div class="ht-chosen-body">
+        <div class="ht-kicker">Your hotel ${perk(h)}</div>
+        <h3>${esc(h.name)}</h3>
+        <div class="ht-meta">${stars(h.stars)}${h.rating ? `<span class="ht-rating">${esc(h.rating)}</span>` : ""}${h.area ? `<span class="ht-area">${esc(String(h.area).split(";")[0])}</span>` : ""}</div>
+        ${priceHTML(h, stay, plan, { big: true })}
+        <label class="ht-booked ${h.booked ? "on" : ""}"><input type="checkbox" data-testid="hotel-booked" ${h.booked ? "checked" : ""}><span class="sw"></span><span>${h.booked ? "Booked ✓" : "Booked?"}</span></label>
+        <div class="ht-links">${bookingLinks(h, stay, plan).map(([l, u], i) => `<a class="s-btn sm ${i === 0 && !h.booked ? "primary" : ""}" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}</div>
+        <div class="ht-chosen-foot"><button class="s-btn sm" data-act="change">${ui.changing ? "Hide other hotels" : "Change"}</button><button class="ht-linkbtn" data-act="remove">Remove</button></div>
+      </div></section>`;
+  }
+  const hid = (h) => norm(h.name);
+  const inArea = (h, a) => has(h) && h.lat >= a.s && h.lat <= a.n && (a.w <= a.e ? h.lng >= a.w && h.lng <= a.e : h.lng >= a.w || h.lng <= a.e);
+  function optionRow(h, stay, plan, chosenName) {
+    const isChosen = chosenName && norm(chosenName) === norm(h.name);
+    const meta = [h.rating ? `<span class="ht-rating">${esc(h.rating)}</span>` : "", distText(h.km) ? `<span>${esc(distText(h.km))}</span>` : "", h.src === "server" ? `<span class="ht-src">nearby</span>` : ""].filter(Boolean).join("");
+    return `<article class="ht-opt ${isChosen ? "is-chosen" : ""} ${ui.sel && ui.sel === hid(h) ? "is-hl" : ""}" data-testid="hotel-option" data-id="${esc(hid(h))}" data-name="${esc(h.name)}">
+      ${photo(h, "ht-opt-img")}
+      <div class="ht-opt-body">
+        <h4>${esc(h.name)}</h4>
+        <div class="ht-meta">${stars(h.stars)}${meta}${perk(h)}</div>
+        <div class="ht-opt-foot">
+          ${priceHTML(h, stay, plan)}
+          ${isChosen ? `<span class="ht-yours">✓ Your hotel</span>` : `<button class="s-btn sm primary" data-testid="hotel-choose">Choose</button>`}
+        </div>
+      </div></article>`;
+  }
+  /** One field: type the hotel's name, pick it from the place search (fills name + map location), optional price. */
+  function addForm(plan, { cancel = true, title = "＋ Add the hotel you booked" } = {}) {
+    // The trip's currency, never a dollar-scale example ("120" means nothing in a yen trip).
+    const sym = App.costs?.symbol?.(plan) || "$", cur = (plan?.currency || "USD").toUpperCase();
+    return `<form class="ht-add" data-testid="hotel-add-form">
+      <h4>${esc(title)}</h4>
+      <label><span>Hotel</span><div class="ht-ps"><input class="tb-input" name="place" required placeholder="Type the hotel's name and pick it" data-testid="hotel-add-place" aria-label="Hotel name"></div></label>
+      <label><span>Price per night <small class="s-muted">(optional, per room, ${esc(cur)})</small></span><div class="ht-money"><span data-testid="hotel-add-currency">${esc(sym)}</span><input class="tb-input" name="pn" inputmode="decimal" placeholder="per night" data-testid="hotel-add-price" aria-label="Price per night per room in ${esc(cur)}"></div></label>
+      <div class="ht-add-actions">${cancel ? `<button type="button" class="s-btn" data-act="add-cancel">Cancel</button>` : ""}<button type="submit" class="s-btn primary" data-testid="hotel-add-save">Use this hotel</button></div>
+    </form>`;
+  }
+  function roomsHTML(plan, canEdit) {
+    const r = roomsOf(plan), t = travelersOf(plan);
+    return `<div class="ht-rooms" role="group" aria-label="Rooms">
+      <span>Rooms</span>
+      ${canEdit ? `<button type="button" data-act="rooms" data-d="-1" data-testid="hotel-rooms-minus" aria-label="One room fewer" ${r <= 1 ? "disabled" : ""}>−</button>` : ""}
+      <b data-testid="hotel-rooms">${r}</b>
+      ${canEdit ? `<button type="button" data-act="rooms" data-d="1" data-testid="hotel-rooms-plus" aria-label="One more room" ${r >= 30 ? "disabled" : ""}>+</button>` : ""}
+      <small>for ${plural(t, "traveler")}</small>
+    </div>`;
+  }
+
+  function render(el, { stayId }, plan) {
+    const stay = Q.stay(plan, stayId);
+    if (!stay) { el.innerHTML = `<p class="s-muted">This stop no longer exists.</p>`; return; }
+    if (ui.stayId !== stayId) Object.assign(ui, { stayId, limit: PAGE, changing: false, adding: false, area: null, sel: null });
+    fetchLive(stay);
+    const n = Q.nights(stay);
+    const chosen = stay.hotel;
+    const canEditRooms = !App.readOnly?.(plan) && !G()?.suggestMode?.(plan.id);
+    const showList = !chosen || ui.changing;
+    const pending = (G()?.open?.(plan) || []).filter((s) => s.type === "hotel" && s.targetId === stay.id);
+
+    let filtered = options(stay);
+    const total = filtered.length;
+    const max = +ui.max || 0;
+    if (max) filtered = filtered.filter((h) => h.pn != null && h.pn <= max);
+    const big = 1e9;
+    if (ui.sort === "price") filtered.sort((a, b) => (a.pn ?? big) - (b.pn ?? big));
+    else if (ui.sort === "rating") filtered.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1) || (b.stars ?? 0) - (a.stars ?? 0) || (a.pn ?? big) - (b.pn ?? big));
+    else filtered.sort((a, b) => (a.km ?? big) - (b.km ?? big));
+    // The map shows `filtered`; the list shows the part of it inside the map's visible area once the user moved the map.
+    const area = showList && ui.follow ? ui.area : null;
+    const list = area ? filtered.filter((h) => inArea(h, area)) : filtered;
+    const shown = list.slice(0, ui.limit);
+    ui.ids = list.map(hid);
+
+    const loading = live[stay.id] === "loading";
+    const empty = !total;
+    el.innerHTML = `<div class="ht">
+      <div class="ht-head"><p class="ht-sub">${stay.checkin ? `${esc(U.fmtRange(stay.checkin, stay.checkout))} · ` : ""}${n || "?"} night${n === 1 ? "" : "s"}</p>${roomsHTML(plan, canEditRooms)}</div>
+      ${pending.length ? `<div class="ht-pending">💡 ${pending.map((s) => `${esc(G().member(plan, s.authorId)?.name || "Someone")} suggested <b>${esc(s.data?.name || "no hotel")}</b>`).join("; ")} <button class="ht-linkbtn" data-act="decide">See</button></div>` : ""}
+      ${chosen ? chosenCard(chosen, stay, plan) : ""}
+      ${showList && empty ? `
+        <div class="ht-empty" data-testid="hotel-empty">
+          <b>${loading ? `Looking for hotels near ${esc(stay.name)}…` : `We don't have a hotel list for ${esc(stay.name)}.`}</b>
+          <span>Find one on a booking site (your dates and ${plural(travelersOf(plan), "guest")} are filled in), then add it here.</span>
+          <div class="ht-links">${searchLinks(stay, plan).map(([l, u, t]) => `<a class="s-btn sm" href="${esc(u)}" target="_blank" rel="noopener" data-testid="${t}">${esc(l)} ↗</a>`).join("")}</div>
+        </div>
+        ${addForm(plan, { cancel: false })}
+      ` : ""}
+      ${showList && !empty ? `
+        <div class="ht-controls">
+          <div class="ht-seg" role="group" aria-label="Sort">${[["price", "Price"], ["rating", "Rating"], ["closest", "Closest"]].map(([k, l]) => `<button data-sort="${k}" class="${ui.sort === k ? "on" : ""}" aria-pressed="${ui.sort === k}">${l}</button>`).join("")}</div>
+          <select class="ht-max" aria-label="Max price per night" data-testid="hotel-max">${MAX_OPTS.map(([v, l]) => `<option value="${v}" ${ui.max === v ? "selected" : ""}>${v ? l.replace("$", App.costs?.symbol?.(plan) || "$") : l}</option>`).join("")}</select>
+          ${App.tripmap?.showHotels ? `<label class="ht-follow"><input type="checkbox" data-testid="hotel-follow-map" ${ui.follow ? "checked" : ""}> Search as I move the map</label>` : ""}
+        </div>
+        ${ui.adding ? addForm(plan, { title: "Add your own hotel" }) : `<button class="ht-addbtn" data-act="add" data-testid="hotel-add-own">＋ Add your own hotel</button>`}
+        <p class="ht-count" data-testid="hotel-count">${area ? `${plural(list.length, "hotel")} in this area · <button class="ht-linkbtn" data-act="show-all" data-testid="hotel-show-all">Show all</button>` : filtered.length === total ? `${total} hotels` : `${filtered.length} of ${total} hotels`}${loading ? " · looking for more nearby…" : ""}</p>
+        <div class="ht-list">${shown.map((h) => optionRow(h, stay, plan, chosen?.name)).join("")}</div>
+        ${list.length > shown.length ? `<button class="s-btn ht-more" data-act="more">Show more (${list.length - shown.length})</button>` : ""}
+        ${max && !filtered.length ? `<p class="s-muted">Nothing at that price. Try a higher limit.</p>` : area && !list.length ? `<p class="s-muted">No hotels in this part of the map. Zoom out or move the map.</p>` : ""}
+      ` : ""}
+    </div>`;
+
+    // Broken photos → placeholder (no inline handlers: CSP)
+    if (!el.dataset.htImgGuard) {
+      el.dataset.htImgGuard = 1;
+      el.addEventListener("error", (e) => { if (e.target.tagName === "IMG" && e.target.closest(".ht-ph")) e.target.remove(); }, true);
+    }
+    const byName = new Map(shown.map((h) => [h.name, h]));
+    $$("[data-testid=hotel-choose]", el).forEach((b) => b.addEventListener("click", () => choose(plan, stay, byName.get(b.closest(".ht-opt").dataset.name))));
+    $$("[data-sort]", el).forEach((b) => b.addEventListener("click", () => { ui.sort = b.dataset.sort; ui.limit = PAGE; render(el, { stayId }, plan); }));
+    $(".ht-max", el)?.addEventListener("change", (e) => { ui.max = e.target.value; ui.limit = PAGE; render(el, { stayId }, plan); });
+    $("[data-testid=hotel-follow-map]", el)?.addEventListener("change", (e) => {
+      ui.follow = e.target.checked; ui.limit = PAGE;
+      ui.area = ui.follow ? App.tripmap?.hotelBounds?.() || null : null;
+      render(el, { stayId }, plan);
+    });
+    // Card ↔ pin: hover a card lights up its pin; tapping a card (not its buttons) selects the pin and shows it.
+    $$(".ht-opt", el).forEach((c) => {
+      c.addEventListener("mouseenter", () => App.tripmap?.highlightHotel?.(c.dataset.id));
+      c.addEventListener("mouseleave", () => App.tripmap?.highlightHotel?.(null));
+      c.addEventListener("click", (e) => { if (!e.target.closest("button, a, input, label")) { ui.sel = c.dataset.id; markCard(ui.sel, "is-hl"); App.tripmap?.highlightHotel?.(c.dataset.id, { select: true, reveal: true }); } });
+    });
+    const act = (a, fn) => $$(`[data-act=${a}]`, el).forEach((b) => b.addEventListener("click", fn));
+    act("more", () => { ui.limit += PAGE * 2; render(el, { stayId }, plan); });
+    act("show-all", () => { ui.area = null; ui.limit = PAGE; render(el, { stayId }, plan); App.tripmap?.fitHotels?.(); });
+    act("change", () => { ui.changing = !ui.changing; render(el, { stayId }, plan); if (ui.changing) $(".ht-controls", el)?.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    act("remove", () => { App.store.setHotel(plan.id, stay.id, null); App.ui.toast(`Removed the hotel in ${stay.name}`, { action: { label: "Undo", fn: () => App.store.undo() } }); });
+    act("decide", () => App.sheets.open("decide"));
+    act("add", () => { ui.adding = true; render(el, { stayId }, plan); $("[name=place]", el)?.focus(); });
+    act("rooms", (e) => {
+      const d = +e.currentTarget.dataset.d, cur = roomsOf(S.get(plan.id) || plan), next = Math.min(30, Math.max(1, cur + d));
+      if (next === cur) return;
+      S.update(plan.id, (p) => { p.rooms = next; }, "rooms");
+      App.undoToast?.(`${plural(next, "room")}. Costs updated.`);
+    });
+    $("[data-testid=hotel-booked]", el)?.addEventListener("change", (e) => {
+      const on = e.target.checked, lab = e.target.closest(".ht-booked");
+      lab.classList.toggle("on", on); lab.lastElementChild.textContent = on ? "Booked ✓" : "Booked?";
+      setBooked(plan, stay, on);
+    });
+
+    syncMap(stay, showList ? filtered : [], chosen);
+
+    const form = $(".ht-add", el);
+    if (form) {
+      let place = null;
+      act("add-cancel", () => { ui.adding = false; render(el, { stayId }, plan); });
+      const placeInput = $("[name=place]", form);
+      // Only places in the stop's area (no "Yeatman Road, Canada" for a hotel in Porto).
+      App.ui.placeSearch(placeInput, { near: has(stay) ? { lng: stay.lng, lat: stay.lat, withinKm: 40 } : undefined, onPick: (p) => { place = p; $("[name=pn]", form)?.focus(); } });
+      placeInput.addEventListener("input", () => { place = null; });
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = placeInput.value.trim();
+        if (!name) { placeInput.focus(); return; }
+        if (place && place.name !== name) place = null;
+        const pn = parseFloat(String($("[name=pn]", form).value).replace(/[^0-9.]/g, ""));
+        const h = normHotel({ name, pn: isNaN(pn) ? null : pn, lat: place?.lat ?? null, lng: place?.lng ?? null, area: place?.label || null }, stay, "own");
+        ui.adding = false;
+        choose(plan, stay, h);
+      });
+    }
+  }
+
+  // ───────────── map sync ─────────────
+  function syncMap(stay, list, chosen) {
+    if (!App.tripmap?.showHotels) return;
+    const chosenId = chosen ? hid(chosen) : null;
+    const pin = (h) => ({ id: hid(h), name: h.name, lng: h.lng, lat: h.lat, label: h.pn != null ? U.money(Math.round(h.pn)) : "Hotel", img: (h.images || [])[0] || "",
+      sub: [h.stars ? `${Math.round(h.stars)}★` : "", h.rating ? `${h.rating}` : ""].filter(Boolean).join(" · "), chosen: hid(h) === chosenId });
+    const pins = list.filter(has).map(pin);
+    if (chosen && has(chosen) && !pins.some((p) => p.chosen)) pins.unshift(pin(normHotel(chosen, stay, "own")));
+    App.tripmap.showHotels(stay, pins);
+  }
+  const body = () => App.sheets.current()?.el?.querySelector(".s-sheet-body");
+  /** Only one card carries `cls` (is-hl = the pin's card). */
+  function markCard(id, cls) {
+    const b = body(); if (!b) return null;
+    $$(`.ht-opt.${cls}`, b).forEach((c) => c.dataset.id !== id && c.classList.remove(cls));
+    const card = id ? $(`.ht-opt[data-id="${id}"]`, b) : null;
+    card?.classList.add(cls);
+    return card;
+  }
+  const onHotelSheet = () => App.sheets.current()?.id === "hotel";
+  App.on("hotel:pin", ({ id, kind } = {}) => {
+    if (!onHotelSheet()) return;
+    // Hover ends → back to the selected hotel's card
+    if (kind !== "click") { markCard(id || ui.sel, "is-hl"); return; }
+    if (!id) return;
+    ui.sel = id;
+    // Make sure its card is drawn: past the "Show more" page, or outside the area the list follows.
+    if (!$(`.ht-opt[data-id="${id}"]`, body()) && !$(".ht-add", body())) {
+      const i = ui.ids.indexOf(id);
+      if (i < 0) ui.area = null; else ui.limit = Math.max(ui.limit, i + PAGE);
+      App.sheets.refresh();
+    }
+    const card = markCard(id, "is-hl"); if (!card) return;
+    card.scrollIntoView({ block: "center", behavior: "smooth" });
+    card.classList.remove("ht-flash"); void card.offsetWidth; card.classList.add("ht-flash");
+  });
+  App.tripmap?.onHotelBoundsChange?.((b) => {
+    // Never re-draw under a half-typed "Add your own hotel" form.
+    if (!onHotelSheet() || !ui.follow || ui.adding || $(".ht-add", body())) return;
+    ui.area = b; ui.limit = PAGE;
+    App.sheets.refresh();
+    const bd = body(); if (bd) bd.scrollTop = 0;
+  });
+
+  App.sheets.register("hotel", {
+    width: 560,
+    modal: false, side: "left",   // look around the map while choosing
+    title: (args, plan) => `Where will you sleep in ${Q.stay(plan, args?.stayId)?.name || "this stop"}?`,
+    render,
+    onClose() { ui.changing = false; ui.adding = false; ui.area = null; ui.sel = null; App.tripmap?.clearHotels?.(); },
+  });
+  App.hotelSheet = { options: (stay) => options(stay), links: (h, stay, plan) => bookingLinks(h, stay, plan), nums: stayNums, priceHTML };
+})();

@@ -1,0 +1,750 @@
+{
+  "stayId": "guangzhou",
+  "city": "Guangzhou",
+  "updatedAt": "2026-12-17T00:00:00Z",
+  "tagline": "Cantonese food capital: yum cha, old Xiguan lanes and the Canton Tower",
+  "summary": "Guangzhou (Canton) is the birthplace of Cantonese cooking and yum cha, a huge, humid, fast-moving city of 18+ million where Qing-era lanes, a former colonial concession (Shamian) and a glass-and-LED CBD sit along the Pearl River. It has no single must-see monument; the point of coming is to eat well and to wander the old western districts (Liwan/Xiguan) before the modern Zhujiang New Town skyline lights up at night.\n\nOn this trip it is a two-night bridge between Zhangjiajie and Hong Kong, timed exactly over the official 2027 New Year's Day holiday (State Council notice: Jan 1-3, 3 days off, no make-up workday). Expect domestic-tourist crowds at Canton Tower, Chen Clan Ancestral Hall, Yongqingfang and the famous dim sum houses, and heavy rail traffic on Jan 3 (last day of the holiday). Book every timed ticket and train early and eat breakfast-time dim sum early.\n\nEarly January is Guangzhou's mildest, driest season: typically 18-20 °C by day and 10-12 °C at night, low rain, sometimes hazy. Sunset is just before 18:00, so a 17:00-18:30 Canton Tower slot gets day, dusk and the 19:00 light show.",
+  "weather": {
+    "summary": "Mild and mostly dry; cool mornings and evenings, occasional haze or a cold-front day around 10 °C. Rain is unlikely but possible. Climate averages, not a forecast.",
+    "highC": 19,
+    "lowC": 11,
+    "daylight": "07:10–17:55",
+    "packing": [
+      "Light layers: T-shirt + sweater/fleece + light jacket",
+      "Comfortable walking shoes (lots of stone lanes)",
+      "Compact umbrella",
+      "Passports on you at all times (real-name tickets, metro security spot checks, hotel check-in, cross-border train)",
+      "Power bank (Alipay/WeChat QR payments for everything)",
+      "Small pack of tissues (restaurant napkins are often charged or absent)"
+    ]
+  },
+  "gettingAround": "Metro is the backbone: clean, cheap (about CNY 2–14 per ride), 06:00 to roughly 23:00–24:00 depending on line; bags go through security at every station. Pay with the Alipay or WeChat transit QR code (Guangzhou metro 'ride code'); buying single tokens from machines also works. Key lines for this plan: Line 2 (Guangzhou South ↔ Haizhu Square ↔ Gongyuanqian), Line 3 / APM (Canton Tower, Zhujiang New Town, Tiyu Xilu), Line 1 (Chenjiaci, Changshou Lu, Huangsha for Shamian), Line 6 (Huangsha ↔ Haizhu Square ↔ Beijing Lu area). Old-town sights (Chen Clan → Yongqingfang → Shamian) are best done on foot, 15–20 min apart. With 5 people a standard taxi/Didi seats only 4: either order a 6-seat Didi (商务车 / 'Business' or 6-seater) or two cars. Taxi flagfall is about CNY 12; a cross-town ride is CNY 25–45 (unverified for 2027). On Jan 1 evening, Canton Tower/Huacheng Square stations get crowd-controlled after the light show, so expect gates and queues or walk to the next station.",
+  "arrival": "If on G6115 (arr. Guangzhou North 14:10): Guangzhou North is in Huadu, ~40 km from downtown. Take Metro Line 9 to Gaozeng, change to Line 3 south to Tiyu Xilu / Zhujiang New Town (allow 75–90 min, about CNY 9), or a 6-seat Didi (~60–75 min, roughly CNY 130–180 in holiday traffic, unverified). Note trains.json shows G6115 continuing to Guangzhou Baiyun (arr. 14:29), which is much closer to the centre; if your ticket can end there (or you buy to Baiyun), check the current metro link at Baiyun station — it may save 30+ minutes. If on T6095 (arr. Guangzhou South 15:30): Guangzhou South is in Panyu, ~20 km south. Metro Line 2 runs straight north to Haizhu Square / Gongyuanqian (Yuexiu) in about 35–40 min (CNY ~6); for Zhujiang New Town change to Line 3 at Tiyu Xilu, or use Line 7 → Line 3. Taxi ranks at both stations are long on holidays; the metro is usually faster.",
+  "neighborhoods": [
+    {
+      "name": "Haizhu Square / Beijing Road (Yuexiu)",
+      "why": "Recommended base for this plan: walkable to Beijing Road and Tianzi Pier, Line 2 runs direct to Guangzhou South for the Jan 3 train (~35 min, no change), and the old town (Chen Clan, Shamian) is 10–15 min by metro/taxi. Canton Tower is a 15–20 min taxi.",
+      "lat": 23.1195,
+      "lng": 113.266
+    },
+    {
+      "name": "Zhujiang New Town (Tianhe)",
+      "why": "Modern CBD with international hotels and the best skyline; walk across Haixin Bridge to Canton Tower. Further from the old town (25–30 min) and needs a change to reach Guangzhou South.",
+      "lat": 23.1227,
+      "lng": 113.32
+    },
+    {
+      "name": "Shamian / Liwan (Xiguan)",
+      "why": "Atmospheric old-town base near the dim sum institutions, White Swan Hotel and Chen Clan Hall; quiet at night, longer ride to Canton Tower and Guangzhou South.",
+      "lat": 23.1094,
+      "lng": 113.2394
+    }
+  ],
+  "mustKnow": [
+    "2027 New Year's Day holiday is officially Jan 1–3 (State Council, Nov 5 2026). Everything is open, but crowds are heavy; Jan 3 is the return-travel day so Guangzhou South and West Kowloon will be busy.",
+    "Canton Tower is real-name and online-only: book on Trip.com/Klook or the 广州塔 WeChat mini-program with each person's passport. Holiday and sunset slots sell out 1–2 days ahead; arriving >30 min late for a slot can mean refusal.",
+    "Chen Clan Ancestral Hall: CNY 10, 09:00–17:30 (last tickets 17:00); reserve via the museum WeChat account the day before during holidays and bring passports.",
+    "Yum cha is a morning ritual: famous houses (Tao Tao Ju, Panxi, Guangzhou Restaurant, Lianxianglou) fill by 08:30–09:00 on holidays. Michelin-starred Hongtu Hall (White Swan Hotel) takes no reservations for non-guests: people queue from ~07:30 for the 08:00 opening.",
+    "A table of 5 is awkward at busy dim sum houses: take a number at the door (取号), expect 30–90 min holiday waits at peak, or split into a 2 and a 3 if offered.",
+    "Tea is charged per person (茶位费, roughly CNY 5–28) and a small service charge may apply. Restaurants rinse cups with the first pour of tea; that's normal.",
+    "Payments: Alipay/WeChat Pay with a linked foreign card works almost everywhere; carry some cash (CNY 300–500) as backup for small stalls and pier ticket windows.",
+    "Taxis/Didi seat 4: always plan 2 cars or a 6-seater for the group of 5.",
+    "Cross-border train T5603 (Guangzhou South 10:14 → West Kowloon 11:01): no immigration in Guangzhou. You clear mainland exit AND Hong Kong entry together at West Kowloon on arrival; budget 30–45 min there on a holiday. At Guangzhou South, be at the cross-border gate area ~60 min before departure with passports (ticket check is passport-based).",
+    "Mainland SIM/eSIM apps: Google Maps/Gmail are blocked without roaming data; use Amap (高德) or Apple Maps for navigation and transit."
+  ],
+  "places": [
+    {
+      "name": "Canton Tower",
+      "category": "sight",
+      "summary": "604 m twisting 'slim waist' TV and observation tower on the Pearl River's south bank, opposite the Zhujiang New Town skyline.",
+      "whyGo": "The defining Guangzhou view: city by day, dusk and lights-on from 433–488 m.",
+      "duration": "2–2.5 h",
+      "bestTime": "Book a 17:00–18:00 entry: sunset ~17:55, tower lighting ~19:00 (laser show Fri/Sat).",
+      "tips": "Tiers (2026, third-party sources): 433 m indoor White Cloud/Starry Sky halls ~CNY 150 (best value); 450 m open-air deck CNY 228 (travellers rate it poor value alone); Bubble Tram (horizontal Ferris wheel) combo ~CNY 298; 488 m top outdoor deck CNY 328; 'Tower Glamour' top combo with Sky Drop ~CNY 398. Online/real-name only, no ticket windows. Collect at the quieter East Plaza desk. Bubble Tram queues 1–2 h at dusk on peak days. Metro Line 3/APM 'Canton Tower' exit B. Best free photos of the tower: Haixin Bridge and Huacheng Square.",
+      "ticket": "CNY 150 / 228 / 298 / 328 / 398 by tier (2026 prices; Jan 2027 holiday pricing unconfirmed)",
+      "priceUsd": 21,
+      "hours": "09:30–22:30, last entry 22:00",
+      "lat": 23.1089,
+      "lng": 113.3189,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Canton_Tower_20241027_%28cropped%29.jpg/960px-Canton_Tower_20241027_%28cropped%29.jpg",
+      "url": "https://www.trip.com/guide/attraction/canton-tower-tickets.html"
+    },
+    {
+      "name": "Chen Clan Ancestral Hall",
+      "category": "museum",
+      "summary": "1894 clan academy built by 72 Chen families; now the Guangdong Folk Art Museum, famous for wildly detailed wood, brick, stone and ceramic roof carvings.",
+      "whyGo": "The finest piece of Lingnan architecture in the city, and cheap.",
+      "duration": "1–1.5 h",
+      "bestTime": "At 09:00 opening before tour groups (holiday Saturday)",
+      "tips": "CNY 10 with passport; reserve via the museum's WeChat account a day ahead during the holiday. Look up at the roof ridges (ceramic figurines). Metro Line 1 Chenjiaci station, exit D. Closed Mondays (not an issue on Sat Jan 2).",
+      "ticket": "CNY 10",
+      "priceUsd": 1.5,
+      "hours": "09:00–17:30, ticket sales end 17:00",
+      "lat": 23.1298,
+      "lng": 113.2405,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Chen_Clan_Ancestral_Hall_2025.06_02.jpg/960px-Chen_Clan_Ancestral_Hall_2025.06_02.jpg",
+      "url": "https://www.trip.com/t/ClPaZPlodT2"
+    },
+    {
+      "name": "Yongqingfang & Enning Road",
+      "category": "sight",
+      "summary": "Restored Xiguan arcade street (qilou) and lanes with the Cantonese Opera Art Museum, Bruce Lee's ancestral house and a canal-side walk.",
+      "whyGo": "Best place to see old Canton street life, 15 min walk from Chen Clan Hall and next to the Dishifu Road dim sum houses.",
+      "duration": "1.5–2.5 h",
+      "bestTime": "Late morning, or dusk for the lit canal",
+      "tips": "Public streets are free and open all day. Cantonese Opera Art Museum (127 Enning Rd) reportedly 09:00–21:00, closed Mondays, free (verify on site). Bruce Lee ancestral house hours conflict across sources (09:00–17:00 to 21:00; closed Mon). Very crowded on holiday afternoons. Metro: Huangsha (Lines 1/6) or Changshou Lu (Line 1).",
+      "ticket": "Free (individual museums may require WeChat reservation)",
+      "priceUsd": 0,
+      "hours": "Streets 24 h; museums ~09:00–17:00/21:00, closed Mon (unverified for Jan 2027)",
+      "lat": 23.1175,
+      "lng": 113.2329,
+      "url": "https://www.wanderinchina.com/destinations/guangzhou/yongqingfang/"
+    },
+    {
+      "name": "Shamian Island",
+      "category": "sight",
+      "summary": "Sandbank island that was the British and French concession (1859–1943): tree-lined boulevards, 150+ colonial buildings, Our Lady of Lourdes Chapel and the White Swan Hotel.",
+      "whyGo": "A calm, car-free stroll and the city's best colonial architecture.",
+      "duration": "1–1.5 h",
+      "bestTime": "Early afternoon; morning if combining with Hongtu Hall yum cha",
+      "tips": "Free. Walk the central Shamian Dajie boulevard and the riverside promenade on the south side. Popular with wedding/cosplay shoots on weekends. Metro Huangsha (Lines 1/6), exit F, then the footbridge.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "Open all day",
+      "lat": 23.1094,
+      "lng": 113.2394,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/ShamianIsland.JPG/960px-ShamianIsland.JPG",
+      "url": "https://en.wikipedia.org/wiki/Shamian"
+    },
+    {
+      "name": "Beijing Road",
+      "category": "shopping",
+      "summary": "Guangzhou's 2,000-year-old main street, now a pedestrian shopping strip with Song–Qing dynasty road layers displayed under glass and Dafo (Great Buddha) Temple just off it.",
+      "whyGo": "History-meets-mall street with the Wenming Road dessert/snack strip nearby.",
+      "duration": "1–1.5 h",
+      "bestTime": "Late afternoon into evening when the lights come on",
+      "tips": "Free. Find the glass-covered 'Thousand-Year Ancient Road' ruins and the Gongbei archway ruins, then walk to Wenming Road for Yinji rice rolls and Baihua desserts. Extremely busy on holidays; keep phones/wallets secure. Metro: Beijing Lu (Line 6) or Gongyuanqian (Lines 1/2). Tianzi Pier is a 10-min walk south.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "Shops ~10:00–22:00",
+      "lat": 23.1262,
+      "lng": 113.265,
+      "url": "https://www.wanderinchina.com/destinations/guangzhou/"
+    },
+    {
+      "name": "Sacred Heart Cathedral (Shishi)",
+      "category": "sight",
+      "summary": "Granite Gothic Revival cathedral (completed 1888), a 10-min walk west of Beijing Road.",
+      "whyGo": "Striking and unexpected; an easy add-on on the Beijing Road leg.",
+      "duration": "30 min",
+      "bestTime": "Afternoon",
+      "tips": "Free; visiting hours are limited and change around services, so treat interior access as a bonus.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "Varies (verify on site)",
+      "lat": 23.1195,
+      "lng": 113.2615,
+      "url": null
+    },
+    {
+      "name": "Pearl River Night Cruise",
+      "category": "experience",
+      "summary": "60–90 min boat ride past the lit bridges, Haizhu Square, Ersha Island and Canton Tower.",
+      "whyGo": "Best way to see both the old riverfront and the CBD lights in one go, sitting down.",
+      "duration": "1–1.5 h",
+      "bestTime": "19:00–21:30",
+      "tips": "Main piers: Tianzi Pier (天字码头, near Beijing Road), Dashatou, Xidi and Canton Tower pier. Indicative fares CNY 48–88 at the pier (TravelChinaGuide, updated Jun 2026); online listings ~US$13–21. Holiday schedules change; book on Trip.com/Klook a day ahead and collect at the pier 30–60 min before sailing. Choose an upper/open-deck seat.",
+      "ticket": "CNY ~48–88 (indicative; holiday schedule unverified)",
+      "priceUsd": 10,
+      "hours": "Departures roughly 18:00–22:00",
+      "lat": 23.1182,
+      "lng": 113.2664,
+      "url": "https://www.travelchinaguide.com/cruise/pearlriver/nightcruise.htm"
+    },
+    {
+      "name": "Haixin Bridge & Huacheng Square",
+      "category": "sight",
+      "summary": "Pedestrian bridge across the Pearl River and the CBD's central plaza, the classic free viewpoints of Canton Tower.",
+      "whyGo": "Best photo of the tower itself, plus the synchronized skyline light show.",
+      "duration": "45 min",
+      "bestTime": "After 19:00",
+      "tips": "Walk from Canton Tower across Haixin Bridge to Huacheng Square after your tower visit. Crowd control likely on New Year's night.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "Open all evening",
+      "lat": 23.111,
+      "lng": 113.3135,
+      "url": null
+    },
+    {
+      "name": "Guangzhou South Station",
+      "category": "transit",
+      "summary": "Huge high-speed hub in Panyu; the only Guangzhou station for cross-border trains to Hong Kong West Kowloon.",
+      "whyGo": "Departure point for T5603 on Jan 3.",
+      "duration": "60 min before departure",
+      "bestTime": "Arrive by ~09:15 for the 10:14 train",
+      "tips": "Metro Line 2 terminus (also Lines 7 and 22). Cross-border trains use dedicated gates on the departure level; follow '港澳列车' / Hong Kong signs. Passports are your tickets.",
+      "ticket": null,
+      "priceUsd": null,
+      "hours": null,
+      "lat": 22.9875,
+      "lng": 113.2686,
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Aerial_View_%28E%29%2C_Guangzhounan_Railway_Station_20250209.jpg/960px-Aerial_View_%28E%29%2C_Guangzhounan_Railway_Station_20250209.jpg",
+      "url": "https://chinafortravelers.com/guides/guangzhou-to-hong-kong/"
+    }
+  ],
+  "food": [
+    {
+      "name": "Tao Tao Ju (Dishifu Road original)",
+      "localName": "陶陶居 (第十甫路)",
+      "cuisine": "Cantonese dim sum",
+      "price": "$$",
+      "area": "Liwan / Dishifu Rd",
+      "summary": "Founded 1880; the most famous historic teahouse, renovated but still old-Canton in feel. Excellent beef dishes and abalone-sauce char siu bao.",
+      "mustOrder": [
+        "har gow with whole prawn (~CNY 36)",
+        "tangerine-peel beef rice roll (~CNY 36)",
+        "steamed beef balls",
+        "abalone-sauce char siu bao",
+        "roast goose (after 11:00)"
+      ],
+      "lat": 23.116,
+      "lng": 113.2371,
+      "hours": "Breakfast through dinner (exact holiday hours unverified)",
+      "tips": "Arrive by 07:30–08:00 on Jan 2 and take a queue number; tea is charged per person."
+    },
+    {
+      "name": "Panxi Restaurant",
+      "localName": "泮溪酒家",
+      "cuisine": "Cantonese / garden dim sum",
+      "price": "$$",
+      "area": "Liwan Lake",
+      "summary": "Large Lingnan-garden restaurant from 1947 with pavilions over a pond; classic dim sum, roast meats and banquet dishes.",
+      "mustOrder": [
+        "shrimp dumplings",
+        "roast goose",
+        "water-chestnut cake",
+        "Panxi crispy dim sum"
+      ],
+      "lat": 23.124,
+      "lng": 113.2307,
+      "hours": "From early morning to evening (unverified)",
+      "tips": "Best for a relaxed holiday lunch with garden seating; ~12 min walk from Yongqingfang."
+    },
+    {
+      "name": "Hongtu Hall (White Swan Hotel)",
+      "localName": "白天鹅宾馆 宏图府",
+      "cuisine": "Michelin-starred dim sum",
+      "price": "$$$",
+      "area": "Shamian Island",
+      "summary": "Michelin one-star dim sum hall in the 1983 White Swan Hotel overlooking the Pearl River; refined dim sum and an extensive tea list.",
+      "mustOrder": [
+        "har gow",
+        "char siu pastry",
+        "seasonal dim sum specials"
+      ],
+      "lat": 23.1085,
+      "lng": 113.2374,
+      "hours": "Yum cha from 08:00 daily",
+      "tips": "No reservations for non-hotel guests; join the queue by ~07:30 (10+ people already waiting at 07:30 in reviews). Do not confuse with Jade River (weekend-only yum cha)."
+    },
+    {
+      "name": "Guangzhou Restaurant (Wenchang Road)",
+      "localName": "广州酒家 (文昌南路总店)",
+      "cuisine": "Cantonese",
+      "price": "$$",
+      "area": "Liwan / Shangxiajiu",
+      "summary": "1930s flagship of the city's best-known Cantonese restaurant brand: dim sum, roast meats, famous for mooncakes and banquet classics.",
+      "mustOrder": [
+        "Wenchang chicken",
+        "crispy roast pork",
+        "shrimp dumplings",
+        "lotus-leaf rice"
+      ],
+      "lat": 23.1165,
+      "lng": 113.2406,
+      "hours": "Morning tea through dinner",
+      "tips": "Good plan B if Tao Tao Ju's queue is too long (3 min walk)."
+    },
+    {
+      "name": "Lianxianglou",
+      "localName": "莲香楼",
+      "cuisine": "Cantonese dim sum / bakery",
+      "price": "$",
+      "area": "Dishifu Rd",
+      "summary": "Century-old teahouse and bakery known for lotus-seed paste; buy wife cakes and lotus pastries to take away.",
+      "mustOrder": [
+        "lotus-seed paste buns",
+        "wife cake (老婆饼)",
+        "egg tarts"
+      ],
+      "lat": 23.1161,
+      "lng": 113.238,
+      "hours": "Bakery counter open all day",
+      "tips": "Snack stop rather than a sit-down meal."
+    },
+    {
+      "name": "Nanxin Milk Desserts",
+      "localName": "南信牛奶甜品专家",
+      "cuisine": "Cantonese desserts",
+      "price": "$",
+      "area": "47 Dishifu Rd",
+      "summary": "Classic dessert shop for double-skin milk pudding and ginger milk curd.",
+      "mustOrder": [
+        "double-skin milk (双皮奶)",
+        "ginger milk curd (姜撞奶)",
+        "steamed egg custard"
+      ],
+      "lat": 23.1162,
+      "lng": 113.2376,
+      "hours": "Morning to late night",
+      "tips": "Quick turnover; good mid-afternoon break between Yongqingfang and Shamian."
+    },
+    {
+      "name": "Bingsheng (Dongxiao Road)",
+      "localName": "炳胜 (东晓路)",
+      "cuisine": "Modern Cantonese / roast meats",
+      "price": "$$",
+      "area": "Haizhu",
+      "summary": "Original branch of the Bingsheng group (Michelin-recognized group; its Zhujiang New Town and Private Kitchen branches have held stars/listings). Known for crisp char siu, roast goose and seafood.",
+      "mustOrder": [
+        "black-pepper/crispy char siu",
+        "roast goose",
+        "fish skin salad",
+        "stir-fried beef ho fun"
+      ],
+      "lat": 23.1081,
+      "lng": 113.281,
+      "hours": "Lunch and dinner (verify)",
+      "tips": "Book a table for 5 by phone/Dianping a few days ahead for Jan 2 dinner. Alternative: Bingsheng PinWei (Zhujiang New Town) near Canton Tower for Jan 1 dinner."
+    },
+    {
+      "name": "Dian Dou De",
+      "localName": "点都德",
+      "cuisine": "Dim sum chain",
+      "price": "$",
+      "area": "Many branches (Tianhe, Beijing Road, etc.)",
+      "summary": "Popular modern dim sum chain serving all day, so it works for 'evening dim sum' on Jan 1.",
+      "mustOrder": [
+        "red rice roll with shrimp and crisp dough (金莎红米肠, ~CNY 34)",
+        "signature siu mai",
+        "honey char siu bao"
+      ],
+      "lat": 23.12,
+      "lng": 113.322,
+      "hours": "~07:00–22:00 at most branches (varies)",
+      "tips": "Coordinates are approximate (Zhujiang New Town/Huacheng Ave area); pick the branch nearest your hotel in Amap. Large halls; waits shorter than heritage houses."
+    },
+    {
+      "name": "Yinji Rice Rolls (Wenming Road)",
+      "localName": "银记肠粉 (文明路)",
+      "cuisine": "Cheung fun",
+      "price": "$",
+      "area": "Wenming Rd, near Beijing Road",
+      "summary": "Local institution for silky steamed rice rolls; fast, cheap, no-frills.",
+      "mustOrder": [
+        "beef rice roll",
+        "shrimp rice roll",
+        "congee"
+      ],
+      "lat": 23.1254,
+      "lng": 113.2699,
+      "hours": "Breakfast to late",
+      "tips": "Combine with Baihua desserts next door on the Wenming Road dessert strip."
+    },
+    {
+      "name": "Baihua Desserts (Wenming Road)",
+      "localName": "百花甜品",
+      "cuisine": "Cantonese desserts",
+      "price": "$",
+      "area": "Wenming Rd",
+      "summary": "Long-running dessert shop on the Wenming Road strip; sweet soups, puddings and mango sago.",
+      "mustOrder": [
+        "sesame paste",
+        "walnut paste",
+        "mango pomelo sago"
+      ],
+      "lat": 23.1252,
+      "lng": 113.2706,
+      "hours": "Afternoon to late night",
+      "tips": "Coordinates approximate. Good post-cruise or Beijing Road dessert."
+    }
+  ],
+  "schedule": [
+    {
+      "date": "2027-01-01",
+      "title": "Arrive, Canton Tower at sunset & evening dim sum",
+      "summary": "Train in from Zhangjiajie West, drop bags, then Canton Tower for sunset and the 19:00 lights, finishing with dim sum and the free Haixin Bridge view. Times assume G6115; on T6095 everything up to 17:00 slides ~1 h later, still workable.",
+      "items": [
+        {
+          "start": "09:05",
+          "end": "14:10",
+          "type": "travel",
+          "title": "G6115 Zhangjiajie West → Guangzhou North",
+          "place": "Guangzhou North",
+          "lat": 23.3789,
+          "lng": 113.1962,
+          "notes": "Or T6095 09:42 → Guangzhou South 15:30. Buy food for the train; tickets on sale Dec 18 16:30 Beijing time.",
+          "cost": {
+            "amount": 560,
+            "currency": "CNY",
+            "usd": 77
+          }
+        },
+        {
+          "start": "14:10",
+          "end": "15:45",
+          "type": "travel",
+          "title": "Metro/Didi to hotel (Yuexiu or Zhujiang New Town)",
+          "notes": "Line 9 → Gaozeng → Line 3 (~80 min), or 6-seat Didi. On T6095: Line 2 from Guangzhou South to Haizhu Square ~35–40 min, hotel by ~16:30.",
+          "cost": {
+            "amount": 9,
+            "currency": "CNY",
+            "usd": 1.3
+          }
+        },
+        {
+          "start": "15:45",
+          "end": "16:30",
+          "type": "hotel",
+          "title": "Check in, freshen up",
+          "lat": 23.1195,
+          "lng": 113.266,
+          "notes": "Have Canton Tower e-tickets/passports ready."
+        },
+        {
+          "start": "16:30",
+          "end": "17:00",
+          "type": "travel",
+          "title": "Metro/taxi to Canton Tower",
+          "place": "Canton Tower",
+          "lat": 23.1089,
+          "lng": 113.3189,
+          "notes": "Line 3/APM to Canton Tower exit B, or 2 taxis (~20 min from Yuexiu). Collect tickets at East Plaza desk."
+        },
+        {
+          "start": "17:00",
+          "end": "19:15",
+          "type": "activity",
+          "title": "Canton Tower: sunset and lights-on",
+          "place": "Canton Tower",
+          "lat": 23.1089,
+          "lng": 113.3189,
+          "notes": "Book a 17:00 slot. 433 m indoor (CNY 150) is the best value; Bubble Tram queues can hit 1–2 h on the holiday.",
+          "cost": {
+            "amount": 150,
+            "currency": "CNY",
+            "usd": 21
+          }
+        },
+        {
+          "start": "19:15",
+          "end": "19:45",
+          "type": "activity",
+          "title": "Walk across Haixin Bridge to Huacheng Square",
+          "place": "Haixin Bridge & Huacheng Square",
+          "lat": 23.111,
+          "lng": 113.3135,
+          "notes": "Best free photos of the lit tower; expect holiday crowd control."
+        },
+        {
+          "start": "19:45",
+          "end": "21:15",
+          "type": "meal",
+          "title": "Evening dim sum near Huacheng Square",
+          "place": "Dian Dou De",
+          "lat": 23.12,
+          "lng": 113.322,
+          "notes": "Dian Dou De serves dim sum all day; take a number early, or Bingsheng PinWei (Zhujiang New Town) for roast goose.",
+          "cost": {
+            "amount": 100,
+            "currency": "CNY",
+            "usd": 14
+          }
+        },
+        {
+          "start": "21:15",
+          "end": "21:45",
+          "type": "travel",
+          "title": "Back to hotel",
+          "lat": 23.1195,
+          "lng": 113.266,
+          "notes": "Zhujiang New Town metro may be crowd-controlled; walk a station further or take 2 taxis."
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02",
+      "title": "Old Canton: Chen Clan, Xiguan, Shamian & Beijing Road",
+      "summary": "Yum cha at a heritage teahouse, Chen Clan Hall at opening, Yongqingfang lanes, garden lunch, Shamian, Beijing Road at dusk, Cantonese dinner and an optional Pearl River night cruise.",
+      "items": [
+        {
+          "start": "07:30",
+          "end": "09:00",
+          "type": "meal",
+          "title": "Morning yum cha at Tao Tao Ju",
+          "place": "Tao Tao Ju (Dishifu Road original)",
+          "lat": 23.116,
+          "lng": 113.2371,
+          "notes": "Taxi/metro (Line 1 Changshou Lu) from hotel; arrive ~07:30 to get a table for 5. Plan B: Guangzhou Restaurant (Wenchang Rd) 3 min away. Alt: queue at Hongtu Hall (White Swan) from 07:30 and swap with Shamian later.",
+          "cost": {
+            "amount": 90,
+            "currency": "CNY",
+            "usd": 13
+          }
+        },
+        {
+          "start": "09:00",
+          "end": "09:15",
+          "type": "travel",
+          "title": "Taxi or Line 1 (Changshou Lu → Chenjiaci, 2 stops)",
+          "place": "Chen Clan Ancestral Hall",
+          "lat": 23.1298,
+          "lng": 113.2405
+        },
+        {
+          "start": "09:15",
+          "end": "10:45",
+          "type": "activity",
+          "title": "Chen Clan Ancestral Hall",
+          "place": "Chen Clan Ancestral Hall",
+          "lat": 23.1298,
+          "lng": 113.2405,
+          "notes": "CNY 10; reserve via WeChat the day before during the holiday. Look up at the roof ridges.",
+          "cost": {
+            "amount": 10,
+            "currency": "CNY",
+            "usd": 1.5
+          }
+        },
+        {
+          "start": "10:45",
+          "end": "11:00",
+          "type": "travel",
+          "title": "Taxi/walk south to Enning Road (~2 km)",
+          "place": "Yongqingfang & Enning Road",
+          "lat": 23.1175,
+          "lng": 113.2329
+        },
+        {
+          "start": "11:00",
+          "end": "12:30",
+          "type": "activity",
+          "title": "Yongqingfang & Enning Road",
+          "place": "Yongqingfang & Enning Road",
+          "lat": 23.1175,
+          "lng": 113.2329,
+          "notes": "Qilou arcades, canal, Cantonese Opera Art Museum (closed Mondays; open Sat), Bruce Lee ancestral house."
+        },
+        {
+          "start": "12:30",
+          "end": "14:00",
+          "type": "meal",
+          "title": "Lunch at Panxi (Liwan Lake garden)",
+          "place": "Panxi Restaurant",
+          "lat": 23.124,
+          "lng": 113.2307,
+          "notes": "~12 min walk from Yongqingfang. Roast goose and garden dim sum; long wait possible — Guangzhou Restaurant is the fallback.",
+          "cost": {
+            "amount": 130,
+            "currency": "CNY",
+            "usd": 18
+          }
+        },
+        {
+          "start": "14:00",
+          "end": "14:20",
+          "type": "shopping",
+          "title": "Dessert stop at Nanxin",
+          "place": "Nanxin Milk Desserts",
+          "lat": 23.1162,
+          "lng": 113.2376,
+          "notes": "Double-skin milk; Lianxianglou next door for take-away wife cakes.",
+          "cost": {
+            "amount": 20,
+            "currency": "CNY",
+            "usd": 3
+          }
+        },
+        {
+          "start": "14:20",
+          "end": "16:00",
+          "type": "activity",
+          "title": "Shamian Island stroll",
+          "place": "Shamian Island",
+          "lat": 23.1094,
+          "lng": 113.2394,
+          "notes": "Walk ~15 min south (or Huangsha station). Shamian Dajie, Our Lady of Lourdes Chapel, riverside promenade."
+        },
+        {
+          "start": "16:00",
+          "end": "16:20",
+          "type": "travel",
+          "title": "Metro Line 6 Huangsha → Beijing Lu (or 2 taxis)",
+          "place": "Beijing Road",
+          "lat": 23.1262,
+          "lng": 113.265,
+          "cost": {
+            "amount": 3,
+            "currency": "CNY",
+            "usd": 0.4
+          }
+        },
+        {
+          "start": "16:20",
+          "end": "18:00",
+          "type": "shopping",
+          "title": "Beijing Road, ancient road ruins & Dafo Temple",
+          "place": "Beijing Road",
+          "lat": 23.1262,
+          "lng": 113.265,
+          "notes": "Detour to Sacred Heart Cathedral (10 min west) if energy allows; Yinji rice rolls on Wenming Rd for a snack."
+        },
+        {
+          "start": "18:15",
+          "end": "19:45",
+          "type": "meal",
+          "title": "Cantonese dinner: char siu & roast goose at Bingsheng",
+          "place": "Bingsheng (Dongxiao Road)",
+          "lat": 23.1081,
+          "lng": 113.281,
+          "notes": "2 taxis (~15 min) across the river. Reserve a table for 5 a few days ahead.",
+          "cost": {
+            "amount": 180,
+            "currency": "CNY",
+            "usd": 25
+          }
+        },
+        {
+          "start": "20:00",
+          "end": "21:30",
+          "type": "nightlife",
+          "title": "Optional Pearl River night cruise",
+          "place": "Pearl River Night Cruise",
+          "lat": 23.1182,
+          "lng": 113.2664,
+          "notes": "From Tianzi Pier (or Dashatou, closer to Bingsheng). Book ahead and collect 30–60 min early on holidays; holiday sailing times unverified. Skip it if tired: Jan 3 starts early.",
+          "cost": {
+            "amount": 68,
+            "currency": "CNY",
+            "usd": 10
+          }
+        },
+        {
+          "start": "21:30",
+          "end": "22:00",
+          "type": "travel",
+          "title": "Back to hotel; pack for the border",
+          "lat": 23.1195,
+          "lng": 113.266,
+          "notes": "Keep passports in hand luggage."
+        }
+      ]
+    },
+    {
+      "date": "2027-01-03",
+      "title": "Quick breakfast and cross-border train to Hong Kong",
+      "summary": "Early check-out, Line 2 to Guangzhou South and T5603 to West Kowloon, where both mainland exit and Hong Kong entry happen. Last day of the holiday, so stations will be busy.",
+      "items": [
+        {
+          "start": "07:15",
+          "end": "08:00",
+          "type": "meal",
+          "title": "Quick breakfast: rice rolls or dim sum near hotel",
+          "place": "Yinji Rice Rolls (Wenming Road)",
+          "lat": 23.1254,
+          "lng": 113.2699,
+          "notes": "Or Dian Dou De / hotel breakfast. Keep it fast.",
+          "cost": {
+            "amount": 30,
+            "currency": "CNY",
+            "usd": 4
+          }
+        },
+        {
+          "start": "08:00",
+          "end": "08:20",
+          "type": "hotel",
+          "title": "Check out",
+          "lat": 23.1195,
+          "lng": 113.266
+        },
+        {
+          "start": "08:20",
+          "end": "09:05",
+          "type": "travel",
+          "title": "Metro Line 2 to Guangzhou South",
+          "place": "Guangzhou South Station",
+          "lat": 22.9875,
+          "lng": 113.2686,
+          "notes": "Haizhu Square/Gongyuanqian → Guangzhou South ~35–40 min, no change. Allow extra for station security with luggage. A 6-seat Didi is ~35–50 min.",
+          "cost": {
+            "amount": 6,
+            "currency": "CNY",
+            "usd": 0.8
+          }
+        },
+        {
+          "start": "09:10",
+          "end": "10:00",
+          "type": "travel",
+          "title": "Security, find cross-border (港澳) gates, passport ticket check",
+          "place": "Guangzhou South Station",
+          "lat": 22.9875,
+          "lng": 113.2686,
+          "notes": "Arrive ~60 min early on the holiday; no immigration here. Buy water/snacks before the gate."
+        },
+        {
+          "start": "10:14",
+          "end": "11:01",
+          "type": "travel",
+          "title": "T5603 Guangzhou South → Hong Kong West Kowloon",
+          "place": "Guangzhou South Station",
+          "lat": 22.9875,
+          "lng": 113.2686,
+          "notes": "47 min. Tickets on sale Dec 20 10:15 Beijing time. At West Kowloon: mainland exit + HK entry in one hall, 10–45 min; foreign passports use staffed counters.",
+          "cost": {
+            "amount": 230,
+            "currency": "CNY",
+            "usd": 32
+          }
+        }
+      ]
+    }
+  ],
+  "rainyDay": [
+    "Guangdong Museum (Zhujiang New Town; free with passport reservation, closed Mondays)",
+    "Chen Clan Ancestral Hall is mostly covered galleries",
+    "Cantonese Opera Art Museum in Yongqingfang",
+    "Long yum cha sessions at Tao Tao Ju / Guangzhou Restaurant",
+    "Canton Tower indoor 433 m halls (views reduced in heavy cloud; check webcams/visibility before choosing a tier)",
+    "Underground malls at Huacheng Square / Tianhe (Taikoo Hui, Parc Central)"
+  ],
+  "budgetTips": [
+    "Canton Tower: the CNY 150 indoor 433 m ticket gives the same view as pricier tiers; get the famous photo free from Haixin Bridge",
+    "Chen Clan Hall is CNY 10 and Shamian, Yongqingfang and Beijing Road are free",
+    "Use the metro (CNY 2–9 for most rides) instead of 2 taxis for the group",
+    "Yum cha before 10:00 at heritage houses or at chains like Dian Dou De costs about CNY 70–110 per person",
+    "Wenming Road (Yinji rice rolls, Baihua desserts) feeds the group for under CNY 40 each",
+    "Book the night cruise at the pier or on Trip.com rather than packaged 'dinner cruise' tours"
+  ],
+  "sources": [
+    "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
+    "https://www.news.cn/politics/20261105/f90cd6ad4df94ab4833b141e52ccfc13/c.html",
+    "https://chinafortravelers.com/guides/canton-tower-guangzhou/",
+    "https://www.trip.com/guide/attraction/canton-tower-tickets.html",
+    "https://chinafortravelers.com/guides/guangzhou-to-hong-kong/",
+    "https://www.highspeed.mtr.com.hk/en/guide/process-arrival.html",
+    "https://www.malaymail.com/news/eat-drink/2024/12/12/yum-cha-like-a-pro-in-guangzhou-at-these-three-essential-dim-sum-parlours/159607",
+    "https://guide.michelin.com/us/en/article/travel/best-cantonese-restaurants-guangzhou-china",
+    "https://guide.michelin.com/en/guangdong-province/guangzhou/restaurant/bingsheng-mansion",
+    "https://johorkaki.blogspot.com/2025/02/wild-goose-chase-5-famous-roast-goose.html",
+    "https://www.travelchinaguide.com/cruise/pearlriver/nightcruise.htm",
+    "https://www.wanderinchina.com/destinations/guangzhou/yongqingfang/",
+    "https://www.etripchina.com/china-guide/chen-clan-ancestral-hall.htm",
+    "https://en.wikipedia.org/wiki/Shamian",
+    "https://en.wikipedia.org/wiki/Chen_Clan_Ancestral_Hall",
+    "https://en.wikipedia.org/wiki/Canton_Tower",
+    "https://www.openstreetmap.org/"
+  ]
+}

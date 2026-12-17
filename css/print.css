@@ -1,0 +1,50 @@
+/* Print: only the itinerary document, no app chrome. Loaded with media="print". */
+@page { size: auto; margin: 14mm 12mm; }
+html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+body { font-size: 10.5pt; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+#tb-bar, #tb-toasts, .tb-modal-backdrop, .tb-popover, .gd-big, .no-print, .it-toc, .it-map, .it-add, .it-day-foot, .maplibregl-ctrl { display: none !important; }
+#tb-main { position: static !important; }
+.tb-view { position: static !important; overflow: visible !important; inset: auto !important; }
+.tb-view:not([data-view="itinerary"]) { display: none !important; }
+.tb-view[data-view="itinerary"] { display: block !important; }
+.it-view { background: #fff !important; }
+.it-page { display: block !important; padding: 0 !important; }
+.it-doc { box-shadow: none !important; border-radius: 0 !important; overflow: visible !important; }
+
+/* cover */
+.it-collage { height: 42mm !important; }
+.it-collage figcaption { font-size: 8pt; }
+.it-cover-body { padding: 4mm 0 4mm !important; }
+.it-emoji { margin-top: 0 !important; box-shadow: none !important; padding: 0 !important; font-size: 26pt !important; }
+.it-cover h1 { font-size: 20pt !important; margin: 2mm 0 1mm !important; }
+.it-stop { border-color: #bbb !important; height: auto !important; padding: 1mm 3mm !important; }
+
+/* chapters & days */
+.it-chapter { break-before: page; break-inside: avoid; grid-template-columns: 38mm 1fr !important; padding: 0 0 4mm !important; background: none !important; gap: 5mm !important; }
+.it-chapter:first-of-type { break-before: auto; }
+.it-chapter-img { height: 26mm !important; }
+.it-chapter h2 { font-size: 15pt !important; }
+.it-chapter-sum { -webkit-line-clamp: unset !important; display: block !important; }
+.it-day { padding: 0 !important; border-top: 1px solid #ccc !important; break-inside: auto; }
+.it-day-head { position: static !important; background: none !important; backdrop-filter: none !important; margin: 0 !important; padding: 4mm 0 2mm !important; break-after: avoid; }
+.it-day-n { height: 9mm !important; min-width: 13mm !important; font-size: 9pt !important; }
+.it-day-h h3 { font-size: 12.5pt !important; }
+.it-summary { break-inside: avoid; break-after: avoid; padding: 2mm 3mm !important; margin: 0 0 2mm !important; }
+.it-row { break-inside: avoid; padding: 1mm 0 !important; grid-template-columns: 17mm 7mm minmax(0, 1fr) !important; gap: 0 3mm !important; }
+.it-row::before { left: calc(17mm + 3mm + 3.25mm) !important; }
+.it-dot { width: 7mm !important; height: 7mm !important; font-size: 9pt !important; }
+.it-card { padding: 1.5mm 3mm !important; box-shadow: none !important; }
+.it-notes { -webkit-line-clamp: unset !important; display: block !important; font-size: 9pt; }
+.it-hotel img { width: 16mm !important; height: 12mm !important; }
+.it-ev.travel.big .it-leg { background: #f1f3f4 !important; color: #000 !important; border: 1px solid #999 !important; }
+.it-ev.travel.big .it-leg-route span, .it-ev.travel.big .it-meta, .it-ev.travel.big .it-notes, .it-ev.travel.big .it-mode { color: #333 !important; }
+.it-ev.travel.big .it-leg-route .line span { background: #f1f3f4 !important; color: #000 !important; }
+.it-leg-route .line span { background: #fff !important; }
+img { max-width: 100%; }
+
+/* links printed as text */
+.it-links a, .it-hotel-acts a { color: #000 !important; text-decoration: none; }
+.it-links a::after, .it-hotel-acts a::after { content: " (" attr(href) ")"; font-size: 7.5pt; color: #555; word-break: break-all; }
+.it-hotel-acts { display: block !important; }
+.it-hotel-acts .it-link { display: none !important; }
+.it-foot { display: block !important; border: 0 !important; padding: 4mm 0 0 !important; }

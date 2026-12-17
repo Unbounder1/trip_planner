@@ -1,0 +1,810 @@
+{
+ "stayId": "wulingyuan",
+ "city": "Zhangjiajie · Wulingyuan",
+ "updatedAt": "2026-12-17T00:00:00Z",
+ "tagline": "The 'Avatar' sandstone pillars: two full park days from Wulingyuan town",
+ "summary": "Wulingyuan is the small tourist town at the east (Wulingyuan) gate of the Wulingyuan Scenic Area, a UNESCO site whose core is Zhangjiajie National Forest Park: about 3,000 quartz-sandstone pillars, many over 200 m tall. It is the best base for the park because the Wulingyuan gate, the Tianzi Mountain cable car and the eco-bus network to the Bailong Elevator all start a short ride from town.\n\nThe plan uses one 4-day park ticket for two park days. Dec 29 is the 'top' day: up the Bailong Elevator, across Yuanjiajie (the Hallelujah/Avatar pillars) and Tianzi Mountain by eco-bus, then down the Tianzi cable car, a loop with no backtracking. Dec 30 is the 'valley' day: Huangshi Village (Huangshizhai) viewpoints from the Forest Park gate, then the flat Golden Whip Stream walk back toward Wulingyuan. The Grand Canyon Glass Bridge is a separate-ticket alternative for Dec 30.\n\nLate December is low season: thinner crowds, mist that can be beautiful or block the view completely, cold ridges around 0 °C, and a real chance of rime ice or snow that can close lifts and upper trails for hours or days. Keep the two park days flexible and check the weather the night before.",
+ "weather": {
+  "summary": "Cool, damp and often misty. The town (about 300–400 m) is typically 3–10 °C. The ridges (Yuanjiajie about 1,000 m, Tianzi Mountain about 1,200 m) are several degrees colder and can be at or below freezing, with rime ice or light snow possible (the park had its first snow of the 2025–26 winter on 31 Dec 2025). Rain or drizzle on some days.",
+  "highC": 10,
+  "lowC": 2,
+  "daylight": "about 07:25–17:50",
+  "packing": [
+   "Warm layers plus a windproof/waterproof shell (ridges are windy and near 0 °C)",
+   "Hiking shoes with good grip; cheap slip-on crampons (sold at the gates) if ice is reported",
+   "Gloves, hat, buff",
+   "Small daypack, 1 L water and snacks per person (in-park food is limited and pricey)",
+   "Power bank (face-scan tickets and booking codes live on your phone; cold drains batteries)",
+   "Rain poncho or umbrella",
+   "Original passports (needed at every park entry and lift)"
+  ]
+ },
+ "gettingAround": "Inside the park, the free eco-buses (included in the CNY 240 4-day ticket) are the only transport between zones. They run as separate segments, not one line, so you sometimes change buses at hubs; buses run roughly 07:30 to 18:00 in winter (unverified). Signs are bilingual at main stops. Key segments for this plan: Wulingyuan gate → Shuiraosimen/Bailong Elevator lower station (about 25–30 min); Bailong upper station → Yuanjiajie viewpoints; Yuanjiajie → Tianzi Mountain (about 30 min); Tianzi cable car lower station → Wulingyuan gate (about 15 min). Lifts are extra and one-direction only: Bailong Elevator CNY 65, Tianzi cable car CNY 72, Huangshizhai cable car CNY 65, Yangjiajie cable car CNY 76. In town, Didi works with a foreign card; for 5 people with luggage book a 6-seat car (商务六座 / 'Business 6-seater') or two standard cars. Wulingyuan town to the Forest Park (Zhangjiajie village) gate is about 40–50 min by road.",
+ "arrival": "T2321 arrives at Zhangjiajie West at 15:27 (backup T2447 at 18:49). The station is about 30 km from Wulingyuan. Options: (1) Didi/taxi about 40–50 min; a 6-seat car is roughly CNY 120–180 (estimate, unverified) or two standard cars about CNY 60–80 each. (2) Tourist bus from the station's Tourist Distribution Center to Wulingyuan Bus Station, about every 40 min, 07:00–17:20, CNY 13, 40–60 min (pre-2026 schedule; the T2447 backup arrives after the last bus). With 5 people and luggage, a 6-seat Didi is the simplest; expect check-in around 16:30–17:00 on T2321, or about 20:00 on T2447.",
+ "neighborhoods": [
+  {
+   "name": "Wulingyuan town (Xibu Street / Baofeng Road)",
+   "why": "Best base: most hotels and restaurants, 5–10 min by taxi to the Wulingyuan gate and the Tianzi cable car. Xibu Street is the evening food/shopping strip.",
+   "lat": 29.344,
+   "lng": 110.55
+  },
+  {
+   "name": "Zhangjiajie village (Forest Park gate)",
+   "why": "Quiet village at the south gate, start of Huangshizhai and Golden Whip Stream. Only worth staying here if you start the valley day very early.",
+   "lat": 29.3157,
+   "lng": 110.4291
+  },
+  {
+   "name": "In-park inns (Yangjiajie / Tianzi)",
+   "why": "Sleep on the plateau to see sunrise before crowds, but you then haul luggage through the park; not recommended for a group of 5 with bags.",
+   "lat": 29.3468,
+   "lng": 110.4109
+  }
+ ],
+ "mustKnow": [
+  "Ticket: CNY 240 combined 4-day pass incl. eco-buses (peak price all year since 1 Jan 2026; one official-looking page lists CNY 236). Validity starts at the first scan, so first entry on Dec 29 covers Dec 29–Jan 1. Concession CNY 160 for ages 14–17, 60–64 and students.",
+  "Every entry, including re-entry on Dec 30, needs its own real-name reservation for a specific gate and time slot (凡进必约). Book via the WeChat mini program 张家界旅游小助手, Trip.com or Klook, or at the gate window. For Dec 30 you must book the Forest Park (森林公园) gate, not the Wulingyuan gate, if you follow this plan.",
+  "Carry the original passport: turnstiles match your face to the passport on the booking. Lifts also check ID.",
+  "Lift tickets are one direction only. Buy Bailong UP (CNY 65) and Tianzi cable car DOWN (CNY 72) on Dec 29, not returns.",
+  "Winter: fog, rime ice or snow can stop the Bailong Elevator and cable cars and close stair trails. If the ridges are iced or fogged on Dec 29, swap days and do the valley (Golden Whip Stream) first.",
+  "Book a 6-seat Didi (商务六座) for 5 people with luggage; standard cars take 4.",
+  "Luggage: leave bags at your Wulingyuan hotel on all park days. Do not bring luggage into the park; eco-buses and lifts are not set up for it and there is no reliable in-park storage.",
+  "Wild macaques on Golden Whip Stream and at some viewpoints grab food and bags. Keep snacks inside your bag and don't feed them.",
+  "Food inside the park is limited (food courts at Yuanjiajie and Tianzi hubs, stalls along trails) and about 2x town prices. Pack lunch or snacks.",
+  "Lithium-battery electric wheelchairs are banned from cableways, elevators and eco-buses (2026 park rule).",
+  "Park ticket offices about 07:30–17:00. In winter aim to be out of the lift/bus system by about 17:30 (dark around 17:50).",
+  "Ignore touts selling 'tickets' or 'shortcut guides' outside gates; only real-name bookings work."
+ ],
+ "places": [
+  {
+   "name": "Bailong Elevator",
+   "category": "transit",
+   "summary": "A 326 m glass elevator built onto the cliff that lifts you from the Golden Whip Stream valley (Shuiraosimen) to Yuanjiajie in about 1–2 minutes.",
+   "whyGo": "The fastest way onto the plateau, with a view on the way up.",
+   "duration": "30–60 min incl. queue",
+   "bestTime": "Before 09:30 to beat tour groups",
+   "tips": "Not included in the park ticket. Buy UP only. Stops in ice, snow, thunderstorms or high wind; check status at the gate before you ride the bus out.",
+   "ticket": "CNY 65 one way (CNY 130 return)",
+   "priceUsd": 9,
+   "hours": "Winter about 08:00/08:30–17:00 (sources conflict; unverified)",
+   "lat": 29.3512,
+   "lng": 110.4612,
+   "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/%E6%B9%96%E5%8D%97_%E5%BC%A0%E5%AE%B6%E7%95%8C_%E7%99%BE%E9%BE%99%E5%A4%A9%E6%A2%AF_-_panoramio.jpg/960px-%E6%B9%96%E5%8D%97_%E5%BC%A0%E5%AE%B6%E7%95%8C_%E7%99%BE%E9%BE%99%E5%A4%A9%E6%A2%AF_-_panoramio.jpg",
+   "url": "https://www.klook.com/activity/114367-bailong-ladder/"
+  },
+  {
+   "name": "Yuanjiajie (Avatar Mountains)",
+   "category": "nature",
+   "summary": "Plateau area with the iconic pillars: Mihuntai (Ecstasy Terrace), the 'Hallelujah Mountain' (Qiankun Pillar) and the First Bridge Under Heaven, a natural stone arch 300+ m up.",
+   "whyGo": "The landscape that inspired Avatar's floating mountains; the trip's main sight.",
+   "duration": "2–3 h",
+   "bestTime": "Morning, clouds lift around 10:00–11:00 on many winter days",
+   "tips": "Loop on fairly flat paved paths with railings. Paths can be icy in the morning. Crowds bunch at Mihuntai: go there first, then the First Bridge.",
+   "ticket": "Included in park ticket",
+   "priceUsd": 0,
+   "hours": "Eco-buses about 07:30–18:00 (winter, unverified)",
+   "lat": 29.347,
+   "lng": 110.437,
+   "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/1_tianzishan_wulingyuan_zhangjiajie_2012.jpg/960px-1_tianzishan_wulingyuan_zhangjiajie_2012.jpg",
+   "url": "https://www.travelchinaguide.com/attraction/hunan/zhangjiajie-national-forest-park.htm"
+  },
+  {
+   "name": "Tianzi Mountain",
+   "category": "nature",
+   "summary": "The highest area of the park (about 1,260 m), with the Imperial Brush Peaks, Helong Park, Tianzi Pavilion and 'Fairy Scattering Flowers' viewpoints.",
+   "whyGo": "The best wide panoramas over the pillar forest, especially in mist or after snow.",
+   "duration": "2–2.5 h",
+   "bestTime": "Early afternoon after Yuanjiajie",
+   "tips": "Coldest part of the park: add a layer. End the day on the Tianzi cable car down (lower station near the Wulingyuan side) so you don't backtrack.",
+   "ticket": "Included; cable car CNY 72 one way",
+   "priceUsd": 10,
+   "hours": "Cable car about 07:30–17:30 (2024 data; unverified for winter 2026)",
+   "lat": 29.3838,
+   "lng": 110.4898,
+   "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/China_Tianzi_Gebirge.JPG/960px-China_Tianzi_Gebirge.JPG",
+   "url": "https://www.travelchinaguide.com/attraction/hunan/zhangjiajie/tianzi-mountain.htm"
+  },
+  {
+   "name": "Tianzi Mountain cable car",
+   "category": "transit",
+   "summary": "About 2 km cableway between the valley near the Wulingyuan side and Tianzi Mountain, about 6–8 min.",
+   "whyGo": "Ends the Dec 29 loop close to Wulingyuan town.",
+   "duration": "30 min incl. queue",
+   "bestTime": "Down by about 16:00–16:30",
+   "tips": "Buy DOWN only. May stop for wind or ice. If it's closed, take the eco-bus back toward Wulingyuan gate via the Tianzi/Ten-Mile Gallery side (ask staff).",
+   "ticket": "CNY 72 one way",
+   "priceUsd": 10,
+   "hours": "About 07:30–17:30 (unverified)",
+   "lat": 29.3862,
+   "lng": 110.5008,
+   "url": "https://chinasurvivalkit.com/blog/zhangjiajie-national-forest-park-tickets"
+  },
+  {
+   "name": "Golden Whip Stream",
+   "category": "nature",
+   "summary": "A flat, about 7.5 km paved path along a clear stream at the bottom of the pillar valley, from near the Forest Park gate to Shuiraosimen.",
+   "whyGo": "The best low-level walk in the park: easy, quiet in winter, and the least affected by ice or fog.",
+   "duration": "2.5–3 h one way",
+   "bestTime": "Midday to afternoon; walk downstream (Forest Park gate → Shuiraosimen)",
+   "tips": "Sights: Golden Whip Rock, Divine Eagle, Wenxing Rock, Jumping-Fish Pool. Watch out for macaques. Few toilets/food stalls in winter. Good fallback if the ridges are closed.",
+   "ticket": "Included in park ticket",
+   "priceUsd": 0,
+   "hours": "Daylight; enter by gate ticket office hours (about 07:30–17:00)",
+   "lat": 29.3339,
+   "lng": 110.4389,
+   "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/1_tianzishan_wulingyuan_zhangjiajie_2012.jpg/960px-1_tianzishan_wulingyuan_zhangjiajie_2012.jpg",
+   "url": "https://www.advantour.com/china/zhangjiajie/golden-whip-stream.htm"
+  },
+  {
+   "name": "Huangshi Village",
+   "category": "nature",
+   "summary": "Huangshizhai (Yellow Stone Village) is a 1,000 m-plus mesa near the Forest Park gate with a loop of viewpoints such as Five-Finger Peak and Six Wonders Pavilion.",
+   "whyGo": "Classic panoramas on the south side of the park, close to the start of Golden Whip Stream.",
+   "duration": "2–3 h incl. cable car",
+   "bestTime": "Morning",
+   "tips": "Huangshizhai cable car CNY 65 one way. Walking down is about 3,000+ steps (about 1 h); take the cable both ways if steps are wet or icy. No winter maintenance notice found for Dec 2026 (unverified).",
+   "ticket": "Included; cable car CNY 65 one way",
+   "priceUsd": 9,
+   "hours": "Cable car about 07:30–17:00 (unverified)",
+   "lat": 29.3327,
+   "lng": 110.4256,
+   "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/1_tianzishan_wulingyuan_zhangjiajie_2012.jpg/960px-1_tianzishan_wulingyuan_zhangjiajie_2012.jpg",
+   "url": "https://chinasurvivalkit.com/blog/zhangjiajie-national-forest-park-tickets"
+  },
+  {
+   "name": "Grand Canyon Glass Bridge (alt)",
+   "category": "experience",
+   "summary": "A 430 m glass-bottomed bridge 300 m above the Zhangjiajie Grand Canyon, about 40–60 min by road from Wulingyuan, plus a canyon walk down to a lake.",
+   "whyGo": "The thrill alternative for Dec 30 if the group prefers it to the valley walk.",
+   "duration": "4–5 h incl. transfer",
+   "bestTime": "Arrive at opening (08:00)",
+   "tips": "Separate ticket (B line: canyon + bridge, about CNY 175–178) booked with passport up to 5 days ahead. Closes at once for ice, wind over 30 km/h, heavy rain or lightning. Winter fog can hide everything. Doing it means skipping Golden Whip Stream and Huangshi Village.",
+   "ticket": "CNY 175–178 (B line); Trip.com about CNY 178–219",
+   "priceUsd": 25,
+   "hours": "Entry 08:00–16:00 or 08:00–15:30 (sources differ)",
+   "lat": 29.3987,
+   "lng": 110.6982,
+   "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/ZhangjiajieGlassByHighestBridges.jpg/960px-ZhangjiajieGlassByHighestBridges.jpg",
+   "url": "https://www.klook.com/en-US/activity/6602-grand-canyon-glass-bridge-tickets-zhangjiajie/"
+  },
+  {
+   "name": "Wulingyuan gate (East ticket station)",
+   "category": "transit",
+   "summary": "Main entrance on the Wulingyuan town side; eco-buses to Shuiraosimen/Bailong and Tianzi Mountain start here.",
+   "whyGo": "Your entry point on Dec 29 and exit on Dec 29/30.",
+   "duration": "15 min to clear face scan",
+   "bestTime": "07:45–08:15",
+   "tips": "About 5–10 min by taxi from most Wulingyuan hotels (coordinates approximate).",
+   "ticket": "Part of the CNY 240 pass",
+   "priceUsd": 34,
+   "hours": "Ticket station about 07:30–17:00",
+   "lat": 29.355,
+   "lng": 110.541,
+   "url": "https://chinasurvivalkit.com/blog/zhangjiajie-national-forest-park-tickets"
+  },
+  {
+   "name": "Xibu Street",
+   "category": "shopping",
+   "summary": "Wulingyuan's pedestrian street of Tujia-style wooden buildings with snack stalls, bars and souvenir shops.",
+   "whyGo": "Easy evening stroll and street food after park days.",
+   "duration": "1–2 h",
+   "bestTime": "After dark (lanterns lit)",
+   "tips": "Many stalls close early in low season. Free entry.",
+   "ticket": "Free",
+   "priceUsd": 0,
+   "hours": "Evenings, roughly until 22:00",
+   "lat": 29.3472,
+   "lng": 110.5525,
+   "url": "https://www.travelchinaguide.com/cityguides/hunan/zhangjiajie/best-restaurants.htm"
+  },
+  {
+   "name": "Yellow Dragon Cave",
+   "category": "nature",
+   "summary": "Large lit karst cave with an underground river boat ride, in Wulingyuan town.",
+   "whyGo": "Best indoor backup if rain, ice or fog closes the ridges.",
+   "duration": "2 h",
+   "bestTime": "Any time",
+   "tips": "Separate ticket. About 10 min by taxi from the town centre.",
+   "ticket": "CNY 125",
+   "priceUsd": 18,
+   "hours": "About 08:00–17:00 (unverified)",
+   "lat": 29.368,
+   "lng": 110.6147,
+   "url": "https://chinasurvivalkit.com/blog/zhangjiajie-national-forest-park-tickets"
+  },
+  {
+   "name": "Ten-Mile Gallery",
+   "category": "nature",
+   "summary": "A valley between the Wulingyuan gate and Tianzi Mountain lined with named rock formations, with a small sightseeing train.",
+   "whyGo": "Easy add-on if you finish the Tianzi loop early.",
+   "duration": "1 h",
+   "bestTime": "Afternoon",
+   "tips": "Train CNY 38 one way; walking it is flat (about 5 km round trip).",
+   "ticket": "Included; train CNY 38",
+   "priceUsd": 5,
+   "hours": "Daylight",
+   "lat": 29.367,
+   "lng": 110.4828,
+   "url": "https://chinasurvivalkit.com/blog/zhangjiajie-national-forest-park-tickets"
+  }
+ ],
+ "food": [
+  {
+   "name": "Suoxi Mountain Village (Xiangxi Food Culture Museum)",
+   "localName": "索溪山寨·湘西饮食文化博物馆",
+   "cuisine": "Tujia / Xiangxi",
+   "price": "$$",
+   "area": "Jundi Rd x Tuofeng Rd (also a Xibu Street branch)",
+   "summary": "Big, group-friendly Tujia restaurant with folk decor and sometimes a welcome song; reliable for a first-night dinner.",
+   "mustOrder": [
+    "岩耳炖鸡汤 stewed chicken with rock-ear fungus",
+    "火塘腊味吊锅饭 smoked-meat hanging-pot rice",
+    "瑶家石磨鲜豆腐 stone-mill tofu"
+   ],
+   "lat": 29.3478,
+   "lng": 110.551,
+   "hours": "About 10:30–21:00 (unverified)",
+   "tips": "About CNY 70–75 pp. Coordinates approximate. Round tables suit 5."
+  },
+  {
+   "name": "Tangshifu Xiangxi Specialty Restaurant (Wulingyuan)",
+   "localName": "唐师傅湘西名菜馆(武陵源店)",
+   "cuisine": "Xiangxi / Tujia",
+   "price": "$$",
+   "area": "No. 463 Wuling Rd, near Genli Shopping Mall",
+   "summary": "Quiet, spacious and good for families/groups; a solid place for Tujia three-pot and bacon.",
+   "mustOrder": [
+    "湘西三下锅 Tujia three-pot",
+    "土家腊肉 Tujia smoked bacon",
+    "血粑鸭 blood-rice duck",
+    "蒿子粑粑 wormwood rice cake"
+   ],
+   "lat": 29.3445,
+   "lng": 110.547,
+   "hours": "About 10:00–21:30 (unverified)",
+   "tips": "About CNY 70 pp. Coordinates approximate."
+  },
+  {
+   "name": "Maoshi Specialty Restaurant",
+   "localName": "毛氏小馆·特色菜",
+   "cuisine": "Hunan / Xiangxi",
+   "price": "$",
+   "area": "No. 300 Weiyang Rd",
+   "summary": "Small, well-reviewed local spot praised for fresh ingredients and homemade rice wine.",
+   "mustOrder": [
+    "湘西土匪烤鱼 'bandit' grilled fish",
+    "红烧肉 braised pork",
+    "自酿米酒 rice wine"
+   ],
+   "lat": 29.3425,
+   "lng": 110.549,
+   "hours": "Lunch and dinner (unverified)",
+   "tips": "About CNY 60 pp. Coordinates approximate. Ask for 微辣 (mild) if needed."
+  },
+  {
+   "name": "Yinxiang Lao Zaotai (Biaozhimen branch)",
+   "localName": "印象老灶台(标志门店)",
+   "cuisine": "Tujia, wood-fired",
+   "price": "$$",
+   "area": "Near the Wulingyuan gate sign (Biaozhimen)",
+   "summary": "Ethnic-decor restaurant cooking on wood-fired stoves; spring-water boiled fish is the signature.",
+   "mustOrder": [
+    "老灶泉水煮鱼 spring-water fish",
+    "三下锅 three-pot",
+    "柴火腊肉 wood-smoked bacon"
+   ],
+   "lat": 29.3505,
+   "lng": 110.544,
+   "hours": "About 10:00–21:00 (unverified)",
+   "tips": "About CNY 65 pp. Convenient after exiting the Wulingyuan gate. Coordinates approximate."
+  },
+  {
+   "name": "Ye Hua Xiang Specialty Dishes",
+   "localName": "野花香特色菜",
+   "cuisine": "Farmhouse Hunan",
+   "price": "$",
+   "area": "Wulingyuan town",
+   "summary": "Farmhouse-style restaurant; reviewers praise its Tujia three-pot, cleanliness and fast service.",
+   "mustOrder": [
+    "三下锅 three-pot",
+    "酸萝卜 pickled radish",
+    "农家小炒肉 farmhouse pork stir-fry"
+   ],
+   "lat": 29.346,
+   "lng": 110.548,
+   "hours": "Unverified",
+   "tips": "Location approximate: search the Chinese name in Amap/Dianping."
+  },
+  {
+   "name": "Zui Xiangqin Private Kitchen (Wulingyuan)",
+   "localName": "醉湘亲私房菜(武陵源店)",
+   "cuisine": "Hunan / Tujia",
+   "price": "$$",
+   "area": "Wulingyuan town",
+   "summary": "Popular Trip.com-listed private kitchen; diners praise the three-pot stew after a park day.",
+   "mustOrder": [
+    "三下锅 three-pot",
+    "土家酸鱼 Tujia sour fish",
+    "外婆菜炒蛋 'grandma's veg' with egg"
+   ],
+   "lat": 29.345,
+   "lng": 110.55,
+   "hours": "Unverified",
+   "tips": "Coordinates approximate."
+  },
+  {
+   "name": "Xiang Nong Chu Farmhouse Cuisine",
+   "localName": "湘农厨农家菜",
+   "cuisine": "Tujia farmhouse",
+   "price": "$",
+   "area": "Near the Wulingyuan ticket station",
+   "summary": "Listed as an intangible-cultural-heritage Tujia kitchen; handy before or after the gate.",
+   "mustOrder": [
+    "三下锅 three-pot",
+    "腊肉炒蕨菜 bacon with fern",
+    "合渣 Tujia soy-pulp soup"
+   ],
+   "lat": 29.352,
+   "lng": 110.543,
+   "hours": "Unverified",
+   "tips": "About CNY 60–80 pp. Coordinates approximate."
+  },
+  {
+   "name": "Xibu Street snack stalls",
+   "localName": "溪布街小吃",
+   "cuisine": "Street food",
+   "price": "$",
+   "area": "Xibu Street",
+   "summary": "Grazing dinner: stinky tofu, grilled skewers, rice tofu (米豆腐) and Tujia sticky-rice cakes.",
+   "mustOrder": [
+    "米豆腐 rice tofu",
+    "臭豆腐 stinky tofu",
+    "葛根粉 kudzu-root jelly"
+   ],
+   "lat": 29.3472,
+   "lng": 110.5525,
+   "hours": "Evenings; many stalls close early in winter",
+   "tips": "Check prices before ordering; tourist-street pricing."
+  },
+  {
+   "name": "Yuanjiajie eco-bus hub food stalls",
+   "localName": "袁家界换乘点小吃",
+   "cuisine": "Fast food / snacks",
+   "price": "$",
+   "area": "Inside the park (Yuanjiajie)",
+   "summary": "Food court and stalls by the bus park: noodles, rice boxes, roasted sweet potato and corn.",
+   "mustOrder": [
+    "烤红薯 roasted sweet potato",
+    "泡面/米粉 noodles"
+   ],
+   "lat": 29.349,
+   "lng": 110.44,
+   "hours": "Roughly 09:00–16:00 (winter hours unverified; some stalls closed in low season)",
+   "tips": "About 2x town prices; bring your own snacks as backup. Location approximate."
+  }
+ ],
+ "schedule": [
+  {
+   "date": "2026-12-28",
+   "title": "Train from Chengdu, settle into Wulingyuan",
+   "summary": "Long travel day: T2321 to Zhangjiajie West, a 6-seat car to Wulingyuan, then a Tujia dinner and a Xibu Street stroll.",
+   "items": [
+    {
+     "start": "09:45",
+     "end": "10:30",
+     "type": "travel",
+     "title": "Arrive Chengdu East, passport check + security",
+     "place": null,
+     "notes": "Arrive 45 min early; buy lunch/snacks for the 5 h ride."
+    },
+    {
+     "start": "10:30",
+     "end": "15:27",
+     "type": "travel",
+     "title": "Train T2321 Chengdu East → Zhangjiajie West",
+     "place": "Zhangjiajie West Station",
+     "notes": "2nd class about US$63. Backup T2447 14:10 → 18:49: shift everything below by about 3.5 h and skip Xibu Street.",
+     "cost": {
+      "amount": 447,
+      "currency": "CNY",
+      "usd": 63
+     }
+    },
+    {
+     "start": "15:27",
+     "end": "15:55",
+     "type": "travel",
+     "title": "Exit station, book 6-seat Didi (商务六座)",
+     "place": "Zhangjiajie West Station",
+     "lat": 29.1714,
+     "lng": 110.458,
+     "notes": "Taxi/Didi pick-up area outside the exit."
+    },
+    {
+     "start": "15:55",
+     "end": "16:45",
+     "type": "travel",
+     "title": "Drive to Wulingyuan (about 30 km)",
+     "notes": "About CNY 120–180 per 6-seat car (estimate). Bus alternative CNY 13, every ~40 min until about 17:20.",
+     "cost": {
+      "amount": 30,
+      "currency": "CNY",
+      "usd": 4
+     }
+    },
+    {
+     "start": "16:45",
+     "end": "17:30",
+     "type": "hotel",
+     "title": "Check in; book Dec 29 park entry",
+     "lat": 29.347,
+     "lng": 110.55,
+     "notes": "Book Wulingyuan gate, 07:30–08:30 slot, for all 5 passports. Confirm lift status in the WeChat mini program."
+    },
+    {
+     "start": "17:30",
+     "end": "18:00",
+     "type": "shopping",
+     "title": "Supermarket run: water, snacks, slip-on crampons if ice is forecast",
+     "notes": "For two park days."
+    },
+    {
+     "start": "18:00",
+     "end": "19:30",
+     "type": "meal",
+     "title": "Dinner: Suoxi Mountain Village",
+     "place": "Suoxi Mountain Village (Xiangxi Food Culture Museum)",
+     "lat": 29.3478,
+     "lng": 110.551,
+     "cost": {
+      "amount": 75,
+      "currency": "CNY",
+      "usd": 11
+     }
+    },
+    {
+     "start": "19:30",
+     "end": "20:30",
+     "type": "nightlife",
+     "title": "Stroll Xibu Street",
+     "place": "Xibu Street",
+     "lat": 29.3472,
+     "lng": 110.5525,
+     "notes": "Early night: 07:00 breakfast tomorrow."
+    }
+   ]
+  },
+  {
+   "date": "2026-12-29",
+   "title": "Bailong Elevator, Yuanjiajie & Tianzi Mountain",
+   "summary": "The classic one-way loop across the top of the park: up the elevator, across the plateau by eco-bus, down the cable car. No backtracking.",
+   "items": [
+    {
+     "start": "07:00",
+     "end": "07:35",
+     "type": "meal",
+     "title": "Breakfast near hotel (rice noodles / hotel)",
+     "notes": "Pack lunch snacks and water."
+    },
+    {
+     "start": "07:35",
+     "end": "07:50",
+     "type": "travel",
+     "title": "Taxi to Wulingyuan gate",
+     "place": "Wulingyuan gate (East ticket station)",
+     "lat": 29.355,
+     "lng": 110.541,
+     "notes": "Passports in hand."
+    },
+    {
+     "start": "07:50",
+     "end": "08:15",
+     "type": "activity",
+     "title": "Enter park (face scan); 4-day pass starts",
+     "place": "Wulingyuan gate (East ticket station)",
+     "lat": 29.355,
+     "lng": 110.541,
+     "cost": {
+      "amount": 240,
+      "currency": "CNY",
+      "usd": 34
+     }
+    },
+    {
+     "start": "08:15",
+     "end": "08:45",
+     "type": "travel",
+     "title": "Eco-bus to Shuiraosimen / Bailong lower station",
+     "notes": "About 25–30 min. Check the board for lift closures before boarding."
+    },
+    {
+     "start": "08:45",
+     "end": "09:30",
+     "type": "activity",
+     "title": "Bailong Elevator UP",
+     "place": "Bailong Elevator",
+     "lat": 29.3512,
+     "lng": 110.4612,
+     "notes": "Buy one-way up.",
+     "cost": {
+      "amount": 65,
+      "currency": "CNY",
+      "usd": 9
+     }
+    },
+    {
+     "start": "09:30",
+     "end": "12:00",
+     "type": "activity",
+     "title": "Yuanjiajie: Mihuntai, Hallelujah pillar, First Bridge Under Heaven",
+     "place": "Yuanjiajie (Avatar Mountains)",
+     "lat": 29.347,
+     "lng": 110.437,
+     "notes": "Short eco-bus hop from Bailong upper station. Mihuntai first, then the bridge."
+    },
+    {
+     "start": "12:00",
+     "end": "12:45",
+     "type": "meal",
+     "title": "Lunch at Yuanjiajie hub (or packed lunch)",
+     "place": "Yuanjiajie eco-bus hub food stalls",
+     "lat": 29.349,
+     "lng": 110.44,
+     "cost": {
+      "amount": 40,
+      "currency": "CNY",
+      "usd": 6
+     }
+    },
+    {
+     "start": "12:45",
+     "end": "13:20",
+     "type": "travel",
+     "title": "Eco-bus Yuanjiajie → Tianzi Mountain (Helong Park)",
+     "notes": "About 30 min, may involve a transfer."
+    },
+    {
+     "start": "13:20",
+     "end": "15:45",
+     "type": "activity",
+     "title": "Tianzi Mountain viewpoints",
+     "place": "Tianzi Mountain",
+     "lat": 29.3838,
+     "lng": 110.4898,
+     "notes": "Helong Park, Imperial Brush Peaks, Fairy Scattering Flowers, Tianzi Pavilion. Coldest area: layer up."
+    },
+    {
+     "start": "15:45",
+     "end": "16:30",
+     "type": "travel",
+     "title": "Tianzi cable car DOWN",
+     "place": "Tianzi Mountain cable car",
+     "lat": 29.3862,
+     "lng": 110.5008,
+     "notes": "If closed for wind/ice, ask staff for the eco-bus route down.",
+     "cost": {
+      "amount": 72,
+      "currency": "CNY",
+      "usd": 10
+     }
+    },
+    {
+     "start": "16:30",
+     "end": "17:00",
+     "type": "travel",
+     "title": "Eco-bus to Wulingyuan gate, taxi to hotel",
+     "place": "Wulingyuan gate (East ticket station)",
+     "lat": 29.355,
+     "lng": 110.541
+    },
+    {
+     "start": "17:00",
+     "end": "18:00",
+     "type": "hotel",
+     "title": "Rest; book Dec 30 re-entry (Forest Park gate, 08:00–09:00 slot)",
+     "notes": "Or Grand Canyon B-line tickets if choosing the alternative. Also confirm Tianmen tickets for Dec 31."
+    },
+    {
+     "start": "18:15",
+     "end": "19:45",
+     "type": "meal",
+     "title": "Dinner: Tangshifu Xiangxi Specialty",
+     "place": "Tangshifu Xiangxi Specialty Restaurant (Wulingyuan)",
+     "lat": 29.3445,
+     "lng": 110.547,
+     "cost": {
+      "amount": 70,
+      "currency": "CNY",
+      "usd": 10
+     }
+    }
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "title": "Huangshi Village + Golden Whip Stream",
+   "summary": "The valley day: start at the Forest Park gate, ride up to Huangshizhai's viewpoints, then walk the flat Golden Whip Stream downstream to Shuiraosimen and bus back to Wulingyuan. Alternative: the Grand Canyon Glass Bridge.",
+   "items": [
+    {
+     "start": "07:00",
+     "end": "07:30",
+     "type": "meal",
+     "title": "Breakfast; pack lunch and water",
+     "notes": "Few food options on the trail in winter."
+    },
+    {
+     "start": "07:30",
+     "end": "08:20",
+     "type": "travel",
+     "title": "Didi to Zhangjiajie Forest Park gate (Zhangjiajie village)",
+     "lat": 29.3157,
+     "lng": 110.4291,
+     "notes": "About 40–50 min; about CNY 100–150 per 6-seat car (estimate). Must match your booked gate.",
+     "cost": {
+      "amount": 25,
+      "currency": "CNY",
+      "usd": 4
+     }
+    },
+    {
+     "start": "08:20",
+     "end": "08:40",
+     "type": "activity",
+     "title": "Re-enter park (face scan, reserved slot)",
+     "lat": 29.3157,
+     "lng": 110.4291
+    },
+    {
+     "start": "08:40",
+     "end": "09:15",
+     "type": "travel",
+     "title": "Walk/eco-bus to Huangshizhai cable car, ride up",
+     "place": "Huangshi Village",
+     "lat": 29.33,
+     "lng": 110.4218,
+     "cost": {
+      "amount": 65,
+      "currency": "CNY",
+      "usd": 9
+     }
+    },
+    {
+     "start": "09:15",
+     "end": "11:00",
+     "type": "activity",
+     "title": "Huangshi Village viewpoint loop",
+     "place": "Huangshi Village",
+     "lat": 29.3327,
+     "lng": 110.4256,
+     "notes": "Five-Finger Peak, Six Wonders Pavilion."
+    },
+    {
+     "start": "11:00",
+     "end": "11:45",
+     "type": "travel",
+     "title": "Down: cable car (if icy) or about 1 h of stairs",
+     "notes": "Cable down another CNY 65; stairs are free but slippery when wet."
+    },
+    {
+     "start": "11:45",
+     "end": "12:30",
+     "type": "meal",
+     "title": "Lunch near the Golden Whip trailhead (stalls) or packed lunch",
+     "cost": {
+      "amount": 35,
+      "currency": "CNY",
+      "usd": 5
+     }
+    },
+    {
+     "start": "12:30",
+     "end": "15:30",
+     "type": "activity",
+     "title": "Walk Golden Whip Stream downstream (about 7.5 km)",
+     "place": "Golden Whip Stream",
+     "lat": 29.3339,
+     "lng": 110.4389,
+     "notes": "Flat; watch for macaques. Ends at Shuiraosimen."
+    },
+    {
+     "start": "15:30",
+     "end": "16:15",
+     "type": "travel",
+     "title": "Eco-bus Shuiraosimen → Wulingyuan gate, taxi to hotel",
+     "place": "Wulingyuan gate (East ticket station)",
+     "lat": 29.355,
+     "lng": 110.541
+    },
+    {
+     "start": "16:15",
+     "end": "18:00",
+     "type": "free",
+     "title": "Rest / Xibu Street / pack for checkout",
+     "notes": "Alternative day: 07:30 taxi to Grand Canyon (about 45 min), 08:00–12:30 bridge + canyon walk (CNY 175–178), back by about 14:00."
+    },
+    {
+     "start": "18:00",
+     "end": "19:30",
+     "type": "meal",
+     "title": "Dinner: Yinxiang Lao Zaotai (wood-fired Tujia)",
+     "place": "Yinxiang Lao Zaotai (Biaozhimen branch)",
+     "lat": 29.3505,
+     "lng": 110.544,
+     "cost": {
+      "amount": 65,
+      "currency": "CNY",
+      "usd": 9
+     }
+    }
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "title": "Checkout and transfer to Zhangjiajie city",
+   "summary": "Early checkout so the group can reach the Tianmen Mountain shuttle by about 09:00.",
+   "items": [
+    {
+     "start": "06:45",
+     "end": "07:15",
+     "type": "meal",
+     "title": "Quick breakfast",
+     "notes": "Or buy buns/rice noodles to go."
+    },
+    {
+     "start": "07:15",
+     "end": "07:30",
+     "type": "hotel",
+     "title": "Check out",
+     "lat": 29.347,
+     "lng": 110.55
+    },
+    {
+     "start": "07:30",
+     "end": "08:20",
+     "type": "travel",
+     "title": "6-seat Didi Wulingyuan → Zhangjiajie city hotel / Tianmen cableway station",
+     "lat": 29.1143,
+     "lng": 110.4788,
+     "notes": "About 35–40 km, 40–50 min via expressway; about CNY 120–180 per car (estimate). Drop bags at the city hotel first.",
+     "cost": {
+      "amount": 30,
+      "currency": "CNY",
+      "usd": 4
+     }
+    }
+   ]
+  }
+ ],
+ "rainyDay": [
+  "Golden Whip Stream (valley walk; least affected by fog and ice)",
+  "Yellow Dragon Cave (CNY 125, karst cave with boat ride)",
+  "Baofeng Lake (CNY 121; boat ride, quiet in winter)",
+  "Ten-Mile Gallery train (CNY 38) if the ridges are fogged out",
+  "Long Tujia dinner at Suoxi Mountain Village"
+ ],
+ "budgetTips": [
+  "Buy one-way lifts only: Bailong up + Tianzi down (CNY 137 pp) instead of returns",
+  "Use the 4-day pass for both park days; skip 'VIP fast lane' tour add-ons in low season",
+  "Walk down from Huangshizhai if it's dry and save CNY 65 pp",
+  "Pack lunch from a town supermarket; in-park food costs about double",
+  "Take the CNY 13 tourist bus from Zhangjiajie West if you arrive before about 17:00 and don't mind hauling bags",
+  "Students and seniors 60–64: concession pass CNY 160"
+ ],
+ "sources": [
+  "https://chinasurvivalkit.com/blog/zhangjiajie-national-forest-park-tickets",
+  "https://www.trip.com/guide/attraction/zhangjiajie-national-forest-park.html",
+  "https://www.zhangjiajieguide.com/travel-notices/",
+  "https://travelchinawith.me/china-destinations/zhangjiajie/zhangjiajie-eco-bus/",
+  "https://www.travelchinaguide.com/attraction/hunan/zhangjiajie-national-forest-park.htm",
+  "https://www.travelchinaguide.com/cityguides/hunan/zhangjiajie/bus.htm",
+  "https://www.travelchinaguide.com/cityguides/hunan/zhangjiajie/best-restaurants.htm",
+  "https://www.advantour.com/china/zhangjiajie/golden-whip-stream.htm",
+  "https://www.advantour.com/china/zhangjiajie/bailong-elevator.htm",
+  "https://chinasurvivalkit.com/blog/zhangjiajie-glass-bridge-complete-guide",
+  "https://www.hunantoday.cn/news/xhn/202601/31263524.html",
+  "https://uk.trip.com/restaurant/china/zhangjiajie/detail/yin-xiang-lao-zao-tai-biao-zhi-men-dian-28570307",
+  "https://uk.trip.com/restaurant/china/zhangjiajie/detail/Zui%20Xiangqin%20Private%20Kitchen%20(Wulingyuan%20Branch)-93841413",
+  "https://nz.trip.com/restaurant/china/zhangjiajie/detail/YE%20HUA%20XIANG%20TE%20SE%20CAI-26165446",
+  "https://www.openstreetmap.org (coordinates)"
+ ]
+}

@@ -1,0 +1,63 @@
+/* Shared group styles: avatars, name chips, mode toggle, suggest banner, ghost (suggested) items.
+   Module-specific group styles live in grouphub.css / compare.css; integrations reuse the classes below. */
+.gp-av { display: inline-grid; place-items: center; border-radius: 50%; font-weight: 700; flex: none; letter-spacing: -.02em; user-select: none; }
+.gp-av.ring { box-shadow: 0 0 0 2px var(--bg); }
+.gp-av.unknown, .gp-av.more { background: var(--bg-3); color: var(--muted); }
+.gp-stack { display: inline-flex; align-items: center; }
+.gp-stack .gp-av + .gp-av { margin-left: -6px; }
+.gp-name { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.gp-name b { font-weight: 600; color: var(--c, var(--ink)); }
+
+/* Top bar */
+.gp-bar { display: flex; align-items: center; gap: 8px; margin-right: 6px; }
+.gp-mode { display: inline-flex; background: var(--bg-3); border-radius: 18px; padding: 3px; }
+.gp-mode button { border: 0; background: none; height: 30px; padding: 0 12px; border-radius: 15px; cursor: pointer; font-weight: 500; font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; transition: background .15s, color .15s, box-shadow .15s; }
+.gp-mode button.on { background: var(--bg); color: var(--ink); box-shadow: var(--shadow-1); }
+.gp-mode button[data-mode="suggest"].on { color: var(--c, var(--blue)); }
+.gp-me { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 5px; border: 1px solid var(--line-2); border-radius: 20px; background: var(--bg); cursor: pointer; }
+.gp-me:hover { background: var(--bg-2); }
+.gp-me-txt { display: flex; flex-direction: column; line-height: 1.1; text-align: left; }
+.gp-me-txt small { font-size: 10.5px; color: var(--muted); }
+.gp-me-txt b { font-size: 13px; font-weight: 600; }
+.gp-me .caret { font-size: 10px; color: var(--muted); }
+.gp-others { cursor: pointer; }
+.tb-menu .ic .gp-av { vertical-align: middle; }
+.gp-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--red); color: #fff; font-size: 11px; font-weight: 700; display: inline-grid; place-items: center; margin-left: 2px; }
+
+/* Suggest-mode banner (sits under the top bar; main area shifts down) */
+#gp-banner { position: fixed; top: var(--bar-h); left: 0; right: 0; height: 40px; z-index: 99; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: color-mix(in srgb, var(--c) 10%, white); border-bottom: 2px solid var(--c); font-size: 13px; color: var(--ink-2); }
+#gp-banner > span:not(.gp-av) { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gp-banner b { color: var(--c); }
+#gp-banner button { border: 0; background: none; color: var(--c); font-weight: 600; cursor: pointer; padding: 6px 8px; border-radius: 6px; white-space: nowrap; }
+#gp-banner button:hover { background: color-mix(in srgb, var(--c) 14%, white); }
+body.gp-suggesting #tb-main { top: calc(var(--bar-h) + 40px); }
+
+/* Ghost items = open suggestions rendered in views. Use these classes everywhere for consistency. */
+/* Calm, never an error: white card, dashed border in the author's colour (outline, so layouts don't shift). */
+.gp-ghost { outline: 1.5px dashed var(--c, var(--blue)) !important; outline-offset: -1.5px; background: var(--bg, #fff) !important; color: var(--ink) !important; }
+.gp-by { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: .01em; }
+.gp-by b { color: var(--c, var(--ink-2)); font-weight: 700; }
+.gp-ghost .gp-ghost-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--c, var(--blue)); }
+.gp-removing { text-decoration: line-through; text-decoration-color: var(--red); opacity: .6; }
+.gp-sugdot { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; font-size: 11px; font-weight: 700; background: var(--amber-bg); color: var(--amber); }
+.gp-rsvp { display: inline-flex; gap: 2px; }
+
+/* One Accept / Not now style everywhere a suggestion can be decided (inline in the plan, item sheet, To decide sheet). */
+.gp-accept, .gp-decline { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 44px; padding: 0 16px; border-radius: 18px; font: inherit; font-weight: 600; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+.gp-accept { background: var(--blue); border: 1px solid var(--blue); color: #fff; }
+.gp-accept:hover { background: #1765cc; border-color: #1765cc; }
+.gp-decline { background: var(--bg); border: 1px solid var(--line-2); color: var(--ink-2); }
+.gp-decline:hover { background: var(--bg-2); }
+.gp-accept:disabled, .gp-decline:disabled { opacity: .5; cursor: default; }
+.gp-rsvp .gp-av.no { opacity: .25; filter: grayscale(1); }
+.gp-rsvp .gp-av.maybe { opacity: .6; }
+
+@media (max-width: 900px) {
+  .gp-mode button span, .gp-me-txt, .gp-others { display: none; }
+  .gp-mode button { padding: 0 9px; }
+  #gp-banner > span:not(.gp-av) { font-size: 12px; }
+}
+@media (max-width: 600px) { #gp-banner [data-go] { display: none; } }
+/* An empty seat ("Traveler 2 · not joined yet"): neutral person icon instead of made-up initials */
+.gp-av.pending { background: var(--bg-3, #f1f3f4); color: #9aa0a6; box-shadow: inset 0 0 0 1.5px #dadce0; }
+.gp-av.pending.ring { box-shadow: inset 0 0 0 1.5px #dadce0, 0 0 0 2px var(--bg); }

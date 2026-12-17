@@ -1,0 +1,283 @@
+/* Tripboard (simple): People sheet: invite, who's on the trip, the approval switch, your profile.
+ *
+ * One permission vocabulary everywhere (here, the invite landing in js/sync.js, the share dialog):
+ *   invite links / access: "Can suggest & vote" (server role "editor") or "Can only view" ("viewer");
+ *   trip setting: one switch "Travelers' changes need my approval" (plan.approval "organizers", the default; off = "everyone").
+ *
+ * Online (App.sync?.online): the invite link is ready when the sheet opens (Can suggest & vote / Can only view → link + Copy; one
+ * link per role per session, the server stores them hashed). "On this trip" lists the people with access from the
+ * server (GET /api/plans/:id/people): Organizer = the server owner or a member with role "organizer", Traveler =
+ * can suggest & vote, "Can only view" = viewer. The owner changes roles or removes someone (= revokes access).
+ * Local (file://): an honest note + "Add a traveler" so costs split right; your profile lives here.
+ * Roles in the trip: Organizer (decides) / Traveler. Setting plan.approval: "organizers" (default) | "everyone".
+ */
+(function () {
+  "use strict";
+  const App = window.App, U = App.util, S = App.store, { $, esc } = U;
+  const G = () => App.group;
+  const QUICK_EMOJI = ["🦊", "🐼", "🐯", "🦉", "🐙", "🦁", "🐨", "🐸", "🐳", "🦋"];
+  const ui = { link: null, linkRole: "editor", creating: false, err: null, addEmoji: null, editMe: false };
+
+  const online = () => !!App.sync?.online;
+  /** The words for each access level: the same in every screen. */
+  const ACCESS = { editor: "Can suggest & vote", viewer: "Can only view" };
+  const roleOptions = (cur) => Object.entries(ACCESS).map(([v, l]) => `<option value="${v}" ${cur === v ? "selected" : ""}>${l}</option>`).join("");
+  function linkHelp(plan, role) {
+    if (role === "viewer") return "People who open it can see the trip, but not change it or vote.";
+    return G().approval(plan) === "organizers"
+      ? `People who open it can suggest changes and vote. Their changes wait for ${G().isOrganizer(plan) ? "your" : `${esc(App.plan?.util?.organizerName?.(plan) || "the organizer")}'s`} approval.`
+      : "People who open it can suggest changes and vote. Approval is off, so their changes apply right away.";
+  }
+
+  // ───────────── Online: invite links + people with access (server) ─────────────
+  const links = {};    // "planId:role" → { url } | { promise } | { err }
+  const access = {};   // planId → { list, at, loading, err }
+  const linkOf = (res) => (typeof res === "string" ? res : res?.url || res?.link || (res?.token ? `${location.origin}${location.pathname}#/join/${res.token}` : null));
+  /** The invite link for this trip + role, created on first use (returns a promise of the url). */
+  function ensureLink(planId, role) {
+    const k = planId + ":" + role, c = links[k];
+    if (c?.url) return Promise.resolve(c.url);
+    if (c?.promise) return c.promise;
+    if (c?.err) return Promise.reject(new Error(c.err));         // "Try again" clears it
+    const promise = App.sync.createInvite(planId, role).then((r) => {
+      const url = linkOf(r); if (!url) throw new Error("The server didn't return a link.");
+      links[k] = { url }; return url;
+    }).catch((e) => { links[k] = { err: e.message || "Couldn't make a link." }; throw e; })
+      .finally(() => { if (App.sheets.current()?.id === "people") App.sheets.refresh(); });
+    links[k] = { promise };
+    return promise;
+  }
+  function loadAccess(planId, force) {
+    const a = access[planId];
+    if (!force && a && (a.loading || Date.now() - a.at < 5000)) return;
+    access[planId] = { ...(a || {}), loading: true, at: Date.now() };
+    App.sync.people(planId).then((list) => { access[planId] = { list, at: Date.now() }; })
+      .catch((e) => { access[planId] = { ...(access[planId] || {}), loading: false, err: e.message, at: Date.now() }; })
+      .finally(() => { if (App.sheets.current()?.id === "people") App.sheets.refresh(); });
+  }
+  App.on("sync:people", ({ planId } = {}) => { if (App.sheets.current()?.id === "people" && App.store.active()?.id === planId) loadAccess(planId, true); });
+
+  function onlineInvite(plan) {
+    const role = App.sync.role(plan.id);
+    if (role === "viewer") return `<section class="pp-invite"><h3 class="sg-h">Invite people</h3><p class="s-muted">You can view this trip. Ask an organizer for an invite link.</p></section>`;
+    const c = links[plan.id + ":" + ui.linkRole] || {};
+    return `<section class="pp-invite">
+      <h3 class="sg-h">Invite people</h3>
+      <div class="pp-inv-row">
+        <select data-act="role" aria-label="What invited people can do" data-testid="invite-role">${roleOptions(ui.linkRole)}</select>
+      </div>
+      <div class="pp-link"><input readonly data-testid="invite-link" value="${esc(c.url || "")}" placeholder="${c.err ? "No link yet" : "Making a link…"}" aria-label="Invite link"><button class="s-btn primary" data-testid="copy-link" data-act="copy">Copy</button></div>
+      <p class="s-muted pp-small" data-testid="invite-help">${esc(linkHelp(plan, ui.linkRole))}</p>
+      ${c.err ? `<p class="pp-err">${esc(c.err)} <button class="s-btn sm" data-act="retry-link">Try again</button></p>` : ""}
+    </section>`;
+  }
+
+  /** Rows for "On this trip" when online: people with access (server) + people added but not joined yet. */
+  function onlineRows(plan) {
+    const G_ = G(), me = App.auth.user?.id, iOwn = App.sync.role(plan.id) === "owner", a = access[plan.id];
+    const ms = G_.members(plan);
+    if (!a?.list) return { html: a?.err ? `<li class="s-muted">${esc(a.err)}</li>` : `<li class="s-muted">Loading…</li>`, n: ms.length };
+    const LABEL = { organizer: "Organizer", editor: "Traveler", viewer: ACCESS.viewer };
+    const rows = a.list.map((x) => {
+      const m = (x.memberId && G_.member(plan, x.memberId)) || ms.find((y) => y.userId === x.userId);
+      const kind = x.role === "owner" || (x.role !== "viewer" && m?.role === "organizer") ? "organizer" : x.role === "viewer" ? "viewer" : "editor";
+      const isMe = x.userId === me;
+      const controls = iOwn && !isMe && x.role !== "owner"
+        ? `<select data-access="${esc(x.userId)}" data-kind="${kind}" aria-label="${esc(x.name)}'s role">${Object.entries(LABEL).map(([k, l]) => `<option value="${k}" ${k === kind ? "selected" : ""}>${l}</option>`).join("")}</select>
+          <button class="s-icon" data-revoke="${esc(x.userId)}" aria-label="Remove ${esc(x.name)}" title="Remove from trip">✕</button>`
+        : `<span class="pp-role">${LABEL[kind]}</span>`;
+      const av = m || { name: x.name, emoji: x.emoji, color: x.color || "#5f6368" };
+      return `<li class="pp-row" data-testid="person" data-user="${esc(x.userId)}">${G_.avatar(av, 36)}<span class="pp-name"><b>${esc(x.name)}</b>${isMe ? `<small>You</small>` : x.online ? `<small class="pp-here">here now</small>` : ""}</span>${controls}</li>`;
+    });
+    const pending = ms.filter((m) => !m.userId);
+    pending.forEach((m) => rows.push(`<li class="pp-row pending" data-testid="person" data-member="${esc(m.id)}">${G_.avatar(m, 36)}<span class="pp-name"><b>${esc(m.name)}</b><small>Not joined yet</small></span>${iOwn ? `<button class="s-icon" data-remove="${esc(m.id)}" aria-label="Remove ${esc(m.name)}" title="Remove from trip">✕</button>` : ""}</li>`));
+    return { html: rows.join(""), n: a.list.length + pending.length };
+  }
+
+  function inviteBlock(plan) {
+    if (App.sync?.anon) {
+      return `<section class="pp-invite" data-testid="anon-people-note"><h3 class="sg-h">View only</h3>
+        <p class="s-muted">You opened this trip with a view-only link, no account needed. Tap “Save to my trips” to keep it in your trips.</p></section>`;
+    }
+    if (!online()) {
+      return `<section class="pp-invite local">
+        <h3 class="sg-h">Invite people</h3>
+        <p class="pp-note">This trip is saved on this device only. To plan together with friends, open Tripboard from your group's website link instead (ask whoever set it up).</p>
+        <form class="pp-add" data-testid="add-traveler">
+          <p class="s-muted">Add the people coming with you so costs split correctly.</p>
+          <div class="pp-add-row">
+            <input name="name" placeholder="Name" aria-label="Traveler's name" maxlength="40" required>
+            <button class="s-btn primary" type="submit">Add</button>
+          </div>
+          <div class="pp-emoji" role="radiogroup" aria-label="Pick an emoji">${QUICK_EMOJI.map((e) => `<button type="button" class="${ui.addEmoji === e ? "on" : ""}" data-emoji="${e}" role="radio" aria-checked="${ui.addEmoji === e}">${e}</button>`).join("")}</div>
+        </form>
+      </section>`;
+    }
+    if (App.sync?.createInvite) return onlineInvite(plan);
+    const canInvite = G().isOrganizer(plan);
+    return `<section class="pp-invite">
+      <h3 class="sg-h">Invite people</h3>
+      ${canInvite ? `<div class="pp-inv-row">
+        <select data-act="role" aria-label="What invited people can do" data-testid="invite-role">${roleOptions(ui.linkRole)}</select>
+        <button class="s-btn primary" data-act="create" ${ui.creating ? "disabled" : ""}>${ui.creating ? "Creating…" : ui.link ? "New link" : "Create link"}</button>
+      </div>
+      ${ui.link ? `<div class="pp-link"><input readonly data-testid="invite-link" value="${esc(ui.link)}" aria-label="Invite link"><button class="s-btn" data-testid="copy-link" data-act="copy">Copy</button></div>
+        <p class="s-muted pp-small">Send this to your friends. For safety it's only shown now: make a new one any time.</p>` : `<p class="s-muted pp-small">${esc(linkHelp(plan, ui.linkRole))}</p>`}
+      ${ui.err ? `<p class="pp-err">${esc(ui.err)}</p>` : ""}` : `<p class="s-muted">Ask an organizer for an invite link.</p>`}
+    </section>`;
+  }
+
+  function render(el, args, plan) {
+    const G_ = G(), me = G_.meId(plan), org = G_.isOrganizer(plan), ms = G_.members(plan);
+    if (plan.variantOf) {
+      // A version is private to its creator: no invites, roles or approval here, just who's on the main trip.
+      const root = G_.rootOf(plan), others = G_.members(root && root !== plan ? root : plan).filter((m) => m.id !== me);
+      el.innerHTML = `<div class="pp" data-testid="people-version">
+        <p class="pp-note">This is your private version: only you can see it. To share ideas from it, use <b>Suggest these changes</b> on the version banner.</p>
+        <h3 class="pp-h">On the main trip</h3>
+        <ul class="pp-list">${others.map((m) => `<li class="pp-row" data-testid="person">${G_.avatar(m, 36)}<span class="pp-name"><b>${esc(m.name)}</b>${G_.unjoined?.(m) ? `<small>Not joined yet</small>` : ""}</span><span class="pp-role">${m.role === "organizer" ? "Organizer" : "Traveler"}</span></li>`).join("")}</ul></div>`;
+      return;
+    }
+    const orgCount = ms.filter((m) => m.role === "organizer").length;
+    const meM = G_.member(plan, me);
+    const approval = G_.approval(plan);
+    let rows = ms.map((m) => {
+      const isMe = m.id === me, role = m.role === "organizer" ? "Organizer" : "Traveler";
+      const lastOrg = m.role === "organizer" && orgCount <= 1;
+      const controls = org && !isMe ? `<select data-role="${esc(m.id)}" aria-label="${esc(m.name)}'s role"><option value="organizer" ${m.role === "organizer" ? "selected" : ""}>Organizer</option><option value="member" ${m.role !== "organizer" ? "selected" : ""}>Traveler</option></select>
+        <button class="s-icon" data-remove="${esc(m.id)}" aria-label="Remove ${esc(m.name)}" title="Remove from trip" ${lastOrg ? "disabled" : ""}>✕</button>` : `<span class="pp-role">${role}</span>`;
+      return `<li class="pp-row" data-testid="person" data-member="${esc(m.id)}">${G_.avatar(m, 36)}<span class="pp-name"><b>${esc(m.name)}</b>${isMe ? `<small>You</small>` : G_.unjoined(m) ? `<small>Not joined yet</small>` : ""}</span>${controls}</li>`;
+    }).join("");
+    let count = ms.length;
+    const srv = online() && !!App.sync?.people;
+    if (srv) {
+      loadAccess(plan.id);
+      if (App.sync.role(plan.id) !== "viewer") ensureLink(plan.id, ui.linkRole).catch(() => {});
+      ({ html: rows, n: count } = onlineRows(plan));
+    }
+
+    el.innerHTML = `<div class="pp">
+      ${inviteBlock(plan)}
+      <section><h3 class="sg-h">On this trip <span class="sg-n muted">${count}</span></h3><ul class="pp-list">${rows}</ul></section>
+      ${ms.length > 1 || online() ? `<section class="pp-approval">
+        <label class="pp-switch ${approval === "organizers" ? "on" : ""} ${org ? "" : "ro"}" data-testid="approval-setting">
+          <span class="pp-switch-t"><b>Travelers' changes need ${org ? "my" : "an organizer's"} approval</b>
+            <small>${approval === "organizers" ? `On: travelers' changes arrive as suggestions${org ? " you accept or skip" : ` for ${esc(orgNames(plan))} to accept or skip`}. Votes and “I'm out” are always direct.` : "Off: travelers change the trip directly."}</small></span>
+          <input type="checkbox" role="switch" name="approval" aria-label="Travelers' changes need approval" ${approval === "organizers" ? "checked" : ""} ${org ? "" : "disabled"}><span class="sw" aria-hidden="true"></span>
+        </label>${org ? "" : `<p class="s-muted pp-small">Only organizers can change this.</p>`}</section>` : ""}
+      ${srv ? `<p class="s-muted pp-small">Your name, emoji and color: tap your avatar at the top right → Profile.</p>` : ""}
+      ${meM && !srv ? `<section><h3 class="sg-h">Your profile</h3>
+        <form class="pp-me" data-testid="profile">
+          ${G_.avatar(meM, 44)}
+          <input name="name" value="${esc(meM.name)}" aria-label="Your name" maxlength="40">
+          <div class="pp-emoji" aria-label="Your emoji">${QUICK_EMOJI.map((e) => `<button type="button" class="${meM.emoji === e ? "on" : ""}" data-me-emoji="${e}" aria-pressed="${meM.emoji === e}">${e}</button>`).join("")}</div>
+          <div class="pp-colors" aria-label="Your color">${G_.COLORS.map((c) => `<button type="button" class="${meM.color === c ? "on" : ""}" data-me-color="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${meM.color === c}"></button>`).join("")}</div>
+        </form></section>` : ""}
+    </div>`;
+    wire(el, plan);
+  }
+
+  function orgNames(plan) {
+    const o = G().members(plan).filter((m) => m.role === "organizer").map((m) => m.name.split(" ")[0]);
+    return o.length ? o.slice(0, 2).join(" or ") : "an organizer";
+  }
+
+  function addTraveler(planId, name, emoji) {
+    let created;
+    S.update(planId, (p) => {
+      const used = new Set(p.members.map((m) => m.color));
+      created = { id: U.uid("m"), name: name.trim(), color: G().COLORS.find((c) => !used.has(c)) || G().COLORS[p.members.length % G().COLORS.length], emoji: emoji || QUICK_EMOJI.find((e) => !p.members.some((m) => m.emoji === e)) || null, role: "member" };
+      p.members.push(created);
+    }, "add traveler");
+    return created;
+  }
+
+  function wire(el, plan) {
+    const pid = plan.id, refresh = () => App.sheets.refresh();
+    const add = $("form.pp-add", el);
+    if (add) {
+      add.querySelectorAll("[data-emoji]").forEach((b) => b.addEventListener("click", () => { ui.addEmoji = ui.addEmoji === b.dataset.emoji ? null : b.dataset.emoji; add.querySelectorAll("[data-emoji]").forEach((x) => { x.classList.toggle("on", x.dataset.emoji === ui.addEmoji); x.setAttribute("aria-checked", x.dataset.emoji === ui.addEmoji); }); }));
+      add.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = add.elements.name.value.trim(); if (!name) return;
+        const m = addTraveler(pid, name, ui.addEmoji);
+        ui.addEmoji = null; refresh();
+        App.undoToast(`Added ${m.name}. Costs now split ${G().members(S.get(pid)).length} ways.`);
+        setTimeout(() => $("form.pp-add input[name=name]")?.focus(), 30);
+      });
+    }
+    $("[data-act=role]", el)?.addEventListener("change", (e) => { ui.linkRole = e.target.value; ui.link = null; refresh(); });
+    $("[data-act=retry-link]", el)?.addEventListener("click", () => { delete links[pid + ":" + ui.linkRole]; refresh(); });
+    $("[data-act=create]", el)?.addEventListener("click", async () => {
+      ui.creating = true; ui.err = null; refresh();
+      try { ui.link = linkOf(await createInvite(pid, ui.linkRole)); if (!ui.link) throw new Error("The server didn't return a link."); }
+      catch (err) { ui.err = err.message || "Couldn't create a link."; }
+      ui.creating = false; refresh();
+    });
+    $("[data-act=copy]", el)?.addEventListener("click", async () => {
+      let url = $("[data-testid=invite-link]", el)?.value;
+      if (!url && App.sync?.createInvite) { try { url = await ensureLink(pid, ui.linkRole); } catch (e) { App.ui.toast(e.message || "Couldn't make a link."); return; } }
+      const inp = $("[data-testid=invite-link]");
+      try { await navigator.clipboard.writeText(url); } catch (e) { if (inp) { inp.select(); document.execCommand?.("copy"); } }
+      App.ui.toast("Link copied. Paste it in a message to your friends.");
+    });
+    el.querySelectorAll("select[data-role]").forEach((sel) => sel.addEventListener("change", () => {
+      const m = G().member(S.get(pid), sel.dataset.role);
+      const ms = G().members(S.get(pid));
+      if (sel.value !== "organizer" && m.role === "organizer" && ms.filter((x) => x.role === "organizer").length <= 1) { App.ui.toast("A trip needs at least one organizer."); refresh(); return; }
+      G().updateMember(pid, m.id, { role: sel.value });
+      App.undoToast(`${m.name} is now ${sel.value === "organizer" ? "an organizer" : "a traveler"}`);
+      refresh();
+    }));
+    el.querySelectorAll("select[data-access]").forEach((sel) => sel.addEventListener("change", async () => {
+      const uid = sel.dataset.access, from = sel.dataset.kind, to = sel.value;
+      const person = access[pid]?.list?.find((x) => x.userId === uid); if (!person) return;
+      const m = (person.memberId && G().member(S.get(pid), person.memberId)) || G().members(S.get(pid)).find((y) => y.userId === uid);
+      try {
+        if ((to === "viewer") !== (from === "viewer")) await App.sync.setAccess(pid, uid, to === "viewer" ? "viewer" : "editor");
+        const memberRole = to === "organizer" ? "organizer" : "member";
+        if (m && m.role !== memberRole) G().updateMember(pid, m.id, { role: memberRole });
+        App.ui.toast(`${person.name} ${to === "organizer" ? "is now an organizer" : to === "viewer" ? "can now only view" : "is now a traveler (can suggest & vote)"}`);
+      } catch (e) { App.ui.toast(e.message); }
+      loadAccess(pid, true);
+    }));
+    el.querySelectorAll("[data-revoke]").forEach((b) => b.addEventListener("click", async () => {
+      const uid = b.dataset.revoke, person = access[pid]?.list?.find((x) => x.userId === uid); if (!person) return;
+      const ok = await App.ui.confirm(`${person.name} won't be able to open this trip anymore. Their name stays on things they suggested.`, { title: `Remove ${person.name}?`, ok: "Remove", danger: true });
+      if (!ok) return;
+      try { await App.sync.setAccess(pid, uid, null); App.ui.toast(`${person.name} no longer has access`); } catch (e) { App.ui.toast(e.message); }
+      loadAccess(pid, true);
+    }));
+    el.querySelectorAll("[data-remove]").forEach((b) => b.addEventListener("click", async () => {
+      const m = G().member(S.get(pid), b.dataset.remove); if (!m) return;
+      const ok = await App.ui.confirm(`${m.name} will be taken off this trip${online() ? " and lose access" : ""}. Their votes go too.`, { title: `Remove ${m.name}?`, ok: "Remove", danger: true });
+      if (!ok) return;
+      G().removeMember(pid, m.id);
+      App.undoToast(`Removed ${m.name}`);
+      refresh();
+    }));
+    $("input[name=approval]", el)?.addEventListener("change", (e) => {
+      const v = e.target.checked ? "organizers" : "everyone";
+      S.update(pid, (p) => { p.approval = v; }, "approval setting");
+      App.undoToast(v === "everyone" ? "Approval off: travelers change the trip directly" : "Approval on: travelers' changes come to you as suggestions");
+      refresh();
+    });
+    const meForm = $("form.pp-me", el);
+    if (meForm) {
+      const me = G().meId(plan);
+      const nameInp = meForm.elements.name;
+      const saveName = () => { const v = nameInp.value.trim(); if (v && v !== G().member(S.get(pid), me)?.name) G().updateMember(pid, me, { name: v }); };
+      nameInp.addEventListener("change", saveName);
+      nameInp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); nameInp.blur(); } });
+      meForm.addEventListener("submit", (e) => e.preventDefault());
+      meForm.querySelectorAll("[data-me-emoji]").forEach((b) => b.addEventListener("click", () => { G().updateMember(pid, me, { emoji: b.dataset.meEmoji }); refresh(); }));
+      meForm.querySelectorAll("[data-me-color]").forEach((b) => b.addEventListener("click", () => { G().updateMember(pid, me, { color: b.dataset.meColor }); refresh(); }));
+      if (online() && App.sync?.updateProfile) {
+        // Keep the account profile in step when signed in (best effort).
+        meForm.addEventListener("change", () => { const m = G().member(S.get(pid), me); try { App.sync.updateProfile({ name: m.name, emoji: m.emoji, color: m.color }); } catch (e) { /* ignore */ } });
+      }
+    }
+  }
+
+  App.sheets.register("people", { title: "People", width: 460, render, onClose() { ui.link = null; ui.err = null; const p = App.store.active(); if (p) delete access[p.id]; } });
+})();

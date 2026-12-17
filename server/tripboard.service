@@ -1,0 +1,46 @@
+# /etc/systemd/system/tripboard.service
+# Install: see server/README.md. Edit PUBLIC_URL (and ADMIN_EMAILS) below, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now tripboard
+[Unit]
+Description=Tripboard trip planner server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tripboard
+Group=tripboard
+WorkingDirectory=/opt/tripboard
+ExecStart=/usr/bin/python3 /opt/tripboard/server/tripboard_server.py
+Environment=HOST=127.0.0.1
+Environment=PORT=8765
+Environment=DATA_DIR=/var/lib/tripboard
+Environment=PUBLIC_URL=https://trips.example.com
+Environment=SECURE_COOKIES=1
+Environment=ALLOW_SIGNUP=1
+Environment=PYTHONUNBUFFERED=1
+#Environment=ADMIN_EMAILS=you@example.com
+StateDirectory=tripboard
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+# Sandboxing
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/tripboard
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

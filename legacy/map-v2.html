@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>China Group Trip · Map</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="itinerary.js"></script>
+<script src="data/bundle.js"></script>
+<style>
+:root {
+  --bg: #fff; --ink: #202124; --muted: #5f6368; --faint: #80868b; --line: #e8eaed; --hover: #f1f3f4;
+  --blue: #1a73e8; --edit: #b06000; --credit: #7b1fa2; --pick: #d93025; --green: #188038;
+  --shadow: 0 1px 2px rgba(60,64,67,.3), 0 2px 6px 2px rgba(60,64,67,.15);
+  --panel-w: 408px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; font: 14px/1.43 "Google Sans", Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); }
+button { font: inherit; color: inherit; }
+a { color: var(--blue); }
+#map { position: absolute; inset: 0; }
+
+/* ---------- Side panel ---------- */
+#panel { position: absolute; top: 0; left: 0; bottom: 0; width: var(--panel-w); background: var(--bg); box-shadow: var(--shadow); z-index: 10; display: flex; flex-direction: column; transition: transform .25s cubic-bezier(.2,0,0,1); }
+#panel.collapsed { transform: translateX(calc(-1 * var(--panel-w))); }
+#collapse { position: absolute; top: 50%; right: -23px; width: 23px; height: 48px; margin-top: -24px; border: 0; border-left: 1px solid var(--line); background: #fff; border-radius: 0 8px 8px 0; box-shadow: 2px 0 4px rgba(60,64,67,.2); cursor: pointer; color: var(--muted); }
+#collapse:hover { color: var(--ink); }
+.search { position: relative; margin: 12px 16px 8px; }
+.search input { width: 100%; height: 48px; border-radius: 24px; border: 0; box-shadow: var(--shadow); padding: 0 44px 0 20px; font-size: 15px; outline: none; }
+.search input:focus { box-shadow: 0 1px 3px rgba(60,64,67,.3), 0 4px 8px 3px rgba(60,64,67,.15); }
+.search .icon { position: absolute; right: 18px; top: 13px; color: var(--muted); pointer-events: none; font-size: 17px; }
+#results { position: absolute; left: 0; right: 0; top: 54px; background: #fff; border-radius: 12px; box-shadow: var(--shadow); max-height: 60vh; overflow-y: auto; display: none; z-index: 5; padding: 6px 0; }
+#results.open { display: block; }
+.res { display: flex; gap: 12px; align-items: center; padding: 8px 16px; cursor: pointer; }
+.res.active, .res:hover { background: var(--hover); }
+.res .ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--hover); flex: none; font-size: 14px; }
+.res .t { font-weight: 500; }
+.res .s { color: var(--muted); font-size: 12.5px; }
+.tabs { display: flex; gap: 4px; padding: 0 12px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tab { border: 0; background: none; padding: 12px 10px 10px; cursor: pointer; color: var(--muted); font-weight: 500; border-bottom: 3px solid transparent; white-space: nowrap; }
+.tab:hover { color: var(--ink); }
+.tab.on { color: var(--blue); border-bottom-color: var(--blue); }
+#view { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+.pad { padding: 14px 20px; }
+.sec { padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.sec h3 { margin: 0 0 8px; font-size: 15px; font-weight: 500; }
+.kicker { font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+.muted { color: var(--muted); }
+.small { font-size: 12.5px; }
+.back { display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 10px 14px; cursor: pointer; color: var(--muted); font-weight: 500; }
+.back:hover { color: var(--ink); }
+h1.place { font-size: 22px; font-weight: 400; margin: 0 0 2px; line-height: 1.25; }
+.row { display: flex; align-items: center; gap: 12px; padding: 10px 20px; cursor: pointer; }
+.row:hover, .row.hl { background: var(--hover); }
+.badge { width: 28px; height: 28px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
+.grow { flex: 1; min-width: 0; }
+.ttl { font-weight: 500; }
+.ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.price { font-weight: 600; font-variant-numeric: tabular-nums; }
+.leg { display: flex; gap: 10px; padding: 0 20px 0 33px; color: var(--muted); font-size: 12.5px; align-items: stretch; }
+.leg .rail { width: 2px; background: var(--line); margin: 0 13px 0 0; flex: none; }
+.leg .rail.flight { background: repeating-linear-gradient(var(--faint) 0 4px, transparent 4px 8px); }
+.leg div.txt { padding: 6px 0; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; height: 22px; border-radius: 11px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.chip.edit { background: #fef7e0; color: var(--edit); }
+.chip.credit { background: #f3e8fd; color: var(--credit); }
+.chip.ref { background: #e6f4ea; color: var(--green); }
+.chip.nr { background: #fce8e6; color: #c5221f; }
+.chip.boost { background: #e8f0fe; color: var(--blue); }
+.chip.warn { background: #fef7e0; color: #b06000; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: 18px; border: 1px solid #dadce0; background: #fff; color: var(--blue); font-weight: 500; cursor: pointer; text-decoration: none; font-size: 13.5px; }
+.btn:hover { background: #f6fafe; border-color: #d2e3fc; }
+.btn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+.btn.primary:hover { background: #1765cc; }
+.btn.danger { color: var(--pick); }
+.kv { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
+.kv .i { color: var(--muted); text-align: center; }
+.stat { display: flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-top: 12px; }
+.stat > div { flex: 1; padding: 10px 12px; border-right: 1px solid var(--line); }
+.stat > div:last-child { border-right: 0; }
+.stat .v { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat .l { font-size: 11.5px; color: var(--muted); }
+table.opts { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+table.opts th { text-align: left; color: var(--muted); font-weight: 500; padding: 4px 6px 4px 0; border-bottom: 1px solid var(--line); }
+table.opts td { padding: 6px 6px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cost { display: flex; justify-content: space-between; padding: 5px 0; font-variant-numeric: tabular-nums; gap: 10px; }
+.cost.total { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; font-size: 16px; font-weight: 600; }
+.ctrl { display: flex; align-items: center; gap: 8px; }
+select { font: inherit; height: 32px; border: 1px solid #dadce0; border-radius: 8px; padding: 0 8px; background: #fff; }
+.empty { padding: 28px 20px; color: var(--muted); text-align: center; }
+.day { padding: 10px 20px; border-left: 3px solid transparent; cursor: pointer; }
+.day:hover { background: #fafafa; }
+.day.today { border-left-color: var(--blue); background: #f8fbff; }
+.day .d { font-weight: 600; font-size: 13px; }
+.act { display: inline-flex; align-items: center; gap: 6px; margin: 6px 6px 0 0; padding: 4px 10px; border: 1px solid #dadce0; border-radius: 16px; font-size: 12.5px; cursor: pointer; background: #fff; }
+.act:hover { background: var(--hover); }
+.act .dot { width: 8px; height: 8px; border-radius: 50%; }
+.more { display: block; width: calc(100% - 40px); margin: 8px 20px 16px; }
+
+/* ---------- Floating map controls ---------- */
+#chips { position: absolute; top: 14px; left: calc(var(--panel-w) + 16px); right: 70px; z-index: 5; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; transition: left .25s cubic-bezier(.2,0,0,1); }
+body.pc #chips, body.pc #timeline, body.pc #zoomhint, body.pc #layers { left: 16px; }
+.fchip { flex: none; height: 32px; padding: 0 12px; border-radius: 16px; border: 0; background: #fff; box-shadow: var(--shadow); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 500; font-size: 13px; }
+.fchip:hover { background: #f8f9fa; }
+.fchip.on { background: #e8f0fe; color: var(--blue); }
+.fchip select { height: 24px; border: 0; background: transparent; font-weight: 500; padding: 0; cursor: pointer; color: inherit; }
+#layers { position: absolute; left: calc(var(--panel-w) + 16px); bottom: 92px; z-index: 5; width: 72px; height: 72px; border-radius: 10px; border: 2px solid #fff; box-shadow: var(--shadow); cursor: pointer; overflow: hidden; background: #ccc center / cover; transition: left .25s cubic-bezier(.2,0,0,1); padding: 0; }
+#layers span { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; color: #fff; font-size: 11.5px; font-weight: 600; padding: 3px 0; background: linear-gradient(transparent, rgba(0,0,0,.65)); }
+#timeline { position: absolute; left: calc(var(--panel-w) + 16px); right: 16px; bottom: 22px; z-index: 5; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 6px; background: rgba(255,255,255,.97); border-radius: 14px; box-shadow: var(--shadow); transition: left .25s cubic-bezier(.2,0,0,1); }
+.tday { flex: 1 0 auto; border: 0; background: none; border-radius: 10px; padding: 4px 8px; cursor: pointer; text-align: center; min-width: 46px; }
+.tday:hover { background: var(--hover); }
+.tday.on { background: var(--blue); color: #fff; }
+.tday .w { font-size: 10.5px; text-transform: uppercase; opacity: .75; letter-spacing: .04em; }
+.tday .n { font-size: 15px; font-weight: 600; line-height: 1.15; }
+.tday .bar { height: 3px; border-radius: 2px; margin-top: 4px; }
+.tday .tr { font-size: 9px; height: 10px; line-height: 10px; opacity: .8; }
+#zoomhint { position: absolute; top: 58px; left: calc(var(--panel-w) + 16px); z-index: 4; background: #202124; color: #fff; font-size: 12.5px; padding: 6px 12px; border-radius: 16px; opacity: .88; transition: opacity .3s, left .25s; pointer-events: none; }
+#zoomhint.hide { opacity: 0; }
+#toast { position: absolute; left: 50%; bottom: 100px; transform: translateX(-50%) translateY(20px); background: #323232; color: #fff; padding: 10px 18px; border-radius: 6px; z-index: 50; opacity: 0; transition: all .25s; pointer-events: none; }
+#toast.show { opacity: 1; transform: translateX(-50%); }
+
+/* ---------- Map markers / popups ---------- */
+.stop { width: 36px; height: 36px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); display: grid; place-items: center; cursor: pointer; transition: transform .15s; }
+.stop span { transform: rotate(45deg); color: #fff; font-weight: 700; font-size: 14px; }
+.stop:hover, .stop.hl { transform: rotate(-45deg) scale(1.18); }
+.startpin { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 4px solid #202124; box-shadow: 0 1px 4px rgba(0,0,0,.4); cursor: pointer; }
+.maplibregl-popup-content { border-radius: 10px; padding: 10px 12px; box-shadow: var(--shadow); font: 13px/1.4 "Google Sans", Roboto, -apple-system, sans-serif; }
+.maplibregl-popup-tip { display: none; }
+.pp h4 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
+.pp .s { color: var(--muted); font-size: 12px; }
+.pp ul { margin: 6px 0 0; padding-left: 16px; max-width: 340px; }
+.pp li { margin: 2px 0; }
+.hcard { display: flex; gap: 10px; align-items: center; min-width: 230px; }
+.hcard .p { font-size: 16px; font-weight: 600; }
+.card-pop .maplibregl-popup-content { padding: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,.22); width: 330px; }
+.card-pop .maplibregl-popup-close-button { width: 30px; height: 30px; top: 8px; right: 8px; border-radius: 50%; background: rgba(255,255,255,.95); box-shadow: 0 1px 4px rgba(0,0,0,.25); font-size: 18px; line-height: 28px; z-index: 2; }
+.card-pop .maplibregl-popup-close-button:hover { background: #fff; }
+.bc-head { padding: 14px 44px 10px 16px; color: #fff; }
+.bc-head .k { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; opacity: .9; font-weight: 600; }
+.bc-head .n { font-size: 16px; font-weight: 600; line-height: 1.3; margin-top: 2px; }
+.bc-body { padding: 12px 16px 14px; }
+.bc-price { display: flex; align-items: baseline; gap: 6px; }
+.bc-price b { font-size: 20px; }
+.bc-sub { color: var(--muted); font-size: 12.5px; }
+.bc-chips { display: flex; gap: 4px; flex-wrap: wrap; margin: 8px 0 2px; }
+.bc-book { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.bk { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #dadce0; text-decoration: none; color: var(--ink); font-weight: 500; font-size: 13.5px; background: #fff; cursor: pointer; }
+.bk:hover { background: #f8f9fa; border-color: #c6c9cc; }
+.bk.main { background: linear-gradient(90deg, #d93025, #e8453c); color: #fff; border: 0; font-weight: 600; }
+.bk.main:hover { filter: brightness(1.05); }
+.bk .note { font-size: 11.5px; font-weight: 400; opacity: .8; }
+.bc-row2 { display: flex; gap: 6px; margin-top: 6px; }
+.bc-row2 > * { flex: 1; justify-content: center; }
+.bc-opts { margin-top: 8px; border-top: 1px solid var(--line); }
+.bc-opt { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+.bc-opt .t { font-weight: 600; }
+.booklinks { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.booklinks a { font-size: 12.5px; height: 30px; padding: 0 12px; }
+.car { position: relative; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; background: #e8eaed; }
+.car::-webkit-scrollbar { display: none; }
+.car img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; display: block; }
+.car-wrap { position: relative; }
+.car-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); box-shadow: 0 1px 4px rgba(0,0,0,.3); cursor: pointer; font-size: 18px; line-height: 28px; opacity: 0; transition: opacity .15s; z-index: 2; color: #202124; }
+.car-wrap:hover .car-btn { opacity: 1; }
+.car-btn.prev { left: 8px; } .car-btn.next { right: 8px; }
+.car-count { position: absolute; right: 10px; bottom: 8px; background: rgba(0,0,0,.6); color: #fff; font-size: 11.5px; padding: 1px 8px; border-radius: 10px; pointer-events: none; }
+.thumb { width: 76px; height: 76px; border-radius: 10px; object-fit: cover; flex: none; background: #e8eaed; }
+.thumb.sm { width: 44px; height: 44px; border-radius: 8px; }
+.mini-img { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; flex: none; background: #e8eaed; }
+.maplibregl-ctrl-group { border-radius: 8px !important; box-shadow: var(--shadow) !important; }
+.maplibregl-ctrl-bottom-right { bottom: 84px; }
+
+@media (max-width: 760px) {
+  :root { --panel-w: 100vw; }
+  #panel { top: auto; height: 46vh; width: 100%; border-radius: 16px 16px 0 0; }
+  #panel.collapsed { transform: translateY(calc(46vh - 120px)); }
+  #collapse { display: none; }
+  #chips, #zoomhint { left: 12px; }
+  #timeline { left: 12px; right: 12px; bottom: calc(46vh + 10px); }
+  #layers { left: 12px; bottom: calc(46vh + 80px); width: 56px; height: 56px; }
+}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<aside id="panel">
+  <button id="collapse" title="Collapse side panel">◀</button>
+  <div class="search">
+    <input id="q" placeholder="Search stops, sights, hotels, days…  ( / )" autocomplete="off" spellcheck="false">
+    <span class="icon">⌕</span>
+    <div id="results"></div>
+  </div>
+  <nav class="tabs">
+    <button class="tab on" data-tab="trip">Trip</button>
+    <button class="tab" data-tab="hotels">Hotels</button>
+    <button class="tab" data-tab="transport">Getting around</button>
+    <button class="tab" data-tab="budget">Budget</button>
+  </nav>
+  <div id="view"></div>
+</aside>
+
+<div id="chips">
+  <span class="fchip" data-f="sort"><select id="sort" title="Sort hotels"><option value="price">Price: low → high</option><option value="stars">Stars: high → low</option><option value="rank">Recommended</option><option value="dist">Closest to plans</option></select></span>
+  <span class="fchip" data-f="max"><select id="max" title="Max per night"><option value="">Any price</option><option value="30">Under $30</option><option value="50">Under $50</option><option value="75">Under $75</option><option value="100">Under $100</option><option value="150">Under $150</option><option value="200">Under $200</option><option value="300">Under $300</option></select></span>
+  <span class="fchip" data-f="stars"><select id="stars" title="Minimum stars"><option value="">Any stars</option><option value="3">3+ stars</option><option value="4">4+ stars</option><option value="4.5">4.5+ stars</option><option value="5">5 stars</option></select></span>
+  <button class="fchip" data-toggle="refundable">Free cancellation</button>
+  <button class="fchip" data-toggle="edit">✦ The Edit</button>
+  <button class="fchip" data-toggle="credit">$250 credit brands</button>
+  <button class="fchip" data-toggle="boost">⚡ Points Boost</button>
+  <button class="fchip" data-toggle="picked">★ My picks</button>
+</div>
+<div id="zoomhint">Zoom in on a city to see hotels and prices</div>
+<button id="layers" title="Switch map type"><span>Satellite</span></button>
+<div id="timeline"></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const T = window.TRIP;
+const H = window.HOTELS || {};
+const FL = window.FLIGHTS, TR = window.TRAINS, AC = window.ACTIVITIES;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (n) => n == null || isNaN(n) ? "—" : "$" + Math.round(n).toLocaleString();
+const HOTEL_MINZOOM = 10.5;
+const LIST_PAGE = 60;
+const stayById = Object.fromEntries(T.stays.map(s => [s.id, s]));
+const dt = (iso) => new Date(iso + "T12:00:00");
+const fmt = (iso, o = { month: "short", day: "numeric" }) => dt(iso).toLocaleDateString("en-US", o);
+const fmtL = (iso) => fmt(iso, { weekday: "short", month: "short", day: "numeric" });
+const addDays = (iso, n) => { const d = dt(iso); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const cityName = (s) => s.city.replace(/.*· /, "");
+
+// ---------- State ----------
+const state = {
+  tab: "trip", view: null, day: null, selectedHotel: null, satellite: false, listLimit: LIST_PAGE,
+  filters: { sort: "price", max: "", stars: "", refundable: false, edit: false, credit: false, boost: false, picked: false },
+  rooms: +(localStorage.getItem("tripRooms") || 3),
+  picks: JSON.parse(localStorage.getItem("tripPicks") || "{}"),
+};
+(function loadSharedPicks() { // links can carry picks: ?picks=<base64 json>
+  const m = location.search.match(/[?&]picks=([^&#]+)/);
+  if (!m) return;
+  try { Object.assign(state.picks, JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))))); savePicks(); } catch (e) { console.warn("bad picks param", e); }
+})();
+function savePicks() { localStorage.setItem("tripPicks", JSON.stringify(state.picks)); }
+
+// ---------- Activities & days ----------
+const MONTHS = { Dec: "2026-12", Jan: "2027-01" };
+const parseDays = (str) => String(str).split("/").map(x => x.trim().split(" ")).map(([m, d]) => MONTHS[m] ? `${MONTHS[m]}-${String(d).padStart(2, "0")}` : null).filter(Boolean);
+const ACTS = T.activities.map((a, i) => ({ ...a, id: "a" + i, dates: parseDays(a.day), info: (AC?.activities || []).find(x => x.id === a.aid) || null }));
+const DAYS = [];
+for (let d = "2026-12-28"; d <= "2027-01-13"; d = addDays(d, 1)) DAYS.push(d);
+const stayForDay = (iso) => T.stays.find(s => iso >= s.checkin && iso < s.checkout) || T.stays[T.stays.length - 1];
+function dayPlan(iso) {
+  const label = fmt(iso);
+  for (const s of T.stays) for (const [d, t] of s.days) if (d.startsWith(label + " ")) return { stay: s, title: d, text: t };
+  return { stay: stayForDay(iso), title: label, text: "" };
+}
+const legByIso = Object.fromEntries(T.legs.map(l => [l.iso, l]));
+const isoOfLabel = (d) => { const m = d.match(/^(\w{3}) (\d+)/); return m ? `${MONTHS[m[1]]}-${m[2].padStart(2, "0")}` : null; };
+
+// ---------- Geo helpers ----------
+function km(a, b) {
+  const R = 6371, r = x => x * Math.PI / 180;
+  const h = Math.sin(r(b[1] - a[1]) / 2) ** 2 + Math.cos(r(a[1])) * Math.cos(r(b[1])) * Math.sin(r(b[0] - a[0]) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const travelText = (k) => k < 1.6 ? `${k.toFixed(1)} km · ~${Math.max(2, Math.round(k / 4.8 * 60))} min walk` : `${k.toFixed(1)} km · ~${Math.max(5, Math.round(k / 25 * 60 + 5))} min by taxi`;
+function arc(a, b, n = 64) {
+  const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], dx = b[0] - a[0], dy = b[1] - a[1], k = .2;
+  const c = [mid[0] - dy * k, mid[1] + dx * k], pts = [];
+  for (let i = 0; i <= n; i++) { const t = i / n; pts.push([(1 - t) ** 2 * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]]); }
+  return pts;
+}
+const posOf = (id) => id === "start" ? [T.start.lng, T.start.lat] : [stayById[id].lng, stayById[id].lat];
+
+// ---------- Hotels ----------
+const HOTELS = [];
+Object.entries(H).forEach(([stayId, data]) => {
+  const s = stayById[stayId];
+  if (!s) return;
+  const plans = ACTS.filter(a => a.stay === stayId && !a.transit).map(a => [a.lng, a.lat]);
+  (data.hotels || []).forEach((h, i) => {
+    if (h.lat == null || h.lng == null) return;
+    const total = h.totalUsd ?? (h.perNightUsd != null ? h.perNightUsd * s.nights : null);
+    const pn = h.perNightUsd ?? (total != null ? total / s.nights : null);
+    const ll = [h.lng, h.lat];
+    const dist = plans.length ? plans.reduce((a, p) => a + km(ll, p), 0) / plans.length : 0;
+    HOTELS.push({ ...h, id: `${stayId}:${i}`, stayId, total, pn, rank: h.portalRank ?? i + 1, dist, stars: h.stars ? +h.stars : null });
+  });
+});
+const hotelById = Object.fromEntries(HOTELS.map(h => [h.id, h]));
+const pickFor = (stayId) => HOTELS.find(h => h.stayId === stayId && h.name === state.picks[stayId]) || null;
+const isPicked = (h) => state.picks[h.stayId] === h.name;
+const hasBoost = (h) => !!h.pointsBoost;
+const starStr = (n) => n ? "★".repeat(Math.floor(n)) + (n % 1 ? "½" : "") : "";
+
+function hotelPasses(h) {
+  const f = state.filters;
+  if (f.picked && !isPicked(h)) return false;
+  if (f.max && (h.pn == null || h.pn > +f.max)) return false;
+  if (f.stars && !(h.stars >= +f.stars)) return false;
+  if (f.refundable && h.refundable !== true) return false;
+  if (f.edit && !h.theEdit) return false;
+  if (f.credit && !h.selectHotelCredit) return false;
+  if (f.boost && !hasBoost(h)) return false;
+  return true;
+}
+function sortHotels(list) {
+  const by = {
+    price: (a, b) => (a.pn ?? 1e9) - (b.pn ?? 1e9),
+    stars: (a, b) => (b.stars ?? 0) - (a.stars ?? 0) || (a.pn ?? 1e9) - (b.pn ?? 1e9),
+    rank: (a, b) => a.rank - b.rank,
+    dist: (a, b) => a.dist - b.dist,
+  }[state.filters.sort];
+  return [...list].sort((a, b) => (isPicked(b) - isPicked(a)) || by(a, b));
+}
+
+// ---------- Map ----------
+const map = new maplibregl.Map({
+  container: "map", style: "https://tiles.openfreemap.org/styles/liberty",
+  center: [113, 30], zoom: 3.6, hash: "map", attributionControl: { compact: true },
+});
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
+map.addControl(new maplibregl.GeolocateControl({ trackUserLocation: false }), "bottom-right");
+map.addControl(new maplibregl.FullscreenControl(), "bottom-right");
+map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
+const hoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 14, maxWidth: "360px" });
+
+function mapPadding() {
+  const mobile = innerWidth <= 760, collapsed = document.body.classList.contains("pc");
+  return { top: 70, bottom: mobile ? innerHeight * .46 + 90 : 110, left: (collapsed || mobile ? 0 : $("#panel").offsetWidth) + 50, right: 60 };
+}
+function fit(points, { maxZoom = 14, duration = 1200 } = {}) {
+  if (!points.length) return;
+  const b = new maplibregl.LngLatBounds(); points.forEach(p => b.extend(p));
+  map.fitBounds(b, { padding: mapPadding(), maxZoom, duration, essential: true });
+}
+function englishLabels() {
+  const field = ["coalesce", ["get", "name:en"], ["get", "name_en"], ["get", "name:latin"], ["get", "name"]];
+  for (const l of map.getStyle().layers) {
+    if (l.type !== "symbol") continue;
+    const tf = map.getLayoutProperty(l.id, "text-field");
+    if (tf != null && JSON.stringify(tf).includes("name")) { try { map.setLayoutProperty(l.id, "text-field", field); } catch (e) { /* ignore */ } }
+  }
+}
+function makePill(fill, stroke) {
+  const pr = 2, w = 48, h = 30, r = 12, ins = 3;
+  const c = document.createElement("canvas"); c.width = w * pr; c.height = h * pr;
+  const g = c.getContext("2d"); g.scale(pr, pr);
+  g.shadowColor = "rgba(0,0,0,.3)"; g.shadowBlur = 3; g.shadowOffsetY = 1;
+  g.beginPath(); g.roundRect(ins, ins, w - ins * 2, h - ins * 2, r); g.fillStyle = fill; g.fill();
+  g.shadowColor = "transparent"; g.lineWidth = 1.25; g.strokeStyle = stroke; g.stroke();
+  return [g.getImageData(0, 0, w * pr, h * pr), { pixelRatio: pr, stretchX: [[(r + ins) * pr, (w - r - ins) * pr]], stretchY: [[(h / 2 - 1) * pr, (h / 2 + 1) * pr]], content: [(ins + 6) * pr, (ins + 3) * pr, (w - ins - 6) * pr, (h - ins - 3) * pr] }];
+}
+function hotelsGeoJSON() {
+  return { type: "FeatureCollection", features: HOTELS.filter(hotelPasses).map(h => {
+    const sel = state.selectedHotel === h.id, pk = isPicked(h);
+    const pill = sel ? "pill-sel" : pk ? "pill-picked" : h.theEdit ? "pill-edit" : h.selectHotelCredit ? "pill-credit" : "pill";
+    const label = (pk ? "★ " : h.theEdit ? "✦ " : "") + (h.pn != null ? money(h.pn) : h.points ? Math.round(h.points / 1000) + "k pts" : "?");
+    // lower sortKey = placed first = wins collisions: selected, picked, perks, then cheapest
+    const sortKey = sel ? -3 : pk ? -2 : h.theEdit || h.selectHotelCredit ? -1 : (h.pn ?? 9999);
+    return { type: "Feature", properties: { id: h.id, pill, label, sortKey }, geometry: { type: "Point", coordinates: [h.lng, h.lat] } };
+  }) };
+}
+function refreshHotels() { map.getSource("hotels")?.setData(hotelsGeoJSON()); }
+
+map.on("load", () => {
+  englishLabels();
+  const firstSymbol = map.getStyle().layers.find(l => l.type === "symbol")?.id;
+  map.addSource("sat", { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 19, attribution: "Imagery © Esri" });
+  map.addLayer({ id: "sat", type: "raster", source: "sat", layout: { visibility: "none" } }, firstSymbol);
+  [["pill", "#ffffff", "#5f6368"], ["pill-edit", "#fef7e0", "#b06000"], ["pill-credit", "#f3e8fd", "#7b1fa2"], ["pill-picked", "#d93025", "#d93025"], ["pill-sel", "#1a73e8", "#1a73e8"]]
+    .forEach(([n, f, s]) => map.addImage(n, ...makePill(f, s)));
+
+  // Routes
+  map.addSource("routes", { type: "geojson", data: { type: "FeatureCollection", features: T.legs.map((l, i) => {
+    const a = posOf(l.from), b = posOf(l.to);
+    return { type: "Feature", id: i, properties: { i, mode: l.mode }, geometry: { type: "LineString", coordinates: l.mode === "flight" ? arc(a, b) : [a, b] } };
+  }) } });
+  map.addLayer({ id: "route-casing", type: "line", source: "routes", filter: ["!=", ["get", "mode"], "flight"], layout: { "line-cap": "round" }, paint: { "line-color": "#fff", "line-width": ["interpolate", ["linear"], ["zoom"], 3, 6, 10, 10] } });
+  [["train", "#1a73e8", null], ["flight", "#3c4043", [2, 2]], ["car", "#80868b", [.6, 1.6]]].forEach(([mode, color, dash]) => {
+    const paint = { "line-color": ["case", ["boolean", ["feature-state", "hover"], false], "#174ea6", color], "line-width": ["interpolate", ["linear"], ["zoom"], 3, mode === "flight" ? 2.5 : 3.5, 10, 6] };
+    if (dash) paint["line-dasharray"] = dash;
+    map.addLayer({ id: "route-" + mode, type: "line", source: "routes", filter: ["==", ["get", "mode"], mode], layout: { "line-cap": "round", "line-join": "round" }, paint });
+  });
+  map.addLayer({ id: "route-hit", type: "line", source: "routes", paint: { "line-width": 18, "line-opacity": 0 } });
+
+  // Activities
+  map.addSource("acts", { type: "geojson", data: { type: "FeatureCollection", features: ACTS.map(a => ({ type: "Feature", properties: { id: a.id, name: a.name, color: stayById[a.stay].color, transit: !!a.transit, dates: a.dates.join(",") }, geometry: { type: "Point", coordinates: [a.lng, a.lat] } })) } });
+  map.addLayer({ id: "acts", type: "circle", source: "acts", minzoom: 7, paint: {
+    "circle-radius": 7, "circle-color": ["case", ["get", "transit"], "#3c4043", ["get", "color"]],
+    "circle-stroke-color": "#fff", "circle-stroke-width": 2.5,
+  } });
+  map.addLayer({ id: "acts-label", type: "symbol", source: "acts", minzoom: 9.5, layout: { "text-field": ["get", "name"], "text-size": 12.5, "text-offset": [0, 1.1], "text-anchor": "top", "text-font": ["Noto Sans Bold"], "text-optional": true }, paint: { "text-color": "#3c4043", "text-halo-color": "#fff", "text-halo-width": 1.8 } });
+
+  // Hotels: symbol layer so overlapping price pills hide automatically (like Google Maps)
+  map.addSource("hotels", { type: "geojson", data: hotelsGeoJSON() });
+  map.addLayer({ id: "hotels", type: "symbol", source: "hotels", minzoom: HOTEL_MINZOOM, layout: {
+    "icon-image": ["get", "pill"], "icon-text-fit": "both", "icon-text-fit-padding": [2, 6, 2, 6],
+    "text-field": ["get", "label"], "text-size": 12.5, "text-font": ["Noto Sans Bold"],
+    "symbol-sort-key": ["get", "sortKey"], "icon-padding": 1,
+  }, paint: {
+    "text-color": ["match", ["get", "pill"], "pill-picked", "#fff", "pill-sel", "#fff", "pill-edit", "#b06000", "pill-credit", "#7b1fa2", "#202124"],
+    "icon-opacity": ["interpolate", ["linear"], ["zoom"], HOTEL_MINZOOM, 0, HOTEL_MINZOOM + .4, 1],
+    "text-opacity": ["interpolate", ["linear"], ["zoom"], HOTEL_MINZOOM, 0, HOTEL_MINZOOM + .4, 1],
+  } });
+  // Tiny dots for hotels hidden by collisions, so density is still visible
+  map.addLayer({ id: "hotel-dots", type: "circle", source: "hotels", minzoom: HOTEL_MINZOOM, paint: { "circle-radius": 2.5, "circle-color": "#5f6368", "circle-opacity": .55 } }, "hotels");
+
+  addStopMarkers();
+  wireMapEvents();
+  if (!location.hash.includes("map=")) fit(T.stays.map(s => [s.lng, s.lat]).concat([[T.start.lng, T.start.lat]]), { duration: 0 });
+  updateZoomHint();
+});
+
+// Stop markers (HTML so they look like Google pins)
+const stopEls = {};
+function addStopMarkers() {
+  const start = document.createElement("div"); start.className = "startpin";
+  new maplibregl.Marker({ element: start }).setLngLat([T.start.lng, T.start.lat]).addTo(map);
+  start.addEventListener("mouseenter", () => hoverPopup.setOffset(12).setLngLat([T.start.lng, T.start.lat]).setHTML(`<div class="pp"><h4>Start · ${esc(T.start.name)}</h4><div class="s">${esc(T.legs[0].date)} · ${esc(T.legs[0].detail)}</div></div>`).addTo(map));
+  start.addEventListener("mouseleave", () => hoverPopup.remove());
+  T.stays.forEach(s => {
+    const wrap = document.createElement("div"); wrap.style.cssText = "width:42px;height:48px;display:grid;place-items:center";
+    const el = document.createElement("div"); el.className = "stop"; el.style.background = s.color; el.innerHTML = `<span>${s.n}</span>`;
+    wrap.appendChild(el);
+    new maplibregl.Marker({ element: wrap, anchor: "bottom" }).setLngLat([s.lng, s.lat]).addTo(map);
+    el.addEventListener("mouseenter", () => { showStayPopup(s); $$(`[data-stay="${s.id}"]`).forEach(x => x.classList.add("hl")); });
+    el.addEventListener("mouseleave", () => { hoverPopup.remove(); $$(`[data-stay="${s.id}"]`).forEach(x => x.classList.remove("hl")); });
+    el.addEventListener("click", (e) => { e.stopPropagation(); hoverPopup.remove(); openStay(s.id); });
+    stopEls[s.id] = el;
+  });
+}
+function showStayPopup(s) {
+  const p = pickFor(s.id);
+  hoverPopup.setOffset([0, -44]).setLngLat([s.lng, s.lat]).setHTML(`<div class="pp">${placeImg(s.id) ? `<img src="${esc(placeImg(s.id))}" alt="" style="width:100%;max-width:340px;height:140px;object-fit:cover;border-radius:8px;display:block;margin-bottom:6px" onerror="this.remove()">` : ""}<h4>${s.n}. ${esc(s.city)}</h4>
+    <div class="s">${fmtL(s.checkin)} → ${fmtL(s.checkout)} · ${s.nights} night${s.nights > 1 ? "s" : ""}${p ? " · ★ " + esc(p.name) : ""}</div>
+    <ul>${s.days.map(([d, t]) => `<li><b>${esc(d)}</b> ${esc(t)}</li>`).join("")}</ul></div>`).addTo(map);
+}
+// ---------- Images ----------
+const PL = window.PLACES || {};
+const placeImg = (key) => PL[key]?.image || null;
+function carousel(imgs, height = 200) {
+  imgs = (imgs || []).filter(Boolean);
+  if (!imgs.length) return "";
+  return `<div class="car-wrap"><div class="car" style="height:${height}px">${imgs.map((u, i) => `<img src="${esc(u)}" ${i ? 'loading="lazy"' : ""} alt="" referrerpolicy="no-referrer" onerror="this.remove()">`).join("")}</div>${imgs.length > 1 ? `<button class="car-btn prev" data-car="-1">‹</button><button class="car-btn next" data-car="1">›</button><div class="car-count">1 / ${imgs.length}</div>` : ""}</div>`;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-car]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const car = b.parentElement.querySelector(".car");
+  car.scrollBy({ left: car.clientWidth * +b.dataset.car, behavior: "smooth" });
+}, true);
+document.addEventListener("scroll", (e) => {
+  const car = e.target; if (!car.classList?.contains("car")) return;
+  const n = car.querySelectorAll("img").length, i = Math.round(car.scrollLeft / car.clientWidth) + 1;
+  const c = car.parentElement.querySelector(".car-count"); if (c) c.textContent = `${Math.min(i, n)} / ${n}`;
+}, true);
+// thumb(url | [urls]): on a broken image, fall back to the next URL in the list
+window.nextImg = (el) => { const l = JSON.parse(el.dataset.alt || "[]"); if (l.length) { el.src = l.shift(); el.dataset.alt = JSON.stringify(l); } else el.style.visibility = "hidden"; };
+const thumb = (u, cls = "thumb") => {
+  const list = (Array.isArray(u) ? u : [u]).filter(Boolean);
+  return list.length ? `<img class="${cls}" src="${esc(list[0])}" data-alt="${esc(JSON.stringify(list.slice(1, 4)))}" loading="lazy" alt="" referrerpolicy="no-referrer" onerror="nextImg(this)">` : `<div class="${cls}"></div>`;
+};
+
+// ---------- Booking links ----------
+const FLIGHT_CODES = { "2027-01-07": ["SZX", "HRB", "szx", "hrb"], "2027-01-10": ["HRB", "SHA", "hrb", "sha"], "2026-12-28": ["CTU", "DYG", "ctu", "dyg"] };
+const ext = (href, label, cls = "", note = "") => `<a class="bk ${cls}" href="${esc(href)}" target="_blank" rel="noopener"><span>${label}</span>${note ? `<span class="note">${note}</span>` : "<span>↗</span>"}</a>`;
+function hotelLinks(h) {
+  const s = stayById[h.stayId], q = `${h.name} ${cityName(s)}`;
+  return {
+    chase: h.url || H[h.stayId]?.searchUrl || "https://secure.chase.com/web/auth/dashboard#/dashboard/travel",
+    chaseDirect: !!h.url,
+    booking: `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(q)}&checkin=${s.checkin}&checkout=${s.checkout}&group_adults=2&no_rooms=1&group_children=0&selected_currency=USD`,
+    google: `https://www.google.com/travel/search?q=${encodeURIComponent(q)}`,
+    maps: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`,
+  };
+}
+function legLinks(l) {
+  const out = [];
+  if (l.mode === "train") {
+    const tr = (TR?.legs || []).find(x => x.date === l.iso);
+    if (tr?.url) out.push(["Trip.com · trains on " + fmt(l.iso), tr.url, "main"]);
+    if (l.link) out.push(["Trip.com · route timetable", l.link]);
+    out.push(["12306 (official China Railway)", "https://www.12306.cn/en/index.html"]);
+  } else if (l.mode === "flight") {
+    const c = FLIGHT_CODES[l.iso] || [];
+    if (l.link) out.push(["Kiwi.com · cheapest found", l.link, "main"]);
+    if (c.length) {
+      out.push(["Trip.com flights", `https://www.trip.com/flights/showfarefirst?dcity=${c[2]}&acity=${c[3]}&ddate=${l.iso}&triptype=ow&class=y&quantity=${T.people}&searchboxarg=t&nonstoponly=off&locale=en-US&curr=USD`]);
+      out.push(["Google Flights", `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from ${c[0]} to ${c[1]} on ${l.iso} one way ${T.people} adults`)}`]);
+    }
+    out.push(["Chase Travel (points)", "https://secure.chase.com/web/auth/dashboard#/dashboard/travel"]);
+  }
+  return out;
+}
+const legLinksHtml = (l, cls = "bk") => legLinks(l).map(([label, href, k]) => `<a class="${cls} ${k || ""}" href="${esc(href)}" target="_blank" rel="noopener"><span>${esc(label)}</span><span>↗</span></a>`).join("");
+
+// ---------- Click cards (Airbnb-style) ----------
+const card = new maplibregl.Popup({ closeButton: true, closeOnClick: true, offset: 18, maxWidth: "340px", className: "card-pop", focusAfterOpen: false });
+card.on("close", () => { if (state.selectedHotel && state.view?.type !== "hotel") { state.selectedHotel = null; refreshHotels(); } });
+function wireCard() {
+  const el = card.getElement(); if (!el) return;
+  $$("[data-pick]", el).forEach(b => b.onclick = (e) => { e.stopPropagation(); togglePick(b.dataset.pick); const h = hotelById[b.dataset.pick]; showHotelCard(h); });
+  $$("[data-details]", el).forEach(b => b.onclick = () => { openHotel(b.dataset.details, { fly: false }); });
+  $$("[data-tabgo]", el).forEach(b => b.onclick = () => { card.remove(); setTab(b.dataset.tabgo); });
+}
+function showHotelCard(h) {
+  const s = stayById[h.stayId], L = hotelLinks(h), rooms = state.rooms, pk = isPicked(h);
+  hoverPopup.remove();
+  card.setLngLat([h.lng, h.lat]).setHTML(`
+    ${carousel(h.images, 200)}
+    <div class="bc-head" style="background:${s.color}"><div class="k">${s.n}. ${esc(cityName(s))} · ${fmt(s.checkin)} – ${fmt(s.checkout)}</div><div class="n">${esc(h.name)}</div></div>
+    <div class="bc-body">
+      <div class="bc-sub">${h.stars ? `<span style="color:#e37400">${starStr(h.stars)}</span> ` : ""}${h.rating ? esc(h.rating) : ""}</div>
+      <div class="bc-price" style="margin-top:6px"><b>${money(h.pn)}</b><span class="bc-sub">night · ${money(h.total)} total (${s.nights} nt, 1 room)</span></div>
+      <div class="bc-sub">${rooms} rooms: ${money(h.total != null ? h.total * rooms : null)} · ${money(h.total != null ? h.total * rooms / T.people : null)} per person</div>
+      <div class="bc-chips">${hotelChips(h)}</div>
+      <div class="bc-book">
+        ${ext(L.chase, L.chaseDirect ? "Book on Chase Travel" : "Open Chase Travel search", "main", L.chaseDirect ? "sign in · 8x pts ↗" : "↗")}
+        <div class="bc-row2">${ext(L.booking, "Booking.com")}${ext(L.google, "Google Hotels")}</div>
+        <div class="bc-row2"><button class="bk" data-pick="${esc(h.id)}">${pk ? "✕ Remove pick" : "★ Pick"}</button><button class="bk" data-details="${esc(h.id)}">Details</button></div>
+      </div>
+    </div>`).addTo(map);
+  wireCard();
+}
+function showLegCard(l, lngLat) {
+  hoverPopup.remove();
+  const tr = l.mode === "train" ? (TR?.legs || []).find(x => x.date === l.iso) : null;
+  const fl = l.mode === "flight" ? (FL?.routes || []).find(x => x.date === l.iso) : null;
+  const opts = (tr?.options || []).slice(0, 4).map(o => `<div class="bc-opt"><span><span class="t">${esc(o.train)}</span> ${esc(o.depart)} → ${esc(o.arrive)}<div class="bc-sub">${esc(o.fromStation || "")} → ${esc(o.toStation || "")}${o.availability ? " · " + esc(o.availability) : ""}</div></span><b>${money(o.secondClassUsd)}</b></div>`).join("");
+  const color = l.mode === "flight" ? "#3c4043" : l.mode === "car" ? "#80868b" : "#1a73e8";
+  card.setLngLat(lngLat).setHTML(`
+    ${carousel([placeImg(l.to)], 150)}
+    <div class="bc-head" style="background:${color}"><div class="k">${modeIcon(l.mode)} ${fmtL(l.iso)}</div><div class="n">${esc(l.label)}</div></div>
+    <div class="bc-body">
+      <div class="bc-sub">${esc(l.detail)}</div>
+      ${l.perPerson ? `<div class="bc-price" style="margin-top:6px"><b>${money(l.perPerson)}${l.perPersonMax ? "–" + money(l.perPersonMax) : ""}</b><span class="bc-sub">per person · ${money(l.perPerson * T.people)}${l.perPersonMax ? "–" + money(l.perPersonMax * T.people) : ""} for ${T.people}</span></div>` : ""}
+      ${tr?.onSale ? `<div class="bc-chips"><span class="chip warn">On sale: ${esc(tr.onSale)}</span></div>` : ""}
+      ${opts ? `<div class="bc-opts">${opts}</div>` : ""}
+      ${fl?.options?.length ? `<div class="bc-sub" style="margin-top:8px">Chase Travel: from ${money(Math.min(...fl.options.map(o => o.perPersonUsd || 1e9)))} pp (pricier than Kiwi)</div>` : ""}
+      <div class="bc-book">${legLinksHtml(l)}<button class="bk" data-tabgo="transport">All options</button></div>
+    </div>`).addTo(map);
+  wireCard();
+}
+
+const modeIcon = (m) => m === "flight" ? "✈️" : m === "train" ? "🚄" : "🚗";
+function hotelMini(h) {
+  const s = stayById[h.stayId];
+  return `<div class="pp hcard">${h.images?.length ? thumb(h.images, "mini-img") : ""}<div class="grow"><h4>${esc(h.name)}</h4><div class="s">${starStr(h.stars)}${h.rating ? " · " + esc(h.rating) : ""}</div><div class="s">${esc(s.city)} · ${s.nights} nt${h.theEdit ? " · ✦ The Edit" : h.selectHotelCredit ? " · $250 credit brand" : ""}</div></div><div style="text-align:right"><div class="p">${money(h.pn)}</div><div class="s">per night</div></div></div>`;
+}
+function wireMapEvents() {
+  let hoverRoute = null;
+  const cursor = (c) => map.getCanvas().style.cursor = c;
+  map.on("mousemove", "route-hit", (e) => {
+    const f = e.features[0], l = T.legs[f.properties.i];
+    if (hoverRoute !== null) map.setFeatureState({ source: "routes", id: hoverRoute }, { hover: false });
+    hoverRoute = f.id; map.setFeatureState({ source: "routes", id: hoverRoute }, { hover: true }); cursor("pointer");
+    hoverPopup.setOffset(12).setLngLat(e.lngLat).setHTML(`<div class="pp"><h4>${modeIcon(l.mode)} ${esc(l.label)}</h4><div class="s">${esc(l.date)} · ${esc(l.detail)}${l.perPerson ? ` · ${money(l.perPerson)}${l.perPersonMax ? "–" + money(l.perPersonMax) : ""} pp` : ""}</div></div>`).addTo(map);
+  });
+  map.on("mouseleave", "route-hit", () => { if (hoverRoute !== null) map.setFeatureState({ source: "routes", id: hoverRoute }, { hover: false }); hoverRoute = null; cursor(""); hoverPopup.remove(); });
+  map.on("click", "route-hit", (e) => { const l = T.legs[e.features[0].properties.i]; showLegCard(l, e.lngLat); });
+
+  map.on("mouseenter", "acts", (e) => {
+    const a = ACTS.find(x => x.id === e.features[0].properties.id); cursor("pointer");
+    hoverPopup.setOffset(12).setLngLat([a.lng, a.lat]).setHTML(`<div class="pp">${placeImg(a.name) ? `<img src="${esc(placeImg(a.name))}" alt="" style="width:240px;height:130px;object-fit:cover;border-radius:8px;display:block;margin-bottom:6px" onerror="this.remove()">` : ""}<h4>${esc(a.name)}</h4><div class="s">${esc(a.day)}${a.transit ? " · transit" : ""}${a.info?.priceAdultUsd ? " · ~" + money(a.info.priceAdultUsd) + " pp" : ""}</div>${a.info?.hours ? `<div class="s">🕘 ${esc(a.info.hours)}</div>` : ""}${a.info?.conflict ? `<div class="s" style="color:#c5221f">⚠️ ${esc(a.info.conflict)}</div>` : ""}</div>`).addTo(map);
+  });
+  map.on("mouseleave", "acts", () => { cursor(""); hoverPopup.remove(); });
+  map.on("click", "acts", (e) => openActivity(e.features[0].properties.id));
+
+  map.on("mouseenter", "hotels", (e) => {
+    const h = hotelById[e.features[0].properties.id]; cursor("pointer");
+    if (card.isOpen()) return;
+    hoverPopup.setOffset(16).setLngLat([h.lng, h.lat]).setHTML(hotelMini(h)).addTo(map);
+    $(`.row[data-hotel="${CSS.escape(h.id)}"]`)?.classList.add("hl");
+  });
+  map.on("mouseleave", "hotels", () => { cursor(""); hoverPopup.remove(); $$(".row.hl[data-hotel]").forEach(x => x.classList.remove("hl")); });
+  map.on("click", "hotels", (e) => {
+    const h = hotelById[e.features[0].properties.id];
+    state.selectedHotel = h.id; refreshHotels();
+    showHotelCard(h);
+    if (state.view?.type === "hotel") openHotel(h.id, { fly: false });
+  });
+
+  map.on("zoomend", updateZoomHint);
+  let mt; map.on("moveend", () => { clearTimeout(mt); mt = setTimeout(() => { if (state.tab === "hotels" && !state.view) render(true); }, 120); });
+}
+function updateZoomHint() { $("#zoomhint").classList.toggle("hide", map.getZoom() >= HOTEL_MINZOOM); }
+
+// ---------- Timeline ----------
+function renderTimeline() {
+  $("#timeline").innerHTML = DAYS.map(d => {
+    const s = stayForDay(d), leg = legByIso[d], home = d === "2027-01-13";
+    return `<button class="tday" data-d="${d}" title="${esc(fmtL(d) + ": " + dayPlan(d).text)}"><div class="w">${fmt(d, { weekday: "short" })}</div><div class="n">${dt(d).getDate()}</div><div class="tr">${leg ? modeIcon(leg.mode) : home ? "✈️" : ""}</div><div class="bar" style="background:${s.color}"></div></button>`;
+  }).join("");
+  $$(".tday").forEach(b => b.onclick = () => openDay(b.dataset.d));
+}
+function setDay(iso) {
+  state.day = iso;
+  if (map.getLayer("acts")) map.setPaintProperty("acts", "circle-radius", iso ? ["case", ["in", iso, ["get", "dates"]], 10, 6] : 7);
+  $$(".tday").forEach(b => b.classList.toggle("on", b.dataset.d === iso));
+  $(`.tday[data-d="${iso}"]`)?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
+}
+
+// ---------- Navigation ----------
+function setTab(t) { state.tab = t; state.view = null; state.selectedHotel = null; state.listLimit = LIST_PAGE; refreshHotels(); render(); }
+function openStay(id) {
+  const s = stayById[id];
+  const pts = [[s.lng, s.lat], ...ACTS.filter(a => a.stay === id && !a.transit).map(a => [a.lng, a.lat])];
+  const p = pickFor(id); if (p) pts.push([p.lng, p.lat]);
+  fit(pts, { maxZoom: 13.5 });
+  map.once("moveend", () => { if (map.getZoom() < HOTEL_MINZOOM + .3) map.easeTo({ zoom: HOTEL_MINZOOM + .5, padding: mapPadding(), duration: 600 }); });
+  state.view = { type: "stay", id }; state.selectedHotel = null; state.listLimit = LIST_PAGE; refreshHotels(); render();
+}
+function openHotel(id, { fly = true } = {}) {
+  const h = hotelById[id]; if (!h) return;
+  const from = state.view?.type === "hotel" ? state.view.from : state.view;
+  state.view = { type: "hotel", id, from }; state.selectedHotel = id; refreshHotels(); render();
+  if (fly) map.flyTo({ center: [h.lng, h.lat], zoom: Math.max(map.getZoom(), 14), padding: mapPadding(), duration: 1100, essential: true });
+  else map.easeTo({ center: [h.lng, h.lat], padding: mapPadding(), duration: 500 });
+}
+function openActivity(id) {
+  const a = ACTS.find(x => x.id === id);
+  const from = state.view?.type === "act" ? state.view.from : state.view;
+  state.view = { type: "act", id, from }; render();
+  map.flyTo({ center: [a.lng, a.lat], zoom: Math.max(map.getZoom(), 13.5), padding: mapPadding(), duration: 1100, essential: true });
+}
+function openDay(iso) {
+  setDay(iso);
+  const s = dayPlan(iso).stay, leg = legByIso[iso];
+  const pts = ACTS.filter(a => a.dates.includes(iso)).map(a => [a.lng, a.lat]);
+  const p = pickFor(s.id); if (p) pts.push([p.lng, p.lat]);
+  if (leg && leg.mode !== "car") { pts.push(posOf(leg.from), posOf(leg.to)); }
+  if (!pts.length) pts.push([s.lng, s.lat]);
+  fit(pts, { maxZoom: 13.5 });
+  state.view = { type: "day", iso }; state.selectedHotel = null; refreshHotels(); render();
+}
+function goBack() { state.selectedHotel = null; refreshHotels(); state.view = state.view?.from || null; render(); }
+function togglePick(id) {
+  const h = hotelById[id];
+  if (isPicked(h)) delete state.picks[h.stayId]; else state.picks[h.stayId] = h.name;
+  savePicks(); refreshHotels(); render(true);
+  toast(isPicked(h) ? `★ ${h.name} picked for ${stayById[h.stayId].city}` : "Pick removed");
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); }
+
+// ---------- Views ----------
+function render(keepScroll = false) {
+  const sc = $("#view").scrollTop;
+  $$(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === state.tab && !state.view));
+  const v = state.view;
+  $("#view").innerHTML = v?.type === "stay" ? viewStay(v.id) : v?.type === "hotel" ? viewHotel(v.id) : v?.type === "act" ? viewAct(v.id) : v?.type === "day" ? viewDay(v.iso)
+    : { trip: viewTrip, hotels: viewHotels, transport: viewTransport, budget: viewBudget }[state.tab]();
+  $("#view").scrollTop = keepScroll ? sc : 0;
+  wireView();
+}
+function wireView() {
+  $$("#view [data-open-stay]").forEach(el => el.onclick = (e) => { e.preventDefault(); openStay(el.dataset.openStay); });
+  $$("#view [data-hotel]").forEach(el => {
+    el.onclick = () => openHotel(el.dataset.hotel);
+    el.onmouseenter = () => { const h = hotelById[el.dataset.hotel]; if (map.getZoom() >= HOTEL_MINZOOM - 1) hoverPopup.setOffset(16).setLngLat([h.lng, h.lat]).setHTML(hotelMini(h)).addTo(map); };
+    el.onmouseleave = () => hoverPopup.remove();
+  });
+  $$("#view [data-act]").forEach(el => el.onclick = (e) => { e.stopPropagation(); openActivity(el.dataset.act); });
+  $$("#view [data-day]").forEach(el => el.onclick = () => openDay(el.dataset.day));
+  $$("#view [data-stay]").forEach(el => {
+    el.onmouseenter = () => stopEls[el.dataset.stay]?.classList.add("hl");
+    el.onmouseleave = () => stopEls[el.dataset.stay]?.classList.remove("hl");
+  });
+  $$("#view [data-back]").forEach(el => el.onclick = goBack);
+  $$("#view [data-pick]").forEach(el => el.onclick = (e) => { e.stopPropagation(); togglePick(el.dataset.pick); });
+  $$("#view [data-share]").forEach(el => el.onclick = shareLink);
+  $$("#view [data-more]").forEach(el => el.onclick = () => { state.listLimit += LIST_PAGE * 2; render(true); });
+  $$("#view [data-tabgo]").forEach(el => el.onclick = () => setTab(el.dataset.tabgo));
+  $("#rooms")?.addEventListener("change", (e) => { state.rooms = +e.target.value; localStorage.setItem("tripRooms", state.rooms); render(true); });
+  $$("#view [data-fly]").forEach(el => el.onclick = () => { const [lng, lat, z] = el.dataset.fly.split(",").map(Number); map.flyTo({ center: [lng, lat], zoom: z || 13, padding: mapPadding(), essential: true }); });
+}
+const legHtml = (l) => `<div class="leg"><div class="rail ${l.mode === "flight" ? "flight" : ""}"></div><div class="txt">${modeIcon(l.mode)} <b>${esc(l.date)}</b> · ${esc(l.label)} · ${esc(l.detail)}${l.perPerson ? ` · ${money(l.perPerson)}${l.perPersonMax ? "–" + money(l.perPersonMax) : ""} pp` : ""}</div></div>`;
+function stayRow(s) {
+  const hs = HOTELS.filter(h => h.stayId === s.id && h.pn != null), p = pickFor(s.id);
+  const from = hs.length ? Math.min(...hs.map(h => h.pn)) : null;
+  return `<div class="row" data-open-stay="${s.id}" data-stay="${s.id}"><div style="position:relative;flex:none">${thumb(placeImg(s.id), "thumb sm")}<div class="badge" style="background:${s.color};position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;font-size:11px;border:2px solid #fff">${s.n}</div></div><div class="grow">
+    <div class="ttl">${esc(s.city)}</div>
+    <div class="small muted">${fmtL(s.checkin)} – ${fmtL(s.checkout)} · ${s.nights} night${s.nights > 1 ? "s" : ""}</div>
+    <div class="small ${p ? "" : "muted"} ell">${p ? `★ ${esc(p.name)} · ${money(p.pn)}/nt` : hs.length ? `${hs.length} hotels from ${money(from)}/nt` : "No hotel data yet"}</div></div><span class="muted">›</span></div>`;
+}
+function hotelChips(h) {
+  return `${h.theEdit ? '<span class="chip edit">✦ The Edit</span>' : ""}${h.selectHotelCredit ? '<span class="chip credit">$250 credit brand</span>' : ""}${h.refundable === true ? '<span class="chip ref">Free cancellation</span>' : h.refundable === false ? '<span class="chip nr">Non-refundable</span>' : ""}${hasBoost(h) ? '<span class="chip boost">⚡ Points Boost</span>' : ""}`;
+}
+function hotelRow(h, showStay = false) {
+  const s = stayById[h.stayId];
+  const sub = [h.stars ? starStr(h.stars) : "", h.rating ? esc(h.rating) : "", esc(showStay ? s.city : ""), state.filters.sort === "dist" ? `${h.dist.toFixed(1)} km avg to plans` : ""].filter(Boolean).join(" · ");
+  return `<div class="row" data-hotel="${esc(h.id)}">${thumb(h.images)}<div class="grow">
+      <div class="ttl ell">${isPicked(h) ? "★ " : ""}${esc(h.name)}</div>
+      <div class="small muted ell">${sub || esc((h.area || "").slice(0, 80))}</div>
+      <div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap">${hotelChips(h)}</div>
+    </div><div style="text-align:right;flex:none"><div class="price">${money(h.pn)}</div><div class="small muted">${money(h.total)} total</div></div></div>`;
+}
+function hotelList(list, total) {
+  const shown = list.slice(0, state.listLimit);
+  return (list.length ? shown.map(h => hotelRow(h, state.view?.type !== "stay")).join("") : `<div class="empty">${total ? "No hotels match the filters." : "No hotel data for this area yet."}</div>`)
+    + (list.length > shown.length ? `<button class="btn more" data-more>Show more (${list.length - shown.length} more)</button>` : "");
+}
+function viewTrip() {
+  const legsTo = Object.fromEntries(T.legs.map(l => [l.to, l]));
+  const b = budget();
+  const nHotels = HOTELS.length;
+  return `<div class="sec"><div class="kicker">${esc(T.dates)} · ${T.people} people</div><h1 class="place">${esc(T.title)}</h1>
+    <div class="stat"><div><div class="v">${T.stays.length}</div><div class="l">stops</div></div><div><div class="v">${DAYS.length}</div><div class="l">days</div></div><div><div class="v">${nHotels.toLocaleString()}</div><div class="l">hotels priced</div></div><div><div class="v">${money(b.low)}</div><div class="l">pp est.</div></div></div>
+    <div class="btns"><button class="btn" data-tabgo="budget">Budget</button><button class="btn" data-share>🔗 Share with picks</button></div></div>
+    <div style="padding:8px 0">
+    <div class="row" data-fly="${T.start.lng},${T.start.lat},11"><div class="badge" style="background:#202124">●</div><div class="grow"><div class="ttl">Start · ${esc(T.start.name)}</div><div class="small muted">${fmtL("2026-12-28")}</div></div></div>
+    ${T.stays.map(s => (legsTo[s.id] ? legHtml(legsTo[s.id]) : "") + stayRow(s)).join("")}
+    <div class="leg"><div class="rail flight"></div><div class="txt">✈️ <b>Jan 13</b> · Fly home from Pudong (PVG)</div></div></div>
+    <div class="pad small muted">Tips: hover pins for plans · click a stop to see its hotels · ← → keys step through days · / to search</div>`;
+}
+function dayBlock(s, d, t) {
+  const iso = isoOfLabel(d);
+  const acts = ACTS.filter(a => a.stay === s.id && a.dates.includes(iso));
+  return `<div class="day ${state.day === iso ? "today" : ""}" data-day="${iso}"><div class="d">${esc(d)}</div><div class="small">${esc(t)}</div>
+    <div>${acts.map(a => `<span class="act" data-act="${a.id}"><span class="dot" style="background:${a.transit ? "#3c4043" : s.color}"></span>${esc(a.name)}${a.info?.conflict ? " ⚠️" : ""}</span>`).join("")}</div></div>`;
+}
+function viewStay(id) {
+  const s = stayById[id], p = pickFor(id);
+  const all = HOTELS.filter(h => h.stayId === id);
+  const list = sortHotels(all.filter(hotelPasses));
+  const n = { edit: all.filter(h => h.theEdit).length, credit: all.filter(h => h.selectHotelCredit).length };
+  return `<button class="back" data-back>← Back</button>
+    ${carousel([placeImg(id)], 170)}
+    <div class="sec"><div class="kicker" style="color:${s.color}">Stop ${s.n} of ${T.stays.length}</div><h1 class="place">${esc(s.city)}</h1>
+      <div class="muted">${fmt(s.checkin, { weekday: "long", month: "short", day: "numeric" })} → ${fmt(s.checkout, { weekday: "long", month: "short", day: "numeric" })} · ${s.nights} night${s.nights > 1 ? "s" : ""}</div>
+      ${s.nights < 2 ? '<div style="margin-top:6px"><span class="chip warn">1 night: Chase hotel credits need 2+ nights</span></div>' : ""}
+      ${p ? `<div class="row" data-hotel="${esc(p.id)}" style="margin:10px -20px -6px"><div class="badge" style="background:var(--pick)">★</div><div class="grow"><div class="ttl ell">${esc(p.name)}</div><div class="small muted">Your pick · ${money(p.pn)}/nt · ${money(p.total * state.rooms)} for ${state.rooms} rooms</div></div></div>` : ""}
+    </div>
+    <div style="padding:6px 0;border-bottom:1px solid var(--line)">${s.days.map(([d, t]) => dayBlock(s, d, t)).join("")}</div>
+    <div class="sec" style="border:0;padding-bottom:4px"><h3>Hotels · ${list.length}${list.length !== all.length ? ` of ${all.length}` : ""}</h3>
+      <div class="small muted">Per room per night incl. taxes, 2 adults. ${n.edit} in The Edit · ${n.credit} credit-brand. Use the chips on the map to sort and filter.</div></div>
+    ${hotelList(list, all.length)}`;
+}
+function viewDay(iso) {
+  const plan = dayPlan(iso), s = plan.stay, leg = legByIso[iso], p = pickFor(s.id);
+  const acts = ACTS.filter(a => a.dates.includes(iso));
+  const i = DAYS.indexOf(iso), prev = DAYS[i - 1], next = DAYS[i + 1];
+  return `<button class="back" data-back>← Back</button>
+    ${carousel([...acts.filter(a => !a.transit).map(a => placeImg(a.name)), placeImg(s.id)], 180)}
+    <div class="sec"><div class="kicker" style="color:${s.color}">Day ${i + 1} of ${DAYS.length} · ${esc(s.city)}</div>
+      <h1 class="place">${fmt(iso, { weekday: "long", month: "long", day: "numeric" })}</h1>
+      <p style="margin:8px 0 0">${esc(plan.text)}</p>
+      ${leg ? `<div class="small" style="margin-top:8px">${modeIcon(leg.mode)} ${esc(leg.label)} · ${esc(leg.detail)}</div><div class="booklinks">${legLinksHtml(leg, "btn")}</div>` : ""}
+      <div class="btns">${prev ? `<button class="btn" data-day="${prev}">‹ ${fmt(prev)}</button>` : ""}${next ? `<button class="btn" data-day="${next}">${fmt(next)} ›</button>` : ""}<button class="btn" data-open-stay="${s.id}">All of ${esc(cityName(s))}</button></div>
+    </div>
+    ${acts.length ? `<div class="sec" style="padding-bottom:4px;border:0"><h3>Places</h3></div>` + acts.map(a => `<div class="row" data-act="${a.id}">${placeImg(a.name) ? thumb(placeImg(a.name), "thumb sm") : `<div class="badge" style="background:${a.transit ? "#3c4043" : s.color}">${a.transit ? "⇄" : "•"}</div>`}<div class="grow"><div class="ttl">${esc(a.name)}${a.info?.conflict ? " ⚠️" : ""}</div><div class="small muted">${[a.info?.hours ? "🕘 " + esc(a.info.hours) : "", a.info?.priceAdultUsd ? "~" + money(a.info.priceAdultUsd) + " pp" : "", p && !a.transit ? travelText(km([p.lng, p.lat], [a.lng, a.lat])) + " from hotel" : ""].filter(Boolean).join(" · ")}</div></div></div>`).join("") : ""}
+    ${p ? `<div class="sec" style="border:0;padding-bottom:0"><h3>Sleeping at</h3></div>${hotelRow(p)}` : `<div class="pad small muted">No hotel picked for ${esc(cityName(s))} yet. <a href="#" data-open-stay="${s.id}">Choose one</a>.</div>`}`;
+}
+function viewHotel(id) {
+  const h = hotelById[id], s = stayById[h.stayId], rooms = state.rooms;
+  const acts = ACTS.filter(a => a.stay === h.stayId).map(a => ({ a, k: km([h.lng, h.lat], [a.lng, a.lat]) })).sort((x, y) => x.k - y.k);
+  const credit = (h.theEdit || h.selectHotelCredit) ? (s.nights >= 2 ? "Chase credit eligible: 2+ nights, prepaid through Chase Travel" : "Chase credits don't apply: 1-night stay") : null;
+  const gq = encodeURIComponent(`${h.name} ${cityName(s)}`);
+  const pb = h.pointsBoost;
+  const boost = pb && typeof pb === "object" ? (pb.boostedPoints ? `${Number(pb.boostedPoints).toLocaleString()} pts instead of ${Number(pb.originalPoints).toLocaleString()}` : Object.entries(pb).map(([k, v]) => `${k}: ${v}`).join(", ")) : pb;
+  const searchUrl = H[h.stayId]?.searchUrl;
+  return `<button class="back" data-back>← Back</button>
+    ${carousel(h.images, 240)}
+    <div class="sec">
+      <h1 class="place">${esc(h.name)}</h1>
+      <div class="muted">${h.stars ? `<span style="color:#e37400">${starStr(h.stars)}</span> ${h.stars}-star` : "Hotel"}${h.rating ? " · " + esc(h.rating) : ""}${h.brand ? " · " + esc(h.brand) : ""}</div>
+      <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">${hotelChips(h)}${isPicked(h) ? '<span class="chip" style="background:#fce8e6;color:var(--pick)">★ Your pick</span>' : ""}</div>
+      <div class="btns">
+        <button class="btn ${isPicked(h) ? "danger" : "primary"}" data-pick="${esc(h.id)}">${isPicked(h) ? "Remove pick" : "★ Pick for " + esc(cityName(s))}</button>
+      </div>
+      <div class="bc-book">
+        ${ext(hotelLinks(h).chase, "Book on Chase Travel", "main", "sign in · 8x pts ↗")}
+        <div class="bc-row2">${ext(hotelLinks(h).booking, "Booking.com")}${ext(hotelLinks(h).google, "Google Hotels")}${ext(hotelLinks(h).maps, "Maps")}</div>
+      </div>
+      <div class="stat"><div><div class="v">${money(h.pn)}</div><div class="l">per room / night</div></div><div><div class="v">${money(h.total != null ? h.total * rooms : null)}</div><div class="l">${rooms} rooms · ${s.nights} nt</div></div><div><div class="v">${money(h.total != null ? h.total * rooms / T.people : null)}</div><div class="l">per person</div></div></div>
+    </div>
+    <div class="sec"><div class="kv">
+      <span class="i">📅</span><span>${fmtL(s.checkin)} → ${fmtL(s.checkout)} · ${s.nights} night${s.nights > 1 ? "s" : ""} · stop ${s.n}, ${esc(s.city)}</span>
+      ${h.area ? `<span class="i">📍</span><span>${esc(h.area)}${h.coordsApprox ? " <span class='muted'>(approximate location)</span>" : ""}</span>` : ""}
+      ${h.points != null ? `<span class="i">◎</span><span>${Number(h.points).toLocaleString()} points${boost ? ` · <b>Points Boost:</b> ${esc(boost)}` : ""}</span>` : ""}
+      ${credit ? `<span class="i">💳</span><span>${credit}</span>` : ""}
+      ${h.theEdit ? `<span class="i">✦</span><span>The Edit perks: daily breakfast for 2, $100 property credit, room upgrade and early/late checkout when available</span>` : ""}
+      ${h.notes ? `<span class="i">ℹ︎</span><span class="small">${esc(h.notes)}</span>` : ""}
+    </div></div>
+    <div class="sec" style="border:0;padding-bottom:4px"><h3>Distance to this stop's plans</h3><div class="small muted">Straight-line; times are rough estimates.</div></div>
+    ${acts.map(({ a, k }) => `<div class="row" data-act="${a.id}"><div class="badge" style="background:${a.transit ? "#3c4043" : s.color};width:22px;height:22px;font-size:11px">${a.transit ? "⇄" : "•"}</div><div class="grow"><div class="ttl ell">${esc(a.name)}</div><div class="small muted">${esc(a.day)}</div></div><div class="small muted" style="text-align:right;flex:none">${travelText(k)}</div></div>`).join("")}`;
+}
+function viewAct(id) {
+  const a = ACTS.find(x => x.id === id), s = stayById[a.stay], i = a.info, p = pickFor(a.stay);
+  return `<button class="back" data-back>← Back</button>
+    ${carousel([placeImg(a.name)], 220)}
+    <div class="sec"><div class="kicker" style="color:${s.color}">${esc(s.city)} · ${esc(a.day)}</div><h1 class="place">${esc(a.name)}</h1>
+    ${PL[a.name]?.extract ? `<p class="small muted" style="margin:8px 0 0">${esc(PL[a.name].extract)} ${PL[a.name].page ? `<a href="${esc(PL[a.name].page)}" target="_blank" rel="noopener">Wikipedia ↗</a>` : ""}</p>` : ""}
+    <div class="btns"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.name.replace(/\(.*\)/, "") + " " + cityName(s))}" target="_blank" rel="noopener">Google Maps ↗</a>${i?.bookingUrl ? `<a class="btn primary" href="${esc(i.bookingUrl)}" target="_blank" rel="noopener">Tickets ↗</a>` : ""}${a.dates[0] ? `<button class="btn" data-day="${a.dates[0]}">Day plan</button>` : ""}</div></div>
+    <div class="sec"><div class="kv">
+      ${i?.conflict ? `<span class="i">⚠️</span><span style="color:#c5221f"><b>${esc(i.conflict)}</b></span>` : ""}
+      ${i?.priceAdultLocal || i?.priceAdultUsd ? `<span class="i">🎟</span><span>${esc(i.priceAdultLocal || "")}${i.priceAdultUsd ? ` (~${money(i.priceAdultUsd)}) per adult` : ""}</span>` : ""}
+      ${i?.hours ? `<span class="i">🕘</span><span>${esc(i.hours)}</span>` : ""}
+      ${i?.booking ? `<span class="i">📝</span><span>${esc(i.booking)}</span>` : ""}
+      ${i?.caveats ? `<span class="i">ℹ︎</span><span class="small">${esc(i.caveats)}</span>` : ""}
+      ${p && !a.transit ? `<span class="i">🏨</span><span>${travelText(km([p.lng, p.lat], [a.lng, a.lat]))} from ${esc(p.name)}</span>` : ""}
+      ${!i ? `<span class="i">ℹ︎</span><span class="muted">${a.transit ? "Transit point." : "No ticket info for this place yet."}</span>` : ""}
+    </div></div>
+    ${i?.sources?.length ? `<div class="pad small muted">Sources: ${i.sources.map((u, k) => `<a href="${esc(u)}" target="_blank" rel="noopener">[${k + 1}]</a>`).join(" ")}</div>` : ""}`;
+}
+function viewHotels() {
+  if (map.getZoom() < HOTEL_MINZOOM - 1.5) {
+    return `<div class="sec"><h3>Hotels · ${HOTELS.length.toLocaleString()} priced</h3><div class="small muted">Pick a stop or zoom into a city. The list follows the map as you pan.</div></div>` + T.stays.map(stayRow).join("");
+  }
+  const b = map.getBounds();
+  const inView = HOTELS.filter(h => b.contains([h.lng, h.lat]));
+  const list = sortHotels(inView.filter(hotelPasses));
+  return `<div class="sec" style="padding-bottom:6px"><h3>${list.length} hotel${list.length === 1 ? "" : "s"} in this area</h3><div class="small muted">Updates as you move the map · per room per night</div></div>${hotelList(list, inView.length)}`;
+}
+function viewTransport() {
+  const legs = T.legs.filter(l => l.mode !== "car");
+  const srcs = ["Trains: Trip.com", `Flights: Kiwi.com${FL ? " + Chase Travel" : ""}`].join(" · ");
+  return `<div class="sec"><h3>Getting around</h3><div class="small muted">${srcs}. Prices per person. Nothing booked.</div></div>` +
+    legs.map(l => {
+      const tr = l.mode === "train" ? (TR?.legs || []).find(x => x.date === l.iso) : null;
+      const fl = l.mode === "flight" ? (FL?.routes || []).find(x => x.date === l.iso) : null;
+      const a = posOf(l.from), b = posOf(l.to);
+      let opts = "";
+      if (tr?.options?.length) opts = `${tr.onSale ? `<div class="small" style="margin-bottom:6px"><span class="chip warn">On sale: ${esc(tr.onSale)}</span></div>` : ""}<table class="opts"><tr><th>Train</th><th>Depart</th><th>Arrive</th><th>Time</th><th>2nd</th><th>Seats</th></tr>${tr.options.map(o => `<tr><td><b>${esc(o.train)}</b></td><td>${esc(o.depart)}<div class="muted">${esc(o.fromStation || "")}</div></td><td>${esc(o.arrive)}<div class="muted">${esc(o.toStation || "")}</div></td><td>${esc(o.duration || "")}</td><td>${money(o.secondClassUsd)}</td><td class="muted">${esc(o.availability || "")}</td></tr>`).join("")}</table>${tr.recommendation ? `<div class="small" style="margin-top:6px">👉 ${esc(tr.recommendation)}</div>` : ""}${tr.tips ? `<div class="small muted" style="margin-top:4px">${esc(tr.tips)}</div>` : ""}`;
+      if (fl?.options?.length) opts = `<table class="opts"><tr><th>Flight</th><th>Depart</th><th>Arrive</th><th>Stops</th><th>pp</th><th>Pts</th></tr>${fl.options.map(o => `<tr><td><b>${esc(o.airline)}</b><div class="muted">${esc(o.flights || "")}</div></td><td>${esc(o.depart)}<div class="muted">${esc(o.fromAirport || "")}</div></td><td>${esc(o.arrive)}<div class="muted">${esc(o.toAirport || "")}</div></td><td>${o.stops ? o.stops + (o.via ? " · " + esc(o.via) : "") : "Nonstop"}</td><td>${money(o.perPersonUsd)}</td><td class="muted">${o.points ? Math.round(o.points / 1000) + "k" : ""}${o.pointsBoost ? " ⚡" : ""}</td></tr>`).join("")}</table>${fl.recommendation ? `<div class="small" style="margin-top:6px">👉 ${esc(fl.recommendation)}</div>` : ""}`;
+      return `<div class="sec"><div style="display:flex;gap:10px;align-items:flex-start;cursor:pointer" data-fly="${(a[0] + b[0]) / 2},${(a[1] + b[1]) / 2},${l.mode === "flight" ? 4.3 : 6.3}">
+        <div style="font-size:20px">${modeIcon(l.mode)}</div><div class="grow"><div class="ttl">${esc(l.label)}</div><div class="small muted">${fmtL(l.iso)} · ${esc(l.detail)}</div></div>
+        <div class="price">${money(l.perPerson)}${l.perPersonMax ? "+" : ""}</div></div>
+        ${opts ? `<div style="margin-top:10px;overflow-x:auto">${opts}</div>` : ""}
+        <div class="booklinks">${legLinksHtml(l, "btn")}</div></div>`;
+    }).join("") + `<div class="sec"><div style="display:flex;gap:10px"><div style="font-size:20px">✈️</div><div><div class="ttl">PVG → home</div><div class="small muted">Wed Jan 13 · not priced yet</div></div></div></div>`;
+}
+function budget() {
+  const rooms = state.rooms, ppl = T.people;
+  const tLow = T.legs.reduce((a, l) => a + (l.perPerson || 0), 0);
+  const tHigh = T.legs.reduce((a, l) => a + (l.perPersonMax || l.perPerson || 0), 0);
+  let hotelPP = 0, editSpend = 0, creditOk = false, estimated = false;
+  const rows = T.stays.map(s => {
+    const p = pickFor(s.id);
+    let h = p;
+    if (!h) { const hs = HOTELS.filter(x => x.stayId === s.id && x.total != null); if (hs.length) h = hs.reduce((a, b) => a.total <= b.total ? a : b); estimated = true; }
+    if (!h) return { s, h: null, pp: null };
+    const tot = h.total * rooms;
+    if (p && p.theEdit && s.nights >= 2) editSpend += tot;
+    if (p && p.selectHotelCredit && s.nights >= 2) creditOk = true;
+    hotelPP += tot / ppl;
+    return { s, h, pp: tot / ppl, est: !p };
+  });
+  const seen = new Set(); let actPP = 0;
+  ACTS.forEach(a => { if (!a.info?.priceAdultUsd || seen.has(a.aid) || /\(alt\)/.test(a.name)) return; seen.add(a.aid); actPP += a.info.priceAdultUsd; });
+  const credits = Math.min(500, editSpend) + (creditOk ? 250 : 0);
+  return { rows, tLow, tHigh, hotelPP, actPP, credits, estimated, low: tLow + hotelPP + actPP - credits / ppl, high: tHigh + hotelPP + actPP - credits / ppl };
+}
+function viewBudget() {
+  const b = budget();
+  return `<div class="sec"><h3>Budget per person</h3>
+    <div class="ctrl small muted" style="margin-bottom:8px">Rooms for ${T.people} people <select id="rooms">${[2, 3, 4, 5].map(n => `<option ${n === state.rooms ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+    <div class="cost"><span class="muted">Transport (4 trains + 2 flights)</span><span>${money(b.tLow)}${b.tHigh !== b.tLow ? "–" + money(b.tHigh) : ""}</span></div>
+    ${b.rows.map(r => `<div class="cost" data-open-stay="${r.s.id}" style="cursor:pointer"><span class="muted ell">${r.s.n}. ${esc(r.s.city)}${r.h ? ` · <span style="color:var(--ink)">${esc(r.h.name)}</span>${r.est ? " (cheapest)" : ""}` : ""}</span><span>${money(r.pp)}</span></div>`).join("")}
+    ${b.actPP ? `<div class="cost"><span class="muted">Main sights and tickets</span><span>${money(b.actPP)}</span></div>` : ""}
+    ${b.credits ? `<div class="cost" style="color:var(--green)"><span>Chase credits on your picks (÷${T.people})</span><span>−${money(b.credits / T.people)}</span></div>` : ""}
+    <div class="cost total"><span>Total per person</span><span>${money(b.low)}${b.high !== b.low ? "–" + money(b.high) : ""}</span></div>
+    <div class="small muted" style="margin-top:8px">${b.estimated ? "Stops without a pick use the cheapest hotel found. " : ""}Not included: the flight home, food, local transport${b.actPP ? "" : ", tickets"}.</div></div>
+    <div class="sec"><h3>Chase Sapphire Reserve</h3><div class="kv small">
+      <span class="i">✦</span><span><b>The Edit credit, up to $500</b> ($250 per booking). For Edit hotels, prepaid through Chase Travel, 2+ nights. Perks: breakfast for 2, $100 property credit, upgrade when available.</span>
+      <span class="i">💳</span><span><b>Select-hotels credit, $250</b> (IHG, Pendry, Virgin, Minor, Pan Pacific, Montage, Omni). 2+ nights; can be combined with The Edit. Shows as expiring 12/31/2026: confirm whether booking before then counts for a January stay.</span>
+      <span class="i">⚡</span><span><b>Points Boost</b> on select hotels gives up to 2x value. Earn 8x on Chase Travel.</span>
+      <span class="i">🗓</span><span>Credit-eligible stops (2+ nights): ${T.stays.filter(s => s.nights >= 2).map(s => esc(cityName(s))).join(", ")}.</span>
+    </div></div>`;
+}
+function shareLink() {
+  const enc = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(state.picks)))));
+  const url = location.href.split("?")[0].split("#")[0] + "?picks=" + enc + location.hash;
+  navigator.clipboard?.writeText(url).then(() => toast("Link with your picks copied"), () => prompt("Copy this link", url));
+}
+
+// ---------- Search ----------
+const INDEX = [
+  ...T.stays.map(s => ({ k: "stay", id: s.id, t: s.city, s: `Stop ${s.n} · ${fmt(s.checkin)}–${fmt(s.checkout)}`, ic: `<span style="color:${s.color}">●</span>` })),
+  ...DAYS.map(d => ({ k: "day", id: d, t: fmt(d, { weekday: "long", month: "long", day: "numeric" }), s: dayPlan(d).text, ic: "🗓" })),
+  ...ACTS.map(a => ({ k: "act", id: a.id, t: a.name, s: `${stayById[a.stay].city} · ${a.day}`, ic: a.transit ? "⇄" : "📍" })),
+  ...HOTELS.map(h => ({ k: "hotel", id: h.id, t: h.name, s: `${stayById[h.stayId].city} · ${money(h.pn)}/nt${h.theEdit ? " · The Edit" : ""}${h.selectHotelCredit ? " · credit brand" : ""}`, ic: "🏨" })),
+];
+let resIdx = 0, resList = [];
+function search(q) {
+  q = q.trim().toLowerCase(); if (!q) return [];
+  const words = q.split(/\s+/);
+  return INDEX.map(x => { const hay = (x.t + " " + x.s).toLowerCase(); if (!words.every(w => hay.includes(w))) return null; return { ...x, score: (x.t.toLowerCase().startsWith(q) ? 0 : x.t.toLowerCase().includes(q) ? .5 : 1) + { stay: 0, day: .6, act: 1, hotel: 2 }[x.k] }; })
+    .filter(Boolean).sort((a, b) => a.score - b.score).slice(0, 14);
+}
+function showResults() {
+  const box = $("#results"), q = $("#q").value.trim();
+  resList = search(q);
+  box.innerHTML = resList.map((r, i) => `<div class="res ${i === resIdx ? "active" : ""}" data-i="${i}"><div class="ic">${r.ic}</div><div class="grow"><div class="t ell">${esc(r.t)}</div><div class="s ell">${esc(r.s)}</div></div></div>`).join("") || (q ? '<div class="res"><div class="s">No matches</div></div>' : "");
+  box.classList.toggle("open", !!q);
+  $$(".res[data-i]").forEach(el => el.onmousedown = (e) => { e.preventDefault(); choose(resList[+el.dataset.i]); });
+}
+function choose(r) {
+  if (!r) return;
+  $("#results").classList.remove("open"); $("#q").blur();
+  ({ stay: openStay, act: openActivity, hotel: openHotel, day: openDay })[r.k](r.id);
+}
+$("#q").addEventListener("input", () => { resIdx = 0; showResults(); });
+$("#q").addEventListener("focus", showResults);
+$("#q").addEventListener("blur", () => setTimeout(() => $("#results").classList.remove("open"), 120));
+$("#q").addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown") { resIdx = Math.min(resIdx + 1, resList.length - 1); showResults(); e.preventDefault(); }
+  else if (e.key === "ArrowUp") { resIdx = Math.max(resIdx - 1, 0); showResults(); e.preventDefault(); }
+  else if (e.key === "Enter") choose(resList[resIdx]);
+  else if (e.key === "Escape") { $("#q").value = ""; showResults(); $("#q").blur(); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches("input, select, textarea")) return;
+  if (e.key === "/") { e.preventDefault(); $("#q").focus(); }
+  else if (e.key === "Escape" && card.isOpen()) card.remove();
+  else if (e.key === "Escape" && state.view) goBack();
+  else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    const i = state.day ? DAYS.indexOf(state.day) + (e.key === "ArrowRight" ? 1 : -1) : 0;
+    openDay(DAYS[Math.max(0, Math.min(DAYS.length - 1, i))]);
+  }
+});
+
+// ---------- Chrome ----------
+$$(".tab").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+$("#collapse").onclick = () => {
+  const c = $("#panel").classList.toggle("collapsed");
+  document.body.classList.toggle("pc", c);
+  $("#collapse").textContent = c ? "▶" : "◀";
+};
+["sort", "max", "stars"].forEach(id => $("#" + id).addEventListener("change", (e) => {
+  state.filters[id] = e.target.value; state.listLimit = LIST_PAGE;
+  e.target.closest(".fchip").classList.toggle("on", !!e.target.value && !(id === "sort" && e.target.value === "price"));
+  refreshHotels(); render(true);
+}));
+$$(".fchip[data-toggle]").forEach(b => b.onclick = () => { const k = b.dataset.toggle; state.filters[k] = !state.filters[k]; state.listLimit = LIST_PAGE; b.classList.toggle("on", state.filters[k]); refreshHotels(); render(true); });
+function setLayerThumb() {
+  $("#layers").style.backgroundImage = state.satellite
+    ? "url(https://tile.openstreetmap.org/6/52/26.png)"
+    : "url(https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/6/26/52)";
+}
+$("#layers").onclick = () => {
+  state.satellite = !state.satellite;
+  map.setLayoutProperty("sat", "visibility", state.satellite ? "visible" : "none");
+  $("#layers span").textContent = state.satellite ? "Map" : "Satellite";
+  setLayerThumb();
+};
+setLayerThumb();
+renderTimeline();
+render();
+</script>
+</body>
+</html>

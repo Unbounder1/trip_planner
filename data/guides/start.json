@@ -1,0 +1,547 @@
+{
+  "stayId": "start",
+  "city": "Chengdu",
+  "updatedAt": "2026-12-17T00:00:00Z",
+  "tagline": "Departure day: Chengdu East → Zhangjiajie West by rail",
+  "summary": "The trip begins at Chengdu East (成都东站, Chengdudong), Chengdu's main high-speed rail hub on the east side of the city, connected to Metro Lines 2 and 7. On Mon 28 Dec 2026 the group rides to Zhangjiajie West: first choice is T2321 10:30 → 15:27 (Trip.com showed only ~6 second-class seats left on 17 Dec; first class sold out), backup T2447 14:10 → 18:49 (second class available, ~14 first-class seats left). Trip.com shows some G/D trains with a 'T' prefix, so the same train may appear as G2321 / G2447 (or D-) on 12306 and on the station boards; match by departure time.\n\nWith the 10:30 train the morning is just breakfast and getting to the station. With the 14:10 train there is a realistic half-day: either an early Giant Panda Base visit (about 12 km north of the station, free luggage lockers at the visitor center) or a slow downtown morning at People's Park teahouse and Kuanzhai Alley, then Metro Line 2 straight to Chengdu East.\n\nLate December in Chengdu is grey, damp and mild (roughly 3–10 °C) with frequent fog/haze; pandas are most active in cool early mornings, which suits a winter visit.",
+  "weather": {
+    "summary": "Typical late-December Chengdu: overcast, damp, occasional drizzle or fog, rarely freezing. Indoors is often unheated by northern standards.",
+    "highC": 10,
+    "lowC": 3,
+    "daylight": "~07:55–18:10",
+    "packing": [
+      "Warm layers and a light waterproof",
+      "Passport (needed for station entry, ticket gates and the Panda Base)",
+      "Snacks and a refillable bottle (hot-water dispensers on every train)",
+      "Small day bag so suitcases can go in lockers"
+    ]
+  },
+  "gettingAround": "Metro is the easiest way to Chengdu East: Line 2 runs from the city centre (People's Park, Tianfu Square, Chunxi Road) directly to Chengdu East Railway Station (成都东客站), ~25–30 min; Line 7 is the ring line and also stops at the station. Fares are a few CNY; Alipay/WeChat transit QR codes work. A group of 5 with suitcases does not fit one standard taxi: order a Didi '6-seat' (六座) car or take two taxis. Downtown → Chengdu East by car is typically 25–40 min (longer at 08:00–09:30 rush hour). Allow extra time to get from the metro exit up to the departure level.",
+  "arrival": "From Tianfu International Airport (TFU, ~60 km SE): Metro Line 18 to Chengdu South Railway Station, transfer to Line 7 (ring) to Chengdu East — plan ~1.5 h; a taxi/Didi is roughly 1 h depending on traffic (fare unverified, expect well over CNY 100). Trip.com also lists an airport bus TFU ↔ Chengdu East Railway Station (bus Line 4; timetable unverified). From Shuangliu Airport (CTU, ~20 km SW): Metro Line 10 to Taipingyuan, transfer to Line 7 to Chengdu East — ~1 h; taxi ~40–60 min. If flying in the same morning, do not plan on catching the 10:30 train unless the flight lands by ~07:30 (CTU) / ~07:00 (TFU).",
+  "neighborhoods": [
+    {
+      "name": "Chengdu East Railway Station area",
+      "why": "Stay here the night before a 10:30 departure: hotels on the station's west square are a few minutes' walk from the departure hall and Line 2/7 metro.",
+      "lat": 30.6311,
+      "lng": 104.139
+    },
+    {
+      "name": "Chunxi Road / Taikoo Li",
+      "why": "Best downtown base for a last evening of food; Line 2 goes direct to Chengdu East in ~20 min.",
+      "lat": 30.6552,
+      "lng": 104.0805
+    },
+    {
+      "name": "People's Park / Kuanzhai Alley",
+      "why": "Old-Chengdu teahouse culture and lanes; Line 2 (People's Park station) direct to Chengdu East.",
+      "lat": 30.6595,
+      "lng": 104.0549
+    }
+  ],
+  "mustKnow": [
+    "Ticket = passport. Tickets bought on 12306 or Trip.com are e-tickets linked to the passport number. Bring the SAME passport used to book. Automatic gates increasingly read foreign passports; if a gate rejects it, use the staffed/manual lane (人工通道) at the end of the gate row. Printing a paper 'reimbursement voucher' is optional and not needed to board.",
+    "Arrive 45–60 min before departure (60+ min for a group of 5 with luggage; Dec 28 is the run-up to New Year so queues can be longer). There is an ID + bag X-ray check at the entrance to the station building; then find your train on the departure boards and go to the gate (检票口) shown. Boarding usually opens ~15–20 min before departure and gates close ~3–5 min before — they will not reopen.",
+    "Trains are displayed by number and time: T2321/T2447 may show as G2321/G2447 (or D-) on screens and in 12306. Match the 10:30 or 14:10 departure to Zhangjiajie West (张家界西).",
+    "Luggage rules (China Railway): free carry-on allowance is about 20 kg per adult, with each item ≤130 cm (length+width+height) on high-speed (G/D) trains. Large suitcases go on the racks at carriage ends or overhead. No flammables, compressed gas cans or knives over the blade limit; liquids are allowed (no 100 ml rule) but may be screened.",
+    "Seat map for a group of 5: second class is 3+2 (A-B-C | D-F). Book one ABC row + DF across the aisle to sit together. First class is 2+2 (A-C | D-F). T2321 first class was sold out on 17 Dec.",
+    "Book T2321 immediately — only ~6 second-class seats were showing. If fewer than 5 remain, either split (some on T2321, some on T2447) or take T2447 as a group. Other same-day options: T3763 12:07→17:35, T2417 12:56→18:19, T2449 14:42→19:37.",
+    "Food: stations and trains are fine for food, but prices on board are higher and choice limited. Buy snacks and drinks in the station or a convenience store (Hongqi Chain 红旗连锁 / FamilyMart / 7-Eleven) beforehand. Every carriage has a free hot-water dispenser — instant noodles are the classic train meal.",
+    "Payments: set up Alipay and/or WeChat Pay with a foreign card before arriving; station shops and Didi take them. Carry some cash as backup.",
+    "If arriving in Chengdu the day before: stay at Chengdu East for the 10:30 train — e.g., Vienna International Hotel (west square of the station), Four Points by Sheraton Chengdu East Station, Rayfont Hotel (~0.3–0.4 km) or Elegant Azure Hotel (~0.5 km), per Trip.com/Hotels.com listings (prices and foreign-guest acceptance unverified — confirm the hotel accepts passport holders before booking). If taking T2447, a downtown hotel (Chunxi Road / Tianfu Square on Line 2) gives a better last evening and an easy morning.",
+    "Giant Panda Base: reservation with passport via the official site/WeChat, opens 14 days ahead (i.e., from ~14 Dec for 28 Dec). Ignore paid 'fast-track' resellers — the base warns against them. Winter hours (Nov–Feb) ~08:00–17:30 per official site; some third-party sites say 07:30 — check the official channel."
+  ],
+  "places": [
+    {
+      "name": "Chengdu East Railway Station",
+      "category": "transit",
+      "summary": "Chengdu's largest high-speed rail station (成都东站), serving trains east and south including to Zhangjiajie West. Metro Lines 2 and 7 stop underneath.",
+      "whyGo": "Departure point for the first leg of the trip.",
+      "duration": "45–60 min before departure",
+      "bestTime": "Be inside security ~09:30 for T2321 / ~13:15 for T2447",
+      "tips": "Departure level is upstairs; follow 出发 / Departures signs from the metro. Find the gate number on the boards — waiting areas are grouped by gate. Chains (KFC, McDonald's, Starbucks) and Chinese fast food in the waiting hall. Lockers/left luggage reported but unverified.",
+      "ticket": null,
+      "priceUsd": null,
+      "hours": "Early morning to late night",
+      "lat": 30.6311,
+      "lng": 104.139,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/9/92/Chengdu_East_Railway_Station_2011-05-08.jpg",
+      "url": "https://www.travelchinaguide.com/china-trains/chengdu-east-station.htm"
+    },
+    {
+      "name": "Chengdu Research Base of Giant Panda Breeding",
+      "category": "nature",
+      "summary": "The famous panda breeding centre in the city's north, with giant and red pandas in large wooded enclosures.",
+      "whyGo": "Pandas are most active at morning feeding time — the only realistic sight on departure morning if taking T2447.",
+      "duration": "2.5–3 h",
+      "bestTime": "Opening time (~08:00 in winter) until ~10:45",
+      "tips": "Only with the 14:10 train. ~12 km north of Chengdu East: ~25–35 min by Didi/taxi. Free self-service lockers and staffed bag storage at the South Gate tourist centre (per official site) — check suitcases in, then go in light. Reserve online with passports up to 14 days ahead. Sightseeing carts inside are extra. Leave the base by 11:15 at the latest.",
+      "ticket": "CNY 55 adult (official site; 60+ and children under 1.3 m free with ID)",
+      "priceUsd": 8,
+      "hours": "Winter ~08:00–17:30 (Nov–Feb, official); verify",
+      "lat": 30.7386,
+      "lng": 104.1419,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Chengdu_Research_Base_Eingang.jpg",
+      "url": "https://www.panda.org.cn/en/service/ticket/"
+    },
+    {
+      "name": "People's Park & Heming Teahouse",
+      "category": "experience",
+      "summary": "Central park with the old open-air Heming Teahouse (鹤鸣茶社): bamboo chairs, covered-bowl tea, ear-cleaners and locals playing mahjong.",
+      "whyGo": "The quintessential slow Chengdu morning, 10 min from Line 2.",
+      "duration": "1–1.5 h",
+      "bestTime": "09:00–10:30",
+      "tips": "Park is free; pay per cup (~CNY 20–40). Agree ear-cleaning prices first. Opening times quoted online vary (08:00–09:30 start); go after 09:00. Bring luggage only if it's small — otherwise leave bags at your hotel and collect them.",
+      "ticket": "Free park; tea ~CNY 20–40",
+      "priceUsd": 5,
+      "hours": "Teahouse ~09:00–21:00 (sources differ)",
+      "lat": 30.6595,
+      "lng": 104.0549,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Monument_to_the_Martyrs_of_the_Railway_Protection_Movement_-_Chengdu%2C_China_-_DSC05329.jpg/960px-Monument_to_the_Martyrs_of_the_Railway_Protection_Movement_-_Chengdu%2C_China_-_DSC05329.jpg",
+      "url": "https://chinafortravelers.com/guides/heming-teahouse-chengdu/"
+    },
+    {
+      "name": "Kuanzhai Alley",
+      "category": "sight",
+      "summary": "Restored Qing-era 'Wide and Narrow Alleys' lined with courtyard shops, snack stalls and cafés.",
+      "whyGo": "Easy, photogenic stroll with Sichuan snacks, a short walk from People's Park.",
+      "duration": "45–60 min",
+      "bestTime": "10:00–11:30 (quieter before lunch)",
+      "tips": "Touristy and pricier than elsewhere; snack stalls are good for sampling. Nearest metro: Kuanzhai Alley station (Line 4) or People's Park (Line 2) ~10 min walk.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "Open-air; shops ~10:00–22:00",
+      "lat": 30.6636,
+      "lng": 104.0533,
+      "image": null,
+      "url": null
+    },
+    {
+      "name": "Chunxi Road & Taikoo Li",
+      "category": "shopping",
+      "summary": "Downtown pedestrian shopping streets beside Daci Temple; Taikoo Li mixes old temple buildings with modern malls.",
+      "whyGo": "Best area for a last-evening meal and the giant 3D panda on IFS.",
+      "duration": "1–2 h",
+      "bestTime": "Evening before departure",
+      "tips": "Chunxi Road metro (Lines 2/3) — Line 2 runs direct to Chengdu East.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "Shops ~10:00–22:00",
+      "lat": 30.6552,
+      "lng": 104.0805,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Chunxi_Road_2025_4.jpg/960px-Chunxi_Road_2025_4.jpg",
+      "url": null
+    }
+  ],
+  "food": [
+    {
+      "name": "Chengdu East station waiting-hall food",
+      "localName": "成都东站候车厅餐饮",
+      "cuisine": "Fast food / Chinese",
+      "price": "$",
+      "area": "Chengdu East (inside security)",
+      "summary": "KFC, McDonald's, Starbucks and Chinese fast-food counters in the departure hall — the zero-risk option once you're through security.",
+      "mustOrder": [
+        "KFC Chinese breakfast (congee, youtiao)",
+        "noodles to go"
+      ],
+      "lat": 30.6311,
+      "lng": 104.139,
+      "hours": "From early morning",
+      "tips": "Busy near departure waves; buy 30 min before your gate opens."
+    },
+    {
+      "name": "Hongqi Chain convenience store",
+      "localName": "红旗连锁",
+      "cuisine": "Convenience store",
+      "price": "$",
+      "area": "Everywhere in Chengdu, incl. around the station",
+      "summary": "Chengdu's own convenience chain — cheapest place for train supplies.",
+      "mustOrder": [
+        "instant noodles (hot water on board)",
+        "fruit",
+        "bottled tea",
+        "spicy rabbit-head or duck-neck snacks for the brave"
+      ],
+      "lat": null,
+      "lng": null,
+      "hours": "Many 24 h",
+      "tips": "Stock up for 5 people before entering the station; station-hall prices are higher."
+    },
+    {
+      "name": "Long Chao Shou (Chunxi Road flagship)",
+      "localName": "龙抄手",
+      "cuisine": "Sichuan snacks",
+      "price": "$",
+      "area": "Chunxi Road",
+      "summary": "Century-old snack brand known for chao shou (wontons) and set platters of Chengdu small eats.",
+      "mustOrder": [
+        "red-oil chao shou",
+        "snack sampler set",
+        "dan dan noodles"
+      ],
+      "lat": 30.6545,
+      "lng": 104.079,
+      "hours": "~08:00/09:00–21:00 (unverified)",
+      "tips": "Good group breakfast/early lunch; Line 2 Chunxi Road → Chengdu East direct."
+    },
+    {
+      "name": "Chen Mapo Tofu",
+      "localName": "陈麻婆豆腐",
+      "cuisine": "Sichuan",
+      "price": "$$",
+      "area": "Downtown (several branches)",
+      "summary": "The restaurant that gave its name to mapo tofu, with a full Sichuan menu.",
+      "mustOrder": [
+        "mapo tofu",
+        "twice-cooked pork",
+        "gongbao chicken"
+      ],
+      "lat": null,
+      "lng": null,
+      "hours": "Lunch from ~11:00 (unverified)",
+      "tips": "Lunch only works with T2447 and if you leave by ~12:15 for the station."
+    },
+    {
+      "name": "Heming Teahouse",
+      "localName": "鹤鸣茶社",
+      "cuisine": "Tea / snacks",
+      "price": "$",
+      "area": "People's Park",
+      "summary": "Old open-air teahouse; tea plus a few small snacks — a light breakfast stop.",
+      "mustOrder": [
+        "jasmine or bamboo-leaf green tea in a gaiwan",
+        "sunflower seeds"
+      ],
+      "lat": 30.6595,
+      "lng": 104.0549,
+      "hours": "~09:00–21:00 (sources differ)",
+      "tips": "Pay per cup (~CNY 20–40); hot-water top-ups are free."
+    },
+    {
+      "name": "Kuanzhai Alley snack stalls",
+      "localName": "宽窄巷子小吃",
+      "cuisine": "Sichuan street snacks",
+      "price": "$",
+      "area": "Kuanzhai Alley",
+      "summary": "Stalls selling sampling-size Chengdu classics.",
+      "mustOrder": [
+        "sanda pao (rice balls)",
+        "dan hong gao (egg cakes)",
+        "tianshui mian (sweet noodles)",
+        "bing fen (ice jelly)"
+      ],
+      "lat": 30.6636,
+      "lng": 104.0533,
+      "hours": "~10:00–22:00",
+      "tips": "Pricier than neighbourhood shops; good for tasting, not a full meal."
+    },
+    {
+      "name": "Jianshe Road snack street",
+      "localName": "建设路小吃街",
+      "cuisine": "Sichuan street food",
+      "price": "$",
+      "area": "Chenghua District, ~4 km NW of Chengdu East",
+      "summary": "Local food street famous for cheap Chengdu snacks, much less touristy than Kuanzhai.",
+      "mustOrder": [
+        "bobo ji (skewered cold chicken)",
+        "guokui (stuffed flatbread)",
+        "fried skewers"
+      ],
+      "lat": 30.669,
+      "lng": 104.112,
+      "hours": "Busiest from late morning to night (unverified)",
+      "tips": "~15 min by taxi from the station; best as a late-morning stop with T2447, not suitable before 10:30 departure."
+    },
+    {
+      "name": "Panda Base food & shops",
+      "localName": "熊猫基地餐饮",
+      "cuisine": "Snacks / fast food",
+      "price": "$",
+      "area": "Giant Panda Base",
+      "summary": "Cafés and snack kiosks inside the base (listed on the official site).",
+      "mustOrder": [
+        "coffee",
+        "steamed buns"
+      ],
+      "lat": 30.7386,
+      "lng": 104.1419,
+      "hours": "During opening hours",
+      "tips": "Fine for breakfast if you go straight to the base at opening."
+    }
+  ],
+  "schedule": [
+    {
+      "date": "2026-12-28",
+      "title": "Option A — T2321 10:30 to Zhangjiajie West (preferred)",
+      "summary": "Easy morning: breakfast, get to Chengdu East by ~09:30, ride ~5 h, arrive Zhangjiajie West 15:27 and transfer ~1 h to Wulingyuan before dark.",
+      "items": [
+        {
+          "start": "07:30",
+          "end": "08:30",
+          "type": "meal",
+          "title": "Breakfast near hotel",
+          "notes": "If staying downtown: Long Chao Shou (Chunxi Rd). If staying at Chengdu East: hotel breakfast or station food.",
+          "place": "Long Chao Shou (Chunxi Road flagship)",
+          "lat": 30.6545,
+          "lng": 104.079
+        },
+        {
+          "start": "08:30",
+          "end": "09:15",
+          "type": "shopping",
+          "title": "Buy train snacks & drinks",
+          "notes": "Hongqi Chain / convenience store: fruit, instant noodles, water.",
+          "place": "Hongqi Chain convenience store"
+        },
+        {
+          "start": "09:00",
+          "end": "09:30",
+          "type": "travel",
+          "title": "Metro Line 2 (or 6-seat Didi) to Chengdu East",
+          "notes": "Line 2 from Chunxi Road ~20–25 min. Rush hour — leave a buffer.",
+          "lat": 30.6311,
+          "lng": 104.139,
+          "cost": {
+            "amount": 4,
+            "currency": "CNY",
+            "usd": 0.6
+          }
+        },
+        {
+          "start": "09:30",
+          "end": "10:10",
+          "type": "travel",
+          "title": "Security, find gate, wait",
+          "notes": "Passport + bag X-ray at entrance. Check gate (检票口) on the boards for the 10:30 to 张家界西. Gate opens ~10:10.",
+          "place": "Chengdu East Railway Station",
+          "lat": 30.6311,
+          "lng": 104.139
+        },
+        {
+          "start": "10:30",
+          "end": "15:27",
+          "type": "travel",
+          "title": "Train T2321 (may display as G2321) Chengdu East → Zhangjiajie West",
+          "notes": "~5 h. Lunch on board (food cart / pre-bought). Second class ~USD 63.",
+          "cost": {
+            "amount": null,
+            "currency": "USD",
+            "usd": 63
+          }
+        },
+        {
+          "start": "15:27",
+          "end": "16:45",
+          "type": "travel",
+          "title": "Zhangjiajie West → Wulingyuan",
+          "notes": "Bus or taxi ~1 h; arrive before dark (~18:20 sunset). See Wulingyuan guide.",
+          "lat": 29.348,
+          "lng": 110.548
+        }
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "title": "Option B — T2447 14:10, Panda Base morning",
+      "summary": "Backup if T2321 sells out: pandas at opening with suitcases in the free visitor-centre lockers, then straight to Chengdu East. Arrive Zhangjiajie West 18:49 and reach Wulingyuan ~20:00.",
+      "items": [
+        {
+          "start": "07:00",
+          "end": "07:40",
+          "type": "hotel",
+          "title": "Check out, quick breakfast",
+          "notes": "Grab buns/coffee; order a 6-seat Didi or two taxis."
+        },
+        {
+          "start": "07:40",
+          "end": "08:10",
+          "type": "travel",
+          "title": "Taxi/Didi to Giant Panda Base (South Gate)",
+          "notes": "From downtown ~30–40 min; from Chengdu East ~25–35 min.",
+          "lat": 30.7386,
+          "lng": 104.1419
+        },
+        {
+          "start": "08:10",
+          "end": "10:45",
+          "type": "activity",
+          "title": "Giant Panda Base",
+          "notes": "Store suitcases at South Gate tourist centre lockers (free, per official site). Head to the panda enclosures first — feeding/activity peaks early. Reserved tickets with passports.",
+          "place": "Chengdu Research Base of Giant Panda Breeding",
+          "lat": 30.7386,
+          "lng": 104.1419,
+          "cost": {
+            "amount": 55,
+            "currency": "CNY",
+            "usd": 8
+          }
+        },
+        {
+          "start": "10:45",
+          "end": "11:15",
+          "type": "meal",
+          "title": "Snack at the base / collect luggage",
+          "place": "Panda Base food & shops"
+        },
+        {
+          "start": "11:15",
+          "end": "11:50",
+          "type": "travel",
+          "title": "Taxi/Didi to Chengdu East",
+          "notes": "~12 km; allow 35 min.",
+          "lat": 30.6311,
+          "lng": 104.139
+        },
+        {
+          "start": "11:50",
+          "end": "12:45",
+          "type": "meal",
+          "title": "Lunch + buy train food",
+          "notes": "Eat before or just after security; dinner will be late.",
+          "place": "Chengdu East station waiting-hall food"
+        },
+        {
+          "start": "12:45",
+          "end": "13:50",
+          "type": "travel",
+          "title": "Security & gate",
+          "notes": "Be at the gate by ~13:30; gate opens ~13:50, closes ~14:05.",
+          "place": "Chengdu East Railway Station",
+          "lat": 30.6311,
+          "lng": 104.139
+        },
+        {
+          "start": "14:10",
+          "end": "18:49",
+          "type": "travel",
+          "title": "Train T2447 (may display as G2447) Chengdu East → Zhangjiajie West",
+          "notes": "~4 h 40 m. Second class ~USD 59, first class ~USD 95.",
+          "cost": {
+            "amount": null,
+            "currency": "USD",
+            "usd": 59
+          }
+        },
+        {
+          "start": "18:49",
+          "end": "20:00",
+          "type": "travel",
+          "title": "Zhangjiajie West → Wulingyuan, late check-in",
+          "notes": "After dark — pre-book a car or tell the hotel your arrival time.",
+          "lat": 29.348,
+          "lng": 110.548
+        }
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "title": "Option B alt — T2447 14:10, downtown teahouse morning",
+      "summary": "Lower-effort alternative: leave bags at the hotel, People's Park tea, Kuanzhai Alley snacks, collect bags, then Line 2 direct to Chengdu East.",
+      "items": [
+        {
+          "start": "08:30",
+          "end": "09:15",
+          "type": "meal",
+          "title": "Breakfast",
+          "place": "Long Chao Shou (Chunxi Road flagship)",
+          "lat": 30.6545,
+          "lng": 104.079
+        },
+        {
+          "start": "09:30",
+          "end": "10:45",
+          "type": "activity",
+          "title": "People's Park & Heming Teahouse",
+          "place": "People's Park & Heming Teahouse",
+          "lat": 30.6595,
+          "lng": 104.0549,
+          "cost": {
+            "amount": 30,
+            "currency": "CNY",
+            "usd": 4
+          }
+        },
+        {
+          "start": "10:45",
+          "end": "11:45",
+          "type": "activity",
+          "title": "Kuanzhai Alley stroll + snacks",
+          "place": "Kuanzhai Alley",
+          "lat": 30.6636,
+          "lng": 104.0533
+        },
+        {
+          "start": "11:45",
+          "end": "12:15",
+          "type": "hotel",
+          "title": "Collect luggage from hotel"
+        },
+        {
+          "start": "12:15",
+          "end": "12:50",
+          "type": "travel",
+          "title": "Metro Line 2 to Chengdu East",
+          "notes": "Line 2 People's Park / Chunxi Road → Chengdu East Railway Station, ~25–30 min.",
+          "lat": 30.6311,
+          "lng": 104.139,
+          "cost": {
+            "amount": 4,
+            "currency": "CNY",
+            "usd": 0.6
+          }
+        },
+        {
+          "start": "12:50",
+          "end": "13:50",
+          "type": "travel",
+          "title": "Security, lunch/supplies, gate",
+          "place": "Chengdu East Railway Station",
+          "lat": 30.6311,
+          "lng": 104.139
+        },
+        {
+          "start": "14:10",
+          "end": "18:49",
+          "type": "travel",
+          "title": "Train T2447 → Zhangjiajie West"
+        }
+      ]
+    }
+  ],
+  "rainyDay": [
+    "People's Park teahouse is covered — fine in drizzle",
+    "Chengdu East's waiting hall has cafés and seating if you want to arrive early",
+    "Taikoo Li / IFS malls downtown",
+    "Panda Base still works in light rain (bring umbrellas; pandas often more active in cool weather)"
+  ],
+  "budgetTips": [
+    "Metro instead of taxis: Line 2 runs downtown → Chengdu East for a few CNY",
+    "Buy train food in convenience stores, not on board",
+    "Second class on T2447 is ~USD 4 cheaper than T2321",
+    "Panda Base: book only on the official channel — no 'fast-track' resellers"
+  ],
+  "onboard": [
+    "Dining car / food trolley: G/D trains usually have a dining car and a trolley selling boxed meals (often CNY 15–65), snacks and drinks; menu and prices for this train unverified.",
+    "Pre-order meals: the 12306 app offers 'order food' (订餐) delivered to your seat on many G/D trains if ordered in advance — availability for this route unverified.",
+    "Free hot water at every carriage end; bring a cup/flask.",
+    "Seats: second class 3+2 (5 people = one ABC row + DF); first class 2+2 with more legroom; business class lie-flat (not offered on Trip.com for these trains). No sleepers on day high-speed trains.",
+    "Toilets are at carriage ends; power sockets under/between seats on most G/D trains.",
+    "Smoking anywhere on a high-speed train (including toilets) triggers alarms and heavy fines."
+  ],
+  "sources": [
+    "https://www.panda.org.cn/en/service/ticket/",
+    "https://www.panda.org.cn/en/service/sightseeingbus/",
+    "https://www.panda.org.cn/en/service/notice/",
+    "https://www.trip.com/blog/chengdu-panda-base-tickets",
+    "https://en.wikipedia.org/wiki/Chengdu_East_railway_station",
+    "https://en.wikipedia.org/wiki/Line_18_(Chengdu_Metro)",
+    "https://www.trip.com/guide/transport/chengdu-airport.html",
+    "https://www.travelchinaguide.com/china-trains/chengdu-east-station.htm",
+    "https://uk.trip.com/guide/train/how-to-take-a-train-in-china.html",
+    "https://uk.trip.com/guide/train/china-train-food.html",
+    "https://chinafortravelers.com/guides/heming-teahouse-chengdu/",
+    "https://us.trip.com/hotels/chengdu-chengdu-east-railway-station/hotels-c28r2469079/",
+    "https://www.marriott.com/en-us/hotels/ctuep-four-points-chengdu-east-station/overview/",
+    "data/trains.json (Trip.com, checked 2026-12-17)"
+  ]
+}

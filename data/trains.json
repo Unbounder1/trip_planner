@@ -1,0 +1,473 @@
+{
+  "collectedAt": "2026-12-17T04:48:43+00:00",
+  "source": "Trip.com",
+  "currencyNote": "All prices displayed natively in USD on Trip.com (site currency USD), per person one-way, no conversion applied. Train numbers recorded exactly as Trip.com displays them (Trip.com shows some G-trains with a \"T\" prefix, e.g. route page lists G2321 while date search shows T2321). Seat counts: Trip.com shows a number only when few remain; otherwise \"available\". Not-yet-on-sale fares are indicative.",
+  "legs": [
+    {
+      "id": "ctu-dyg",
+      "date": "2026-12-28",
+      "from": "Chengdu East (Chengdudong)",
+      "to": "Zhangjiajie West (Zhangjiajiexi)",
+      "onSale": "On sale now (checked 2026-12-17 Beijing time)",
+      "url": "https://www.trip.com/trains/china/list?scheduleType=single&departureStationName=Chengdudong&arrivalStationName=Zhangjiajiexi&departureCountryCode=CN&arrivalCountryCode=CN&departDate=2026-12-28&departureStationCode=CN001ICW&arrivalStationCode=CN001JXA",
+      "options": [
+        {
+          "train": "T2321",
+          "depart": "10:30",
+          "arrive": "15:27",
+          "fromStation": "Chengdudong(Chengdu East)",
+          "toStation": "Zhangjiajiexi(Zhangjiajie West)",
+          "duration": "4h 57m",
+          "secondClassUsd": 62.99,
+          "firstClassUsd": 101.1,
+          "availability": "2nd Class: 6 left; 1st Class: sold out"
+        },
+        {
+          "train": "T3763",
+          "depart": "12:07",
+          "arrive": "17:35",
+          "fromStation": "Chengdudong(Chengdu East)",
+          "toStation": "Zhangjiajiexi(Zhangjiajie West)",
+          "duration": "5h 28m",
+          "secondClassUsd": 59.26,
+          "firstClassUsd": 95.15,
+          "availability": "2nd Class: available (no count shown); 1st Class: sold out"
+        },
+        {
+          "train": "T2417",
+          "depart": "12:56",
+          "arrive": "18:19",
+          "fromStation": "Chengdudong(Chengdu East)",
+          "toStation": "Zhangjiajiexi(Zhangjiajie West)",
+          "duration": "5h 23m",
+          "secondClassUsd": 58.07,
+          "firstClassUsd": 93.06,
+          "availability": "2nd Class: available (no count shown); 1st Class: 18 left"
+        },
+        {
+          "train": "T2447",
+          "depart": "14:10",
+          "arrive": "18:49",
+          "fromStation": "Chengdudong(Chengdu East)",
+          "toStation": "Zhangjiajiexi(Zhangjiajie West)",
+          "duration": "4h 39m",
+          "secondClassUsd": 59.41,
+          "firstClassUsd": 95.29,
+          "availability": "2nd Class: available (no count shown); 1st Class: 14 left"
+        },
+        {
+          "train": "T2449",
+          "depart": "14:42",
+          "arrive": "19:37",
+          "fromStation": "Chengdudong(Chengdu East)",
+          "toStation": "Zhangjiajiexi(Zhangjiajie West)",
+          "duration": "4h 55m",
+          "secondClassUsd": 57.03,
+          "firstClassUsd": 91.42,
+          "availability": "2nd Class: available (no count shown); 1st Class: available (no count shown)"
+        },
+        {
+          "train": "T2451",
+          "depart": "17:14",
+          "arrive": "22:16",
+          "fromStation": "Chengdudong(Chengdu East)",
+          "toStation": "Zhangjiajiexi(Zhangjiajie West)",
+          "duration": "5h 2m",
+          "secondClassUsd": 58.07,
+          "firstClassUsd": 93.06,
+          "availability": "2nd Class: available (no count shown); 1st Class: available (no count shown)"
+        }
+      ],
+      "recommendation": "G2445 (08:00) is NOT listed for Dec 28 (route page shows it only on some dates); no direct train departs 07:00-10:00 from any Chengdu station that day. Earliest direct is T2321 10:30->15:27 (4h57m) but 2nd class shows only 6 left and 1st class sold out: book immediately if you want it. Safer pick: T2447 14:10->18:49 (fastest, 4h39m), 2nd class available, 1st class 14 left. Morning alternatives require a transfer (e.g. 08:16 G239+G5198 arr 14:48, 6h32m, from US$88.30).",
+      "tips": "Chengdu East is the main HSR hub, ~25-30 min by Metro Line 2/7 from Chunxi Road downtown. Zhangjiajie West is ~10 km from Zhangjiajie city center / Tianmen Mountain cableway (taxi ~20 min). Foreigners need passport (ticket is tied to passport number); go through ID/security check, arrive 45 min early. Trip.com shows a waitlist option on sold-out classes."
+    },
+    {
+      "id": "dyg-can",
+      "date": "2027-01-01",
+      "from": "Zhangjiajie West (Zhangjiajiexi)",
+      "to": "Guangzhou (South / North / Baiyun / Guangzhou station)",
+      "onSale": "Not yet on sale; sale opens 2026-12-18 16:30 (Beijing time) per Trip.com. Trip.com offers advance reservation.",
+      "url": "https://www.trip.com/trains/china/list?scheduleType=single&departureStationName=Zhangjiajiexi&arrivalStationName=Guangzhou&departureCountryCode=CN&arrivalCountryCode=CN&departDate=2027-01-01&departureStationCode=CN001JXA&arrivalStationCode=CN440100",
+      "options": [
+        {
+          "train": "T6061",
+          "depart": "07:05",
+          "arrive": "13:08",
+          "fromStation": "Zhangjiajiexi(Zhangjiajie West)",
+          "toStation": "Guangzhounan(Guangzhou South)",
+          "duration": "6h 3m",
+          "secondClassUsd": 94.85,
+          "firstClassUsd": 131.33,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-18 16:30:00 Beijing time)"
+        },
+        {
+          "train": "G6115",
+          "depart": "09:05",
+          "arrive": "14:10",
+          "fromStation": "Zhangjiajiexi(Zhangjiajie West)",
+          "toStation": "Guangzhoubei(Guangzhou North)",
+          "duration": "5h 5m",
+          "secondClassUsd": 76.98,
+          "firstClassUsd": 110.18,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-18 16:30:00 Beijing time)"
+        },
+        {
+          "train": "G6115",
+          "depart": "09:05",
+          "arrive": "14:29",
+          "fromStation": "Zhangjiajiexi(Zhangjiajie West)",
+          "toStation": "Guangzhou Baiyun",
+          "duration": "5h 24m",
+          "secondClassUsd": 78.47,
+          "firstClassUsd": 112.27,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-18 16:30:00 Beijing time)"
+        },
+        {
+          "train": "T6095",
+          "depart": "09:42",
+          "arrive": "15:30",
+          "fromStation": "Zhangjiajiexi(Zhangjiajie West)",
+          "toStation": "Guangzhounan(Guangzhou South)",
+          "duration": "5h 48m",
+          "secondClassUsd": 82.49,
+          "firstClassUsd": 131.77,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-18 16:30:00 Beijing time)"
+        },
+        {
+          "train": "T6093",
+          "depart": "12:40",
+          "arrive": "18:25",
+          "fromStation": "Zhangjiajiexi(Zhangjiajie West)",
+          "toStation": "Guangzhoubei(Guangzhou North)",
+          "duration": "5h 45m",
+          "secondClassUsd": 76.98,
+          "firstClassUsd": 110.18,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-18 16:30:00 Beijing time)"
+        },
+        {
+          "train": "T6093",
+          "depart": "12:40",
+          "arrive": "18:52",
+          "fromStation": "Zhangjiajiexi(Zhangjiajie West)",
+          "toStation": "Guangzhou",
+          "duration": "6h 12m",
+          "secondClassUsd": 79.96,
+          "firstClassUsd": 114.05,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-18 16:30:00 Beijing time)"
+        },
+        {
+          "train": "G6357",
+          "depart": "14:02",
+          "arrive": "19:54",
+          "fromStation": "Zhangjiajiexi(Zhangjiajie West)",
+          "toStation": "Guangzhou",
+          "duration": "5h 52m",
+          "secondClassUsd": 82.04,
+          "firstClassUsd": 130.58,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-18 16:30:00 Beijing time)"
+        },
+        {
+          "train": "G6357",
+          "depart": "14:02",
+          "arrive": "20:30",
+          "fromStation": "Zhangjiajiexi(Zhangjiajie West)",
+          "toStation": "Guangzhou Xintang",
+          "duration": "6h 28m",
+          "secondClassUsd": 85.17,
+          "firstClassUsd": 134.3,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-18 16:30:00 Beijing time)"
+        },
+        {
+          "train": "G6357",
+          "depart": "14:02",
+          "arrive": "20:43",
+          "fromStation": "Zhangjiajiexi(Zhangjiajie West)",
+          "toStation": "Zengcheng",
+          "duration": "6h 41m",
+          "secondClassUsd": 86.96,
+          "firstClassUsd": 137.13,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-18 16:30:00 Beijing time)"
+        },
+        {
+          "train": "G6257",
+          "depart": "14:45",
+          "arrive": "20:59",
+          "fromStation": "Zhangjiajiexi(Zhangjiajie West)",
+          "toStation": "Guangzhounan(Guangzhou South)",
+          "duration": "6h 14m",
+          "secondClassUsd": 99.46,
+          "firstClassUsd": 145.62,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-18 16:30:00 Beijing time)"
+        }
+      ],
+      "recommendation": "Morning: G6115 09:05->14:10 Guangzhou North (5h05m, US$76.98 2nd / US$110.18 1st) is fastest, but Guangzhou North is far from downtown (~45-60 min metro). If staying near Guangzhou South or heading on to HK, T6095 09:42->15:30 Guangzhou South (US$82.49 / US$131.77) or T6061 07:05->13:08 Guangzhou South. New Year holiday: try to book right at sale open (Dec 18 16:30).",
+      "tips": "Guangzhou South (Guangzhounan) is the main HSR hub (~30 min metro Line 2 to downtown, and departure point for HK trains). Guangzhou North (Huadu) is far north; Guangzhou station is the old central station (closest to downtown). Jan 1 is a national holiday: expect heavy demand."
+    },
+    {
+      "id": "can-hk",
+      "date": "2027-01-03",
+      "from": "Guangzhou South / Guangzhou East",
+      "to": "Hong Kong West Kowloon",
+      "onSale": "Not yet on sale; Guangzhou South trains open 2026-12-20 10:15, Guangzhou East 2026-12-20 11:45 (Beijing time).",
+      "url": "https://www.trip.com/trains/china/list?scheduleType=single&departureStationName=Guangzhou&arrivalStationName=Hong%20Kong%20West%20Kowloon&departureCountryCode=CN&arrivalCountryCode=HK&departDate=2027-01-03&departureStationCode=CN440100&arrivalStationCode=HK001XJA",
+      "options": [
+        {
+          "train": "T5679",
+          "depart": "09:00",
+          "arrive": "10:15",
+          "fromStation": "Guangzhounan(Guangzhou South)",
+          "toStation": "Hong Kong West Kowloon",
+          "duration": "1h 15m",
+          "secondClassUsd": 32.02,
+          "firstClassUsd": 51.22,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-20 10:15:00 Beijing time)"
+        },
+        {
+          "train": "T5835",
+          "depart": "09:30",
+          "arrive": "11:18",
+          "fromStation": "Guangzhoudong(Guangzhou East)",
+          "toStation": "Hong Kong West Kowloon",
+          "duration": "1h 48m",
+          "secondClassUsd": 32.02,
+          "firstClassUsd": 51.22,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-20 11:45:00 Beijing time)"
+        },
+        {
+          "train": "T5681",
+          "depart": "09:39",
+          "arrive": "10:34",
+          "fromStation": "Guangzhounan(Guangzhou South)",
+          "toStation": "Hong Kong West Kowloon",
+          "duration": "55m",
+          "secondClassUsd": 32.02,
+          "firstClassUsd": 51.22,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-20 10:15:00 Beijing time)"
+        },
+        {
+          "train": "G5199",
+          "depart": "09:49",
+          "arrive": "10:50",
+          "fromStation": "Guangzhounan(Guangzhou South)",
+          "toStation": "Hong Kong West Kowloon",
+          "duration": "1h 1m",
+          "secondClassUsd": 32.02,
+          "firstClassUsd": 51.22,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-20 10:15:00 Beijing time)"
+        },
+        {
+          "train": "T5603",
+          "depart": "10:14",
+          "arrive": "11:01",
+          "fromStation": "Guangzhounan(Guangzhou South)",
+          "toStation": "Hong Kong West Kowloon",
+          "duration": "47m",
+          "secondClassUsd": 32.02,
+          "firstClassUsd": 51.22,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-20 10:15:00 Beijing time)"
+        },
+        {
+          "train": "T5823",
+          "depart": "10:23",
+          "arrive": "12:04",
+          "fromStation": "Guangzhoudong(Guangzhou East)",
+          "toStation": "Hong Kong West Kowloon",
+          "duration": "1h 41m",
+          "secondClassUsd": 32.02,
+          "firstClassUsd": 51.22,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-20 11:45:00 Beijing time)"
+        },
+        {
+          "train": "T5619",
+          "depart": "11:15",
+          "arrive": "12:20",
+          "fromStation": "Guangzhounan(Guangzhou South)",
+          "toStation": "Hong Kong West Kowloon",
+          "duration": "1h 5m",
+          "secondClassUsd": 32.02,
+          "firstClassUsd": 51.22,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-20 10:15:00 Beijing time)"
+        },
+        {
+          "train": "T5825",
+          "depart": "11:32",
+          "arrive": "13:18",
+          "fromStation": "Guangzhoudong(Guangzhou East)",
+          "toStation": "Hong Kong West Kowloon",
+          "duration": "1h 46m",
+          "secondClassUsd": 32.02,
+          "firstClassUsd": 51.22,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-20 11:45:00 Beijing time)"
+        }
+      ],
+      "recommendation": "Fastest in window: T5603 10:14->11:01 Guangzhou South (47m, US$32.02 2nd / US$51.22 1st). Alternatives: T5681 09:39->10:34, G5199 09:49->10:50, T5679 09:00->10:15 (all Guangzhou South). Guangzhou East departures (e.g. T5835 09:30->11:18) take ~1h45m. Last holiday day: book right at sale open Dec 20.",
+      "tips": "Passport plus Exit-Entry needed; West Kowloon has co-located border control (exit China + enter HK both inside West Kowloon station after arrival). Arrive at Guangzhou South ~45-60 min early (security + ticket/passport check; cross-border gates close ~5 min before departure). Guangzhou East is more central to Tianhe; Guangzhou South is ~30 min metro south."
+    },
+    {
+      "id": "hk-szx",
+      "date": "2027-01-06",
+      "from": "Hong Kong West Kowloon",
+      "to": "Shenzhen Futian / Shenzhen North",
+      "onSale": "Not yet on sale; opens 2026-12-23 08:00 (Beijing/HK time).",
+      "url": "https://www.trip.com/trains/china/list?scheduleType=single&departureStationName=Hong%20Kong%20West%20Kowloon&arrivalStationName=Shenzhen&departureCountryCode=HK&arrivalCountryCode=CN&departDate=2027-01-06&departureStationCode=HK001XJA&arrivalStationCode=CN440300",
+      "options": [
+        {
+          "train": "G892",
+          "depart": "09:02",
+          "arrive": "09:16",
+          "fromStation": "Hong Kong West Kowloon",
+          "toStation": "Futian",
+          "duration": "14m",
+          "secondClassUsd": 10.13,
+          "firstClassUsd": 16.23,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-23 08:00:00 Beijing time)"
+        },
+        {
+          "train": "T5610",
+          "depart": "09:08",
+          "arrive": "09:22",
+          "fromStation": "Hong Kong West Kowloon",
+          "toStation": "Futian",
+          "duration": "14m",
+          "secondClassUsd": 10.13,
+          "firstClassUsd": 16.23,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-23 08:00:00 Beijing time)"
+        },
+        {
+          "train": "G890",
+          "depart": "09:13",
+          "arrive": "09:27",
+          "fromStation": "Hong Kong West Kowloon",
+          "toStation": "Futian",
+          "duration": "14m",
+          "secondClassUsd": 10.13,
+          "firstClassUsd": 16.23,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-23 08:00:00 Beijing time)"
+        },
+        {
+          "train": "T5710",
+          "depart": "09:20",
+          "arrive": "09:34",
+          "fromStation": "Hong Kong West Kowloon",
+          "toStation": "Futian",
+          "duration": "14m",
+          "secondClassUsd": 10.13,
+          "firstClassUsd": 16.23,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-23 08:00:00 Beijing time)"
+        },
+        {
+          "train": "T5648",
+          "depart": "10:18",
+          "arrive": "10:32",
+          "fromStation": "Hong Kong West Kowloon",
+          "toStation": "Futian",
+          "duration": "14m",
+          "secondClassUsd": 10.13,
+          "firstClassUsd": 16.23,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-23 08:00:00 Beijing time)"
+        },
+        {
+          "train": "T5714",
+          "depart": "10:23",
+          "arrive": "10:37",
+          "fromStation": "Hong Kong West Kowloon",
+          "toStation": "Futian",
+          "duration": "14m",
+          "secondClassUsd": 10.13,
+          "firstClassUsd": 16.23,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-23 08:00:00 Beijing time)"
+        },
+        {
+          "train": "T5628",
+          "depart": "10:30",
+          "arrive": "10:44",
+          "fromStation": "Hong Kong West Kowloon",
+          "toStation": "Futian",
+          "duration": "14m",
+          "secondClassUsd": 10.13,
+          "firstClassUsd": 16.23,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-23 08:00:00 Beijing time)"
+        },
+        {
+          "train": "T5634",
+          "depart": "10:35",
+          "arrive": "10:49",
+          "fromStation": "Hong Kong West Kowloon",
+          "toStation": "Futian",
+          "duration": "14m",
+          "secondClassUsd": 10.13,
+          "firstClassUsd": 16.23,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-23 08:00:00 Beijing time)"
+        },
+        {
+          "train": "T5786",
+          "depart": "10:46",
+          "arrive": "11:00",
+          "fromStation": "Hong Kong West Kowloon",
+          "toStation": "Futian",
+          "duration": "14m",
+          "secondClassUsd": 10.13,
+          "firstClassUsd": 16.23,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-23 08:00:00 Beijing time)"
+        },
+        {
+          "train": "T5684",
+          "depart": "10:57",
+          "arrive": "11:11",
+          "fromStation": "Hong Kong West Kowloon",
+          "toStation": "Futian",
+          "duration": "14m",
+          "secondClassUsd": 10.13,
+          "firstClassUsd": 16.23,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-23 08:00:00 Beijing time)"
+        },
+        {
+          "train": "G892",
+          "depart": "09:02",
+          "arrive": "09:26",
+          "fromStation": "Hong Kong West Kowloon",
+          "toStation": "Shenzhenbei(Shenzhen North)",
+          "duration": "24m",
+          "secondClassUsd": 11.17,
+          "firstClassUsd": 17.87,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-23 08:00:00 Beijing time)"
+        },
+        {
+          "train": "T5610",
+          "depart": "09:08",
+          "arrive": "09:32",
+          "fromStation": "Hong Kong West Kowloon",
+          "toStation": "Shenzhenbei(Shenzhen North)",
+          "duration": "24m",
+          "secondClassUsd": 11.17,
+          "firstClassUsd": 17.87,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-23 08:00:00 Beijing time)"
+        },
+        {
+          "train": "G890",
+          "depart": "09:13",
+          "arrive": "09:37",
+          "fromStation": "Hong Kong West Kowloon",
+          "toStation": "Shenzhenbei(Shenzhen North)",
+          "duration": "24m",
+          "secondClassUsd": 11.17,
+          "firstClassUsd": 17.87,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-23 08:00:00 Beijing time)"
+        },
+        {
+          "train": "T5824",
+          "depart": "09:28",
+          "arrive": "09:46",
+          "fromStation": "Hong Kong West Kowloon",
+          "toStation": "Shenzhenbei(Shenzhen North)",
+          "duration": "18m",
+          "secondClassUsd": 11.17,
+          "firstClassUsd": 17.87,
+          "availability": "2nd Class: not yet on sale; 1st Class: not yet on sale (sale opens 2026-12-23 08:00:00 Beijing time)"
+        }
+      ],
+      "recommendation": "Futian is closest to central Shenzhen: G892 09:02->09:16, T5610 09:08->09:22, G890 09:13->09:27, T5710 09:20->09:34, T5648 10:18->10:32 etc. (14 min, US$10.13 2nd / US$16.23 1st). Trains run every ~10-20 min; pick T5610 09:08 or G890 09:13 to Futian.",
+      "tips": "Futian station is in the Futian CBD (metro Lines 2/3/11), much more central than Shenzhen North. Co-located border control at West Kowloon: you clear HK departure and mainland entry inside West Kowloon before boarding, so arrive 45-60 min early; passport (and China visa/visa-free eligibility) required. Tickets must be bought in the passenger's passport name."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+/* Tripboard (simple): print = the plan list as a clean day-by-day itinerary. Loaded with media="print". */
+@page { margin: 14mm 12mm; }
+html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+body { font-size: 11.5pt; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+#s-app { position: static !important; display: block !important; }
+
+/* Never print chrome */
+.s-sheet-wrap, #tb-toasts, .tb-popover, .tb-modal-backdrop, .tb-typeahead, .s-map-pane, .s-map-toggle, .ess-show,
+.s-back, .s-head-actions, button, [role="button"], input[type="checkbox"], [data-testid="day-add-input"], [data-testid="map-toggle"],
+.maplibregl-map, .sh-top { display: none !important; }
+
+/* Trip header → a plain title */
+.s-trip { display: block !important; height: auto !important; }
+.s-head { display: block !important; height: auto !important; border: 0 !important; padding: 0 0 6mm !important; position: static !important; }
+.s-title { display: block !important; }
+.s-name { display: block !important; border: 0 !important; padding: 0 !important; margin: 0 !important; width: 100% !important; max-width: none !important; font-size: 20pt !important; font-weight: 700 !important; background: none !important; }
+.s-dates { display: block !important; font-size: 11pt !important; color: #444 !important; }
+
+/* Plan list: full width, no scrolling */
+.s-body { display: block !important; height: auto !important; }
+.s-plan-pane { overflow: visible !important; height: auto !important; width: 100% !important; max-width: none !important; }
+.s-plan-pane * { box-shadow: none !important; }
+[style*="position: sticky"], [style*="position:sticky"] { position: static !important; }
+
+/* One stop per page; keep a day together when it fits */
+[data-testid="stop"] ~ [data-testid="stop"] { break-before: page; page-break-before: always; }
+[data-testid="day"] { break-inside: avoid; page-break-inside: avoid; }
+[data-testid="item"], [data-testid="travel-card"], [data-testid="hotel-row"] { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+
+/* Photos: small and few */
+.s-plan-pane img { max-height: 45mm !important; object-fit: cover; }
+[data-testid="item"] img { max-height: 14mm !important; max-width: 20mm !important; }
+a { color: #000 !important; text-decoration: none !important; }
+[data-testid="proposal"], [data-testid="today-card"] { display: none !important; }
+/* Plan-list controls that mean nothing on paper (js/s/plan.js) */
+.sp-add, .sp-route, .sp-book, [data-testid="add-stop"], [data-testid="day-menu"], [data-testid="first-stop-input"],
+[data-testid="add-dropdown"], [data-testid="stop-edit"], [data-testid="idea-move"], [data-testid="today-directions"] { display: none !important; }
+
+/* Home prints as a simple list */
+.sh-grid { display: block !important; }
+.sh-card { break-inside: avoid; box-shadow: none !important; border: 1px solid #ccc; margin-bottom: 6mm; }
+.sh-new, .sh-more { display: none !important; }

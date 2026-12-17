@@ -1,0 +1,633 @@
+{
+  "stayId": "shenzhen",
+  "city": "Shenzhen",
+  "updatedAt": "2026-12-17T00:00:00Z",
+  "tagline": "China's hardware capital: art lofts, gadget malls and Chaoshan beef",
+  "summary": "Shenzhen went from a fishing-village border town to a megacity of about 18 million in 40 years. It has no old core to speak of. Its draw is the present: Huaqiangbei, the world's densest electronics market district, the Tencent/DJI/BYD skyline, and food from every corner of Guangdong, Chaoshan beef hotpot in particular.\n\nThis is a one-night, one-day stop between Hong Kong and Harbin. The 09:08 train from West Kowloon puts you in Futian at 09:22, already through immigration, so you get a nearly full day: OCT Loft's warehouse galleries and cafés in the morning, Huaqiangbei's gadget towers in the afternoon, then Dongmen's street-food alleys after dark (or Window of the World instead). Next morning is an early flight north, so keep the evening sensible.\n\nEarly January is Shenzhen's best weather: dry, sunny or hazy, about 13–20 °C. It is the last mild day before Harbin's −20 °C, so shopping for anything Harbin-related (gloves, phone-battery packs with 3C marks, hand warmers) is easy here.",
+  "weather": {
+    "summary": "Dry season. Usually mild and sunny to hazy. Typical highs around 19–20 °C and lows around 12–14 °C; a northern cold surge can briefly push lows to ~8 °C. Rain is unlikely. These are climate averages, not a forecast.",
+    "highC": 20,
+    "lowC": 13,
+    "daylight": "≈07:05–17:55",
+    "packing": [
+      "Light layers: T-shirt plus a light jacket or sweater for evenings and air-conditioned malls",
+      "Comfortable walking shoes (Huaqiangbei is lots of stairs and escalators)",
+      "Keep Harbin cold-weather gear packed and compressed; you won't need it until you land at HRB",
+      "Phone power bank WITH a clear 3C/CCC mark (required on the Jan 7 domestic flight)",
+      "Small tote for purchases; passport always on you (hotels, some malls and all flights need it)"
+    ]
+  },
+  "gettingAround": "Metro is the fastest way around. Trains have English signs and announcements and run roughly 06:00–23:30. The lines you'll use: Line 2/8 (Futian ⇄ Qiaocheng North for OCT Loft ⇄ Huaqiang North ⇄ Hubei near Dongmen), Line 1 (Huaqiang Road ⇄ Laojie for Dongmen; Window of the World station), and Line 11, the airport express (Huaqiang South / Gangxia North / Futian ⇄ Airport). Fares are about CNY 2–8 by distance; Line 11 Business Class costs 3×. Pay by scanning the Alipay transit QR code, or, since July 2026, by tapping a contactless foreign Visa/Mastercard/Amex/JCB at the gates. Shenzhen government notices call that a system-wide service but also describe it as a trial, so keep Alipay as backup. Single-journey tokens from machines are a third option. Didi works inside Alipay, in English, with foreign cards. For 5 people book two Didi Express cars or one 6-seat car; short cross-town hops cost about CNY 20–45 per car. Taxis are plentiful, metered and also take Alipay/WeChat. Walking between the Huaqiangbei malls is easy; the district has a pedestrianised main street (Huaqiang North Road).",
+  "arrival": "T5610 leaves West Kowloon at 09:08 and reaches Shenzhen Futian at 09:22. Both HK exit and mainland entry are done at West Kowloon, so at Futian you simply walk out. Futian station sits under the CBD and connects to Metro Lines 2/8, 3 and 11. To a hotel near Huaqiangbei: Line 2/8 Futian → Huaqiang North (3 stops, ~8 min, ~CNY 2–3), or Line 11 Futian → Huaqiang South (3 stops). Allow 25–35 min door to door with bags. A Didi from the station is ~10–15 min and CNY 20–30 per car. Two cars are needed for 5 people with luggage. Book a hotel within walking distance of Huaqiang South, Gangxia North or Futian (all Line 11), so tomorrow's airport run is a one-seat ride.",
+  "neighborhoods": [
+    {
+      "name": "Huaqiangbei / Huaqiang South (Futian)",
+      "why": "Best base for this plan. You're walking distance from the markets and Fan Lou dim sum, on Line 1/2/7 to OCT Loft and Dongmen, and on Line 11 (Huaqiang South) direct to the airport. Plenty of mid-range chains. Noisy but very convenient.",
+      "lat": 22.5395,
+      "lng": 114.0855
+    },
+    {
+      "name": "Futian CBD (around Futian station / Gangxia North)",
+      "why": "Calm, business-hotel district right at the arrival station, with Line 11 to the airport. A good choice if you want a quieter, more upscale hotel. Huaqiangbei is 1 metro stop beyond Gangxia North.",
+      "lat": 22.5392,
+      "lng": 114.062
+    },
+    {
+      "name": "Dongmen / Laojie (Luohu)",
+      "why": "Lively at night and cheap, but no Line 11. The airport run is a transfer or a longer Didi. Fine for a visit, less ideal for this stop's base.",
+      "lat": 22.545,
+      "lng": 114.116
+    }
+  ],
+  "mustKnow": [
+    "Payments: Shenzhen is effectively cashless. Set up Alipay (easiest for foreigners) and ideally WeChat Pay before arrival, with a foreign Visa/Mastercard linked. Small stalls, Didi, metro QR and restaurants all expect a scan. Still carry ~CNY 300–500 cash per person as backup for the odd street stall or a phone that dies. Foreign cards are rarely accepted directly in shops.",
+    "Power banks for Jan 7's flight: since 28 Jun 2025 China bans power banks on domestic flights unless they carry a clear 3C (CCC) mark and are not a recalled model. Power banks must go in hand baggage, never checked. Do NOT buy a cheap unbranded power bank at Huaqiangbei; it will likely be confiscated at SZX security. Check your existing ones today.",
+    "Re-entering the mainland on Jan 6: you were already in the mainland Dec 28–Jan 3, so confirm each traveller's visa (double/multiple entry) or visa-free basis covers a second entry at West Kowloon. This is not a Shenzhen issue, but it is the stop where it bites.",
+    "Huaqiangbei scams: the classics are refurbished phones sold as new, fake-capacity USB sticks and SD cards ('1 TB' that's really 32 GB), clone AirPods/Apple chargers, inflated power-bank capacities, and bait-and-switch, where the unit you tested is swapped when it's boxed. Watch the packing, test the box you're handed, and pay only once you are holding it.",
+    "Pickpockets work the crowded Huaqiangbei street and Dongmen. Keep phones in front pockets; your phone is also your wallet here.",
+    "Touts on Huaqiang North Road and near Dongmen offering 'cheap iPhones/watches' upstairs or in back rooms: decline. Buy from stalls inside the named malls (SEG, Yuanwang, Longsheng, Feiyang).",
+    "Taxi/Didi addresses: have hotel and restaurant names in Chinese (included in this guide) to show drivers. Many drivers speak no English.",
+    "Huaqiangbei market floors close early, mostly around 18:00–18:30 (SEG ~09:30–18:30). Don't plan on electronics shopping after dinner.",
+    "Google services, WhatsApp etc. are blocked without roaming/eSIM. Use a HK/foreign eSIM with roaming data or a VPN-capable plan, and keep Amap or Apple Maps (which works in China) for navigation.",
+    "Next-day airline cutoffs from SZX (2026): China Southern domestic now allows check-in until 15 min before departure without bags, and bag drop until 30 min before. Airlines not covered by the Jul 2026 changes are reported at ~38–45 min. Treat 45 min as the safe cutoff for Spring Airlines."
+  ],
+  "places": [
+    {
+      "name": "OCT Loft",
+      "category": "experience",
+      "summary": "A 1980s factory compound in Overseas Chinese Town converted into Shenzhen's main art-and-design quarter: galleries (OCAT Shenzhen), bookshops, design stores, street art and good coffee under banyan trees.",
+      "whyGo": "The most relaxed, walkable side of a city that is otherwise towers and malls; a good counterweight to Huaqiangbei.",
+      "duration": "1.5–2.5 h",
+      "bestTime": "Weekday late morning (arrive ~10:45). Jan 6 is a Wednesday, so galleries are open (OCAT is closed Mondays).",
+      "tips": "Metro Line 2/8 to Qiaocheng North, Exit B, then ~10–15 min walk (~1 km); or Line 1 to Qiaocheng East, Exit A. Do NOT go to 'Overseas Chinese Town' station; it isn't the closest. The compound has a north and south section; the north end has most cafés and shops. Many shops open only at 10:00–11:00. Phase Coffee and SAANCI coffee open earlier. Old Heaven Books opens ~11:00.",
+      "ticket": "Free to walk around. OCAT and most galleries are free; some special exhibitions charge ~CNY 20–50.",
+      "priceUsd": 0,
+      "hours": "Grounds open all day. Galleries roughly Tue–Sun 10:00–17:30. Shops ~10:00/11:00–20:00/22:00 (varies by venue).",
+      "lat": 22.54,
+      "lng": 113.988,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/OCTshenzhen2020.jpg/960px-OCTshenzhen2020.jpg",
+      "url": "https://www.eastchinatrip.com/shenzhen-oct-loft-creative-culture-park-guide/"
+    },
+    {
+      "name": "Window of the World (alt)",
+      "category": "sight",
+      "summary": "A theme park of about 130 scaled replicas of world landmarks (a 108 m Eiffel Tower, pyramids, Angkor Wat, Manhattan skyline), with evening light shows. It sits at Window of the World station, ~1.5 km west of OCT Loft.",
+      "whyGo": "Kitschy and fun for a group, and best after dark when the replicas are lit. This is the plan's alternative to Dongmen.",
+      "duration": "2.5–3.5 h",
+      "bestTime": "Late afternoon into evening (enter ~16:30–18:00) to see it in daylight and lit up. Weekday crowds should be light.",
+      "tips": "Book on Trip.com/Klook/KKday a day ahead with passports; one dated entry. A cheaper night ticket (entry after ~18:00) exists if you only want the lights. Skip the indoor 'Alpine Ice & Snow World' add-on: you'll have the real thing in Harbin. Metro: Line 1 or Line 2/8 to Window of the World station, which is right at the gate.",
+      "ticket": "CNY 220 day ticket; night ticket about CNY 100–120 (third-party prices, may change)",
+      "priceUsd": 31,
+      "hours": "About 09:30–21:30 (Klook, from 17 Nov 2025); other listings show to 22:00–22:30. Confirm for Jan 2027.",
+      "lat": 22.536,
+      "lng": 113.973,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/WINDOWS_OF_THE_WORLD_SHENZHEN_%2813%29.jpg/960px-WINDOWS_OF_THE_WORLD_SHENZHEN_%2813%29.jpg",
+      "url": "https://www.klook.com/en-US/activity/9352-window-of-the-world-ticket-guangdong"
+    },
+    {
+      "name": "Huaqiangbei",
+      "category": "shopping",
+      "summary": "About 1.5 km² of 30+ electronics malls and ~100,000 businesses, from component stalls to phone wholesalers to retro-camera dealers. It's the hardware supply chain made visible.",
+      "whyGo": "Nothing else like it anywhere. Worth seeing even with no shopping list, and the prices on accessories and Chinese-brand gadgets are excellent.",
+      "duration": "3–3.5 h",
+      "bestTime": "13:30–18:00 on a weekday. Floors close ~18:00–18:30. Camera stalls at Modern World are least crowded ~13:00.",
+      "tips": "WHERE: SEG Electronics Market (Huaqiang N Rd × Shennan Rd; floors 3–6 for PC parts; skip the touristy ground floor), Yuanwang Digital Mall (phones; new handsets on lower floors, refurb trade upstairs; start on 3F), Longsheng Accessories City (power banks, earbuds, smartwatches; higher floors sell single units at near-wholesale), Wanshang Computer City (consoles, retro handhelds, audio), Modern World (digicams, vintage lenses; bring an SD card to test), Huitong (phone cases from CNY 5–10), Feiyang Times (used Apple; test everything). WORTH IT: cables, GaN chargers, phone cases, Chinese-brand earbuds and gadgets (Xiaomi, Ugreen, Baseus etc.), retro gaming handhelds, camera accessories, maker/electronics parts. NOT WORTH IT / AVOID: anything 'Apple' from a stall, no-name high-capacity flash drives or SD cards, unbranded power banks (3C rule for tomorrow's flight), luxury or brand knock-offs (they can also be seized by customs at home), and China-market phones unless you've checked bands and Google-services support. BARGAINING: brand stores are fixed-price. At stalls, ask '最低多少？' (zuìdī duōshǎo, 'lowest price?'), counter about 30–40% under the first quote on accessories, compare 3–4 stalls, and walk away politely. Buying 5 of something (one per person) is real leverage. Pay by Alipay only after testing and watching your unit being boxed. Ask for a receipt and the seller's WeChat for any warranty claim.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "Most malls ~09:30/10:00–18:00/18:30; SEG market floors ~09:30–18:30 (travel-guide figures; individual stalls vary)",
+      "lat": 22.545,
+      "lng": 114.087,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Huaqiangbei%26Shennan_Cross2021.jpg/960px-Huaqiangbei%26Shennan_Cross2021.jpg",
+      "url": "https://www.cathaypacific.com/cx/en_AU/inspiration/shopping/shenzhen-guide-huaqiangbei-electronics-market.html"
+    },
+    {
+      "name": "Dongmen Pedestrian St",
+      "category": "nightlife",
+      "summary": "Shenzhen's oldest market district (Luohu), now a dense grid of pedestrian shopping streets, wholesale fashion bazaars and snack alleys around Laojie station.",
+      "whyGo": "The city's busiest, most local-feeling evening street scene: grazing on skewers, cheung fun and mango sago amid neon and crowds.",
+      "duration": "2–2.5 h",
+      "bestTime": "19:00–21:30; food stalls are busiest ~17:00–23:30, shops mostly close ~21:00–22:00",
+      "tips": "Metro Line 1 Huaqiang Road → Laojie (3 stops, ~8 min) or Line 2/8 Huaqiang North → Hubei. Snack alleys cluster on the south side off Laojie Exit A; desserts and bubble tea near Exit B. DMD Food City is the main food street. English menus are rare, so point at photos. Most stalls take Alipay/WeChat; carry a little cash for the smallest. The Baima wholesale fashion halls nearby sell single pieces upstairs, bargain to ~30–50% off the first quote. Watch for pickpockets.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "Streets always open; shops ~10:00–22:00; food stalls to ~23:30",
+      "lat": 22.5478,
+      "lng": 114.1156,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/ShenZhen_Dongmen.jpg/960px-ShenZhen_Dongmen.jpg",
+      "url": "https://www.travelofchina.com/dongmen-night-market-shenzhen/"
+    },
+    {
+      "name": "Futian Station",
+      "category": "transit",
+      "summary": "Underground high-speed rail station in the Futian CBD, the arrival point from West Kowloon. Interchange with Metro Lines 2/8, 3 and 11.",
+      "whyGo": "Arrival point; immigration was already done at West Kowloon, so you just walk out.",
+      "duration": "15 min",
+      "bestTime": "Arrival 09:22 on T5610",
+      "tips": "It's a deep station with long escalators; follow metro signs (地铁). Take a photo of your hotel name in Chinese before arriving.",
+      "ticket": null,
+      "priceUsd": null,
+      "hours": null,
+      "lat": 22.539,
+      "lng": 114.055,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Futian_Railway_Station_2018.jpg/960px-Futian_Railway_Station_2018.jpg",
+      "url": "https://en.wikipedia.org/wiki/Futian_station"
+    },
+    {
+      "name": "Shenzhen Airport (SZX)",
+      "category": "transit",
+      "summary": "Bao'an International Airport, ~32 km west of Futian. All check-in is in Terminal 3; some gates are in the satellite concourse, reached by a driverless people mover (~3 min, every 2–5 min).",
+      "whyGo": "Jan 7 departure to Harbin.",
+      "duration": "≥ 75–90 min before departure",
+      "bestTime": "Arrive ~07:00 for an 08:30 flight",
+      "tips": "Metro Line 11 'Airport' station is directly under T3. Don't get off at Airport North. If your gate is in the 500s (satellite), add 10–15 min. Terminal 2 construction (started Aug 2025) may alter road approaches; Didi drop-off is still at T3 departures.",
+      "ticket": null,
+      "priceUsd": null,
+      "hours": "24 h",
+      "lat": 22.6393,
+      "lng": 113.8107,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/20241207_Aerial_view_of_Shenzhen_Bao%27an_International_Airport.jpg/960px-20241207_Aerial_view_of_Shenzhen_Bao%27an_International_Airport.jpg",
+      "url": "https://citiesinsider.com/country/china/shenzhen/szx-airport-guide/en"
+    }
+  ],
+  "food": [
+    {
+      "name": "Chaoshan Damu Beef Shop (Zhenxing West Rd, Huaqiangbei)",
+      "localName": "潮汕大目牛肉店（振兴西路店）",
+      "cuisine": "Chaoshan beef hotpot",
+      "price": "$$",
+      "area": "Huaqiangbei",
+      "summary": "Long-running Shenzhen chain (the Huanggang original is ~40 years old) serving hand-sliced fresh beef cuts in clear broth with shacha dip. This branch is a few minutes' walk from the Huaqiangbei malls. Reviews praise tender beef and fast service; the room is small.",
+      "mustOrder": [
+        "Diaolong (吊龙, rib-eye)",
+        "Xiong kou lao (胸口朥, brisket fat)",
+        "Wu hua chi (五花趾, shank)",
+        "Hand-beaten beef balls (牛肉丸)",
+        "Taro and corn for the broth"
+      ],
+      "lat": 22.5505,
+      "lng": 114.079,
+      "hours": "~11:00–24:00 (Trip.com listing; verify)",
+      "tips": "Cook thin slices only 8–10 seconds. Order by the plate (~CNY 40–90 each); expect ~CNY 110–160 pp. A 5-top may wait at 18:00–19:00; send one person ahead. One reviewer found the dry-fried beef ho fun greasy, so stick to the hotpot. Coordinates approximate (street level)."
+    },
+    {
+      "name": "Chaoshan Damu Beef Shop (Huanggang original)",
+      "localName": "潮汕大目牛肉店（皇岗店）",
+      "cuisine": "Chaoshan beef hotpot",
+      "price": "$$",
+      "area": "Huanggang Village, Futian (near Fumin station)",
+      "summary": "The flagship of the brand inside Huanggang Village market, the most consistently recommended Chaoshan beef spot in reviews. It's open very late.",
+      "mustOrder": [
+        "Diaolong rib-eye",
+        "Beef tongue",
+        "Beef balls",
+        "Chaoshan-style fried rice noodles"
+      ],
+      "lat": 22.5245,
+      "lng": 114.0615,
+      "hours": "~11:00–03:00 (listing; verify)",
+      "tips": "1/F North Block, Huanggang Village Market; Fumin station (Line 4) Exit C. Choose this over the Huaqiangbei branch only if you're in south Futian. Coordinates approximate."
+    },
+    {
+      "name": "Fan Lou (Huaqiangbei main branch)",
+      "localName": "蘩楼（华强北总店）",
+      "cuisine": "Cantonese dim sum",
+      "price": "$$",
+      "area": "Huaqiangbei",
+      "summary": "Busy Xiguan-style teahouse with green walls and lanterns, with generous, hearty dim sum and a long menu of noodles, congee and Cantonese plates. Reviewed Sept 2026 (Daniel Food Diary).",
+      "mustOrder": [
+        "Asparagus har gow (露笋虾饺皇, CNY 36)",
+        "Char siu bao (笑口鲍汁叉烧包, CNY 18)",
+        "XO radish cake (XO酱炒萝卜糕, CNY 29)",
+        "Dry-fried beef ho fun (干炒牛河, CNY 38)"
+      ],
+      "lat": 22.5462,
+      "lng": 114.0815,
+      "hours": "09:00–16:00, 17:00–21:30 daily",
+      "tips": "1F Huali Decoration Building, 118 Zhenhua Rd (振华路118号华丽装饰大厦1楼). Weekend waits run 60–90 min with Hong Kong day-trippers; a Wednesday after 13:00 should be much easier. Take a Dianping remote-queue number if there's a line. ~CNY 90–130 pp. Coordinates approximate."
+    },
+    {
+      "name": "Fan Lou (Carrianna Plaza, Luohu)",
+      "localName": "蘩楼（罗湖口岸佳宁娜广场店）",
+      "cuisine": "Cantonese dim sum",
+      "price": "$$",
+      "area": "Luohu, ~1 km south of Dongmen",
+      "summary": "Same menu as the main branch. Useful for dinner if you'd rather do Cantonese than street food near Dongmen.",
+      "mustOrder": [
+        "Har gow",
+        "Char siu bao",
+        "Roast meats",
+        "Claypot rice"
+      ],
+      "lat": 22.5385,
+      "lng": 114.1165,
+      "hours": "08:30–16:00, 17:00–21:00 daily",
+      "tips": "Level 4, Carrianna Plaza, 2002 Renmin South Rd. Last orders are early (~20:30). Coordinates approximate."
+    },
+    {
+      "name": "Xinfengjiang Wanlv Restaurant",
+      "localName": "新丰江万绿酒家",
+      "cuisine": "Hakka",
+      "price": "$$",
+      "area": "Luohu (Bao'an South Rd)",
+      "summary": "Hakka specialist recommended by Tatler Asia for sand-ginger chicken. It's a short Didi from Dongmen, so you can make it the sit-down dinner on a Dongmen evening.",
+      "mustOrder": [
+        "Sand-ginger chicken (沙姜鸡)",
+        "Salt-baked chicken (盐焗鸡)",
+        "Stuffed tofu (酿豆腐)",
+        "Pork belly with preserved mustard greens (梅菜扣肉)"
+      ],
+      "lat": 22.5465,
+      "lng": 114.106,
+      "hours": "Unverified; typical lunch and dinner service",
+      "tips": "3056 Bao'an South Rd, Luohu. Hours were not confirmed for Jan 2027; check Dianping/Amap the day before. Coordinates approximate."
+    },
+    {
+      "name": "DMD Food City (Dongmen)",
+      "localName": "东门町美食街",
+      "cuisine": "Street food / night snacks",
+      "price": "$",
+      "area": "Dongmen",
+      "summary": "Dongmen's busiest night food street (Cathay Pacific's 2026 pick), with stalls doing grilled seafood, skewers, Korean noodles, cheese-topped durian pancakes and Cantonese snacks.",
+      "mustOrder": [
+        "Cheung fun rice-noodle rolls (肠粉)",
+        "Grilled squid skewer (烤鱿鱼)",
+        "Mango pomelo sago (杨枝甘露)",
+        "Claypot rice (煲仔饭)"
+      ],
+      "lat": 22.547,
+      "lng": 114.117,
+      "hours": "Evenings, busiest ~17:00–23:30",
+      "tips": "Graze: CNY 50–100 pp covers a 4–6 stop crawl. Split dishes five ways to try more. Point at photos to order. Coordinates approximate."
+    },
+    {
+      "name": "Huiji Charcoal Grilled Seafood",
+      "localName": null,
+      "cuisine": "Night-snack seafood BBQ (Chaoshan-style)",
+      "price": "$$",
+      "area": "Nanyuan Rd, Futian (near Huaqiang South)",
+      "summary": "A former roadside stall turned seafood-BBQ institution: oysters, prawns, scallops and crab grilled over charcoal with garlic and light seasoning.",
+      "mustOrder": [
+        "Charcoal-grilled garlic oysters",
+        "Scallops with vermicelli",
+        "Grilled prawns",
+        "Crab congee"
+      ],
+      "lat": 22.5395,
+      "lng": 114.09,
+      "hours": "Evening into late night (unverified)",
+      "tips": "9 Nanyuan Rd, Futian (福田区南园路9号). Close to Huaqiang South (Line 11) hotels; a good late bite if you skip Dongmen. Chinese shop name not verified; show drivers the Chinese address. Hours unverified. Coordinates approximate."
+    },
+    {
+      "name": "Da Ge Fan (Coco Park)",
+      "localName": null,
+      "cuisine": "Cantonese / coconut chicken hotpot",
+      "price": "$$",
+      "area": "Coco Park, Futian (Shopping Park station)",
+      "summary": "Tatler Asia's pick for Shenzhen's signature coconut-chicken hotpot: chicken poached in fresh coconut water and coconut meat for a light, sweet broth.",
+      "mustOrder": [
+        "Coconut chicken hotpot (椰子鸡)",
+        "Add-ins: bamboo fungus, corn, greens"
+      ],
+      "lat": 22.5336,
+      "lng": 114.0555,
+      "hours": "Mall hours, roughly 11:00–22:00 (unverified)",
+      "tips": "Shop L3-021, 3/F Coco Park, 268 Fuhua 3rd Rd. Two stops from Futian station; easy lunch if you arrive hungry. Good for a group that doesn't want spicy or raw beef."
+    },
+    {
+      "name": "Season Coconut Chicken (OCT Harbour)",
+      "localName": null,
+      "cuisine": "Coconut chicken hotpot",
+      "price": "$",
+      "area": "OCT Harbour, Nanshan (~1.5 km from OCT Loft)",
+      "summary": "One of Shenzhen's original coconut-chicken restaurants (since 2009): Wenchang chicken simmered in coconut-and-bamboo-fungus broth. Set menus for 2–6 people.",
+      "mustOrder": [
+        "Coconut chicken hotpot set for 6",
+        "Bamboo fungus",
+        "Handmade meatballs"
+      ],
+      "lat": 22.528,
+      "lng": 113.999,
+      "hours": "Mall hours (unverified)",
+      "tips": "5-F2, OCT Harbour, 8 Baishi Rd East (欢乐海岸). Best if you choose the Window of the World alternative and eat dinner west. Chinese shop name not verified; search 'OCT Harbour coconut chicken' in Amap/Dianping. Coordinates approximate."
+    },
+    {
+      "name": "Laurel (Luohu Commercial City)",
+      "localName": "丹桂轩（罗湖商业城）",
+      "cuisine": "Cantonese dim sum",
+      "price": "$$",
+      "area": "Luohu border",
+      "summary": "Longstanding dim sum house in the mall at the Luohu border crossing. Reliable classic Cantonese.",
+      "mustOrder": [
+        "Har gow",
+        "Siu mai",
+        "Steamed rice rolls",
+        "Egg tarts"
+      ],
+      "lat": 22.532,
+      "lng": 114.1175,
+      "hours": "Breakfast/lunch and dinner (unverified)",
+      "tips": "5/F Luohu Commercial City. Only worth it if you are near Luohu; listed as a backup if Fan Lou is jammed. Listing info is older; check it is still open."
+    }
+  ],
+  "schedule": [
+    {
+      "date": "2027-01-06",
+      "title": "OCT Loft, Huaqiangbei & Dongmen night",
+      "summary": "Arrive Futian 09:22 already through immigration, drop bags near Huaqiangbei, then art lofts in the morning, dim sum and gadget malls in the afternoon, Chaoshan beef hotpot and Dongmen's snack alleys at night. Back by ~22:00 for the early flight. Alternative evening: Window of the World instead of Dongmen (see note on the 17:45 item).",
+      "items": [
+        {
+          "start": "09:22",
+          "end": "09:35",
+          "type": "travel",
+          "title": "Arrive Shenzhen Futian (T5610 from West Kowloon)",
+          "place": "Futian Station",
+          "lat": 22.539,
+          "lng": 114.055,
+          "notes": "No border formalities at Futian; follow 地铁 (Metro) signs."
+        },
+        {
+          "start": "09:35",
+          "end": "10:00",
+          "type": "travel",
+          "title": "Metro to hotel area (Line 2/8 → Huaqiang North, or Line 11 → Huaqiang South)",
+          "lat": 22.5442,
+          "lng": 114.0853,
+          "notes": "3 stops, ~8 min ride plus walking. Tap a foreign contactless card or scan Alipay. Or take two Didi cars (~CNY 20–30 each).",
+          "cost": {
+            "amount": 3,
+            "currency": "CNY",
+            "usd": 0.42
+          }
+        },
+        {
+          "start": "10:00",
+          "end": "10:15",
+          "type": "hotel",
+          "title": "Drop bags at hotel (check-in later)",
+          "lat": 22.5395,
+          "lng": 114.0855,
+          "notes": "Ask the front desk to write the hotel name/address in Chinese for Didi tonight. Confirm the hotel is near a Line 11 station."
+        },
+        {
+          "start": "10:15",
+          "end": "10:50",
+          "type": "travel",
+          "title": "Line 2/8 Huaqiang North → Qiaocheng North, Exit B, walk to OCT Loft",
+          "place": "OCT Loft",
+          "lat": 22.54,
+          "lng": 113.988,
+          "notes": "~20 min ride + 10–15 min walk. Alternative: Line 1 to Qiaocheng East Exit A. A Didi is ~25 min, ~CNY 35–45 per car.",
+          "cost": {
+            "amount": 4,
+            "currency": "CNY",
+            "usd": 0.56
+          }
+        },
+        {
+          "start": "10:50",
+          "end": "12:45",
+          "type": "activity",
+          "title": "OCT Loft: galleries, bookshops, coffee",
+          "place": "OCT Loft",
+          "lat": 22.54,
+          "lng": 113.988,
+          "notes": "Coffee first (Phase / SAANCI open early), then OCAT and the north-section design shops once they open ~11:00. Mostly free.",
+          "cost": {
+            "amount": 35,
+            "currency": "CNY",
+            "usd": 4.93
+          }
+        },
+        {
+          "start": "12:45",
+          "end": "13:20",
+          "type": "travel",
+          "title": "Back east: Line 2/8 Qiaocheng North → Huaqiang North",
+          "lat": 22.5442,
+          "lng": 114.0853,
+          "notes": "~20 min ride plus walking.",
+          "cost": {
+            "amount": 4,
+            "currency": "CNY",
+            "usd": 0.56
+          }
+        },
+        {
+          "start": "13:20",
+          "end": "14:30",
+          "type": "meal",
+          "title": "Dim sum lunch at Fan Lou",
+          "place": "Fan Lou (Huaqiangbei main branch)",
+          "lat": 22.5462,
+          "lng": 114.0815,
+          "notes": "Lunch service runs to 16:00. Wednesday after the 12:00 rush should mean a short wait. Order 10–12 baskets plus a noodle dish for five.",
+          "cost": {
+            "amount": 110,
+            "currency": "CNY",
+            "usd": 15.49
+          }
+        },
+        {
+          "start": "14:30",
+          "end": "17:45",
+          "type": "shopping",
+          "title": "Huaqiangbei electronics markets",
+          "place": "Huaqiangbei",
+          "lat": 22.545,
+          "lng": 114.087,
+          "notes": "Suggested loop: SEG Electronics Market (3–6F) → Modern World (cameras) → Yuanwang (phones, start 3F) → Longsheng (accessories, upper floors) → Wanshang (games/audio). Floors close ~18:00–18:30. Power banks only with a clear 3C mark. Test everything and watch it being boxed."
+        },
+        {
+          "start": "17:45",
+          "end": "18:00",
+          "type": "hotel",
+          "title": "Check in / drop purchases at hotel",
+          "lat": 22.5395,
+          "lng": 114.0855,
+          "notes": "ALTERNATIVE EVENING (Window of the World instead of Dongmen): from here take Line 1 Huaqiang Road → Window of the World (~30 min), enter ~18:30 on a night ticket (~CNY 100–120), see the lit replicas until ~21:00, then Line 1/2 back (~30–35 min). Eat early hotpot at 17:00 or eat near OCT Harbour. Better still: swap the day's order (Huaqiangbei 10:00–13:00, then OCT Loft 14:00–16:30, then walk ~15 min to Window of the World for 16:30–20:00) to avoid crossing the city twice."
+        },
+        {
+          "start": "18:00",
+          "end": "19:15",
+          "type": "meal",
+          "title": "Chaoshan beef hotpot dinner",
+          "place": "Chaoshan Damu Beef Shop (Zhenxing West Rd, Huaqiangbei)",
+          "lat": 22.5505,
+          "lng": 114.079,
+          "notes": "Walk or short Didi from the hotel. Small room, so send someone ahead for a 5-top. Order diaolong, brisket fat, beef balls.",
+          "cost": {
+            "amount": 140,
+            "currency": "CNY",
+            "usd": 19.72
+          }
+        },
+        {
+          "start": "19:15",
+          "end": "19:40",
+          "type": "travel",
+          "title": "Metro Line 1 Huaqiang Road → Laojie",
+          "place": "Dongmen Pedestrian St",
+          "lat": 22.5444,
+          "lng": 114.1164,
+          "notes": "3 stops (~8 min) plus walking; or Line 2/8 Huaqiang North → Hubei. Laojie Exit A for the snack alleys.",
+          "cost": {
+            "amount": 2,
+            "currency": "CNY",
+            "usd": 0.28
+          }
+        },
+        {
+          "start": "19:40",
+          "end": "21:30",
+          "type": "nightlife",
+          "title": "Dongmen: pedestrian streets and night snacks",
+          "place": "Dongmen Pedestrian St",
+          "lat": 22.5478,
+          "lng": 114.1156,
+          "notes": "Dessert and snack crawl at DMD Food City: cheung fun, squid skewers, mango pomelo sago. Shops close ~21:00–22:00. Mind your phone in the crowds.",
+          "cost": {
+            "amount": 50,
+            "currency": "CNY",
+            "usd": 7.04
+          }
+        },
+        {
+          "start": "21:30",
+          "end": "22:00",
+          "type": "travel",
+          "title": "Back to hotel (Line 1 or two Didis)",
+          "lat": 22.5395,
+          "lng": 114.0855,
+          "notes": "Didi ~15 min, ~CNY 20–25 per car.",
+          "cost": {
+            "amount": 3,
+            "currency": "CNY",
+            "usd": 0.42
+          }
+        },
+        {
+          "start": "22:00",
+          "end": "23:00",
+          "type": "hotel",
+          "title": "Pack for Harbin; set alarms",
+          "lat": 22.5395,
+          "lng": 114.0855,
+          "notes": "Move power banks (3C only) and lithium batteries to hand luggage. Put winter layers in carry-on for the HRB arrival. Book tomorrow's Didi tonight if not taking the metro. Ask whether the hotel can pack a breakfast box."
+        }
+      ]
+    },
+    {
+      "date": "2027-01-07",
+      "title": "Early flight to Harbin (CZ6481 08:30 SZX → HRB)",
+      "summary": "Leave the hotel ~06:15 on Metro Line 11 straight to Terminal 3, then the 08:30 nonstop lands in Harbin at 13:00. If you end up on the cheaper Spring Airlines 06:55 1-stop instead, everything moves about 1.5 h earlier and the metro is not an option (see notes).",
+      "items": [
+        {
+          "start": "05:40",
+          "end": "06:10",
+          "type": "hotel",
+          "title": "Wake, check out",
+          "lat": 22.5395,
+          "lng": 114.0855,
+          "notes": "Check out the night before if possible (express checkout). FOR THE 06:55 SPRING FLIGHT: wake ~04:15 and leave by ~04:50."
+        },
+        {
+          "start": "06:15",
+          "end": "07:00",
+          "type": "travel",
+          "title": "Metro Line 11 to Airport (T3)",
+          "place": "Shenzhen Airport (SZX)",
+          "lat": 22.6393,
+          "lng": 113.8107,
+          "notes": "From Huaqiang South (first westbound ~06:02), Gangxia North (~06:06) or Futian (~06:09); ~28–35 min to Airport station, directly under T3. Trains every ~6–7 min at this hour. Standard ~CNY 7–8; Business Class carriage 3× (~CNY 21–24) has luggage racks, worth it with big bags. DIDI ALTERNATIVE: two Express cars or one 6-seater, ~35–45 min in light early traffic, ~CNY 80–110 per car (taxi ~CNY 100–130). Similar time, about 2× the cost for five, but door to door. FOR 06:55 SPRING: the first train reaches the airport ~06:37, too late. Take two Didis at ~04:50 (expect night/early pricing) to arrive ~05:30.",
+          "cost": {
+            "amount": 8,
+            "currency": "CNY",
+            "usd": 1.13
+          }
+        },
+        {
+          "start": "07:00",
+          "end": "07:35",
+          "type": "travel",
+          "title": "China Southern check-in / bag drop, security",
+          "place": "Shenzhen Airport (SZX)",
+          "lat": 22.6393,
+          "lng": 113.8107,
+          "notes": "China Southern domestic (from Jul 2026): bag drop closes 30 min before departure (08:00); gates close 15 min before (08:15). Passports for all five. FOR SPRING: assume counters close ~45 min before (06:10). Cabin bag 7 kg and 20×30×40 cm is strictly weighed; checked bags must be prepaid on most fares."
+        },
+        {
+          "start": "07:35",
+          "end": "08:05",
+          "type": "meal",
+          "title": "Breakfast airside",
+          "place": "Shenzhen Airport (SZX)",
+          "lat": 22.6393,
+          "lng": 113.8107,
+          "notes": "Congee, noodles or bakery in T3. Check the gate first: 500-series gates are in the satellite concourse (add 10–15 min by people mover).",
+          "cost": {
+            "amount": 50,
+            "currency": "CNY",
+            "usd": 7.04
+          }
+        },
+        {
+          "start": "08:05",
+          "end": "08:30",
+          "type": "travel",
+          "title": "Boarding",
+          "place": "Shenzhen Airport (SZX)",
+          "lat": 22.6393,
+          "lng": 113.8107,
+          "notes": "Boarding usually starts ~30–40 min before departure."
+        },
+        {
+          "start": "08:30",
+          "end": "13:00",
+          "type": "travel",
+          "title": "Fly CZ6481 SZX → HRB (nonstop, ~4.5 h)",
+          "lat": 45.6234,
+          "lng": 126.2503,
+          "notes": "Harbin will be around −15 to −25 °C. Change into thermals and boots before landing. Spring 1-stop alternative: 06:55 → 12:40. Connection point not recorded in the plan; check whether it's one ticket with through-checked bags or a Kiwi self-transfer."
+        }
+      ]
+    }
+  ],
+  "rainyDay": [
+    "Shenzhen Museum of Contemporary Art & Urban Planning (MOCAPE), Futian Civic Center: huge free indoor museum complex (closed Mondays; Jan 6 is a Wednesday)",
+    "Spend longer inside the Huaqiangbei malls; everything is indoors and linked by footbridges",
+    "Shenzhen Museum (Civic Center), on the city's 40-year transformation story",
+    "Coco Park / MixC malls for food courts and coconut-chicken hotpot",
+    "OCT Loft's galleries and bookshops are mostly indoors; only the walk from the metro is exposed"
+  ],
+  "budgetTips": [
+    "Metro instead of Didi for every leg: CNY 2–8 pp vs CNY 20–110 per car. For the airport, 5 standard metro fares (~CNY 40) vs two cars (~CNY 160–220).",
+    "Window of the World night ticket (after ~18:00) is roughly half the day-ticket price if you only want the illuminated replicas.",
+    "Dongmen grazing at CNY 50–100 pp is cheaper (and more fun) than a sit-down dinner.",
+    "Huaqiangbei: buy multiples as a group (5 cables/cases/chargers) to bargain harder; upper floors of Longsheng sell single units near wholesale.",
+    "Book the Window of the World ticket on Trip.com/Klook a day ahead; it's usually cheaper than the gate.",
+    "If the Spring Airlines fare wins, budget for prepaid checked bags and an early-morning Didi. The saving vs China Southern shrinks once bags and transport are added."
+  ],
+  "sources": [
+    "https://www.cathaypacific.com/cx/en_AU/inspiration/shopping/shenzhen-guide-huaqiangbei-electronics-market.html",
+    "https://www.cathaypacific.com/cx/en_GB/inspiration/dining/best-restaurants-shenzhen-budget.html",
+    "https://www.tatlerasia.com/dining/food/5-dishes-shenzhen",
+    "https://danielfooddiary.com/2026/09/20/fanlou/",
+    "https://au.trip.com/restaurant/china/shenzhen/detail/ChaoShan%20DaMu%20NiuRouDian%20(ZhenXing%20West%20Road)-11319939",
+    "https://ph.trip.com/restaurant/china/shenzhen/detail/ChaoShan%20DaMu%20NiuRouDian%20(HuangGang)-11324439",
+    "https://www.travelofchina.com/dongmen-night-market-shenzhen/",
+    "https://www.travelofchina.com/seg-plaza-shenzhen/",
+    "https://www.eastchinatrip.com/shenzhen-oct-loft-creative-culture-park-guide/",
+    "https://www.mtr.com.hk/archive/ch/services/ShenZhen/magpie-restaurant-en.pdf",
+    "https://www.lonelyplanet.com/pois/1102369",
+    "https://www.klook.com/en-US/activity/9352-window-of-the-world-ticket-guangdong",
+    "https://www.travelchinaguide.com/cityguides/guangdong/shenzhen/subway/line11.htm",
+    "https://en.wikipedia.org/wiki/Line_11_(Shenzhen_Metro)",
+    "https://citiesinsider.com/country/china/shenzhen/szx-airport-guide/en",
+    "https://chinaairlinetravel.com/railway-station/shenzhen-futian/get-to-shenzhen-airport.html",
+    "https://www.sz.gov.cn/en_szgov/news/latest/content/post_12888129.html",
+    "https://www.sz.gov.cn/en_szgov/news/latest/content/post_12871620.html",
+    "https://english.beijing.gov.cn/latest/news/202506/t20250628_4131163.html",
+    "https://en.ch.com/flights/notice-travelers",
+    "https://www.trip.com/guide/transport/shenzhen-metro.html"
+  ]
+}

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tripboard Ops</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="admin.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
+<script src="admin.js" defer></script>
+</head>
+<body>
+
+<!-- Sign-in gate -->
+<div id="gate" class="gate" hidden>
+  <form id="login-form" class="gate-card" novalidate>
+    <div class="brand brand-lg"><span class="logo" aria-hidden="true">◆</span> Tripboard <b>Ops</b></div>
+    <p class="muted" id="gate-msg">Sign in with an admin account.</p>
+    <label class="field"><span>Email</span><input id="login-email" type="email" autocomplete="username" required></label>
+    <label class="field"><span>Password</span><input id="login-password" type="password" autocomplete="current-password" required></label>
+    <p class="form-error" id="login-error" role="alert"></p>
+    <button class="btn primary block" type="submit">Sign in</button>
+    <p class="muted small">Admins are the emails listed in <code>ADMIN_EMAILS</code> on the server. <a href="/">Back to the trip app</a></p>
+  </form>
+  <div id="not-admin" class="gate-card" hidden>
+    <div class="brand brand-lg"><span class="logo" aria-hidden="true">◆</span> Tripboard <b>Ops</b></div>
+    <h1 class="h2">Admins only</h1>
+    <p>You're signed in as <b id="na-email"></b>, which isn't an admin on this server.</p>
+    <p class="muted small">Ask the server owner to add your email to <code>ADMIN_EMAILS</code> and restart it.</p>
+    <div class="row gap"><a class="btn" href="/">Open the trip app</a><button class="btn ghost" id="na-signout" type="button">Sign out</button></div>
+  </div>
+</div>
+
+<div id="app" class="app" hidden>
+  <aside class="sidebar" aria-label="Admin navigation">
+    <div class="brand"><span class="logo" aria-hidden="true">◆</span> Tripboard <b>Ops</b></div>
+    <nav class="nav">
+      <a href="#hotels" data-view="hotels"><span class="ico" aria-hidden="true">▦</span> Hotels</a>
+      <a href="#jobs" data-view="jobs"><span class="ico" aria-hidden="true">≡</span> Jobs <span class="badge" id="nav-running" hidden></span></a>
+      <a href="#scripts" data-view="scripts"><span class="ico" aria-hidden="true">›_</span> Scripts</a>
+      <a href="#users" data-view="users"><span class="ico" aria-hidden="true">◎</span> Users</a>
+      <a href="#server" data-view="server"><span class="ico" aria-hidden="true">◫</span> Server</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="me" id="me"></div>
+      <div class="row gap-sm">
+        <a class="btn ghost sm" href="/">Trip app ↗</a>
+        <button class="btn ghost sm" id="signout" type="button">Sign out</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- HOTELS -->
+    <section class="view" id="view-hotels" aria-labelledby="h-hotels" hidden>
+      <header class="view-head">
+        <div><h1 id="h-hotels">Hotel data</h1><p class="muted">Pick an area, choose a source, and collect hotels into the server's database.</p></div>
+        <div class="stat-inline" id="hotel-total"></div>
+      </header>
+      <div class="hotels-layout">
+        <div class="panel controls">
+          <fieldset class="step">
+            <legend><span class="step-n">1</span> Source</legend>
+            <div class="providers" id="providers" role="radiogroup" aria-label="Data source"></div>
+            <div id="amadeus-opts" class="sub" hidden>
+              <div class="grid2">
+                <label class="field"><span>Check-in</span><input type="date" id="am-in"></label>
+                <label class="field"><span>Check-out</span><input type="date" id="am-out"></label>
+              </div>
+              <label class="field"><span>Adults</span><input type="number" id="am-adults" min="1" max="9" value="2"></label>
+              <p class="muted small">Leave the dates empty to only list hotels (no prices).</p>
+            </div>
+          </fieldset>
+
+          <fieldset class="step" id="area-step">
+            <legend><span class="step-n">2</span> Area</legend>
+            <div class="seg" role="tablist" aria-label="Area type">
+              <button type="button" role="tab" data-mode="city" aria-selected="true">City</button>
+              <button type="button" role="tab" data-mode="rect" aria-selected="false">Rectangle</button>
+              <button type="button" role="tab" data-mode="country" aria-selected="false">Country</button>
+              <button type="button" role="tab" data-mode="world" aria-selected="false">Whole world</button>
+            </div>
+            <div class="mode" data-pane="city">
+              <label class="field"><span>Search a city or place</span>
+                <input id="city-q" type="search" placeholder="e.g. Harbin, Lisbon, Kyoto" autocomplete="off" aria-controls="city-results"></label>
+              <ul class="results" id="city-results" role="listbox" aria-label="Places"></ul>
+              <label class="field"><span>Radius: <b id="radius-val">10 km</b></span>
+                <input id="radius" type="range" min="1" max="150" step="1" value="10" aria-describedby="radius-val"></label>
+              <p class="muted small">Or click the map to move the center.</p>
+            </div>
+            <div class="mode" data-pane="rect" hidden>
+              <button type="button" class="btn block" id="draw-btn" aria-pressed="false">Draw a rectangle on the map</button>
+              <p class="muted small">Press the button, then drag on the map. Panning is paused while you draw.</p>
+            </div>
+            <div class="mode" data-pane="country" hidden>
+              <label class="field"><span>Country</span>
+                <input id="country-q" type="search" placeholder="e.g. Portugal" autocomplete="off" aria-controls="country-results"></label>
+              <ul class="results" id="country-results" role="listbox" aria-label="Countries"></ul>
+              <p class="muted small">Uses the country's bounding box, so it may include bits of its neighbours.</p>
+            </div>
+            <div class="mode" data-pane="world" hidden>
+              <div class="callout warn" role="note">
+                <b>Whole world is a very big job.</b>
+                <p>At 2° tiles that's about 13,000 Overpass requests (more after big cities are split). With the required pause between
+                requests, the public Overpass instance would be busy for <b>a day or more</b>, and heavy use breaks its
+                <a href="https://dev.overpass-api.de/overpass-doc/en/preface/commons.html" target="_blank" rel="noopener">usage policy</a>
+                (be gentle: about 10,000 queries/day max). For world-scale runs, set <code>OVERPASS_URL</code> to a
+                <a href="https://wiki.openstreetmap.org/wiki/Overpass_API/Installation" target="_blank" rel="noopener">self-hosted Overpass</a>.</p>
+                <p>Expect several million hotels and a database of a few GB. You can pause and resume at any time.</p>
+              </div>
+              <label class="check"><input type="checkbox" id="world-ack"> I understand; queue it anyway</label>
+            </div>
+            <div class="area-summary" id="area-summary" aria-live="polite">No area yet.</div>
+          </fieldset>
+
+          <fieldset class="step" id="tile-step">
+            <legend><span class="step-n">3</span> Run</legend>
+            <label class="field"><span>Tile size</span>
+              <select id="tile-deg">
+                <option value="0.1">0.1° (~11 km, dense cities)</option>
+                <option value="0.25">0.25° (~28 km)</option>
+                <option value="0.5" selected>0.5° (~55 km, default)</option>
+                <option value="1">1° (~110 km)</option>
+                <option value="2">2° (~220 km, world)</option>
+              </select></label>
+            <div class="estimate" id="estimate" aria-live="polite"></div>
+            <button class="btn primary block" id="start-job" type="button" disabled>Start job</button>
+          </fieldset>
+
+          <fieldset class="step" id="import-step" hidden>
+            <legend><span class="step-n">2</span> File</legend>
+            <label class="drop" id="drop">
+              <input type="file" id="import-file" accept=".json,application/json">
+              <span><b>Choose a JSON file</b> or drop it here</span>
+              <span class="muted small">Shape of <code>data/hotels-*.json</code>: <code>{checkin, nights, hotels:[{name, lat, lng, stars, totalUsd, perNightUsd, images, url}]}</code></span>
+            </label>
+            <div id="import-preview" class="muted small"></div>
+            <button class="btn primary block" id="start-import" type="button" disabled>Import</button>
+          </fieldset>
+        </div>
+
+        <div class="map-wrap">
+          <div id="map" class="map" role="region" aria-label="Map: area picker and coverage"></div>
+          <div class="map-legend panel" id="legend">
+            <label class="check"><input type="checkbox" id="show-tiles" checked> Coverage tiles</label>
+            <label class="check"><input type="checkbox" id="show-hotels" checked> Hotels</label>
+            <div class="legend-row" id="cov-filter" hidden>Tiles of one job only · <button class="btn sm ghost" id="cov-all" type="button">Show all</button></div>
+            <div class="legend-row"><span class="sw done"></span>done <span class="sw pending"></span>queued <span class="sw failed"></span>failed</div>
+            <button class="btn sm ghost danger-text" id="delete-view" type="button">Delete hotels in drawn area…</button>
+          </div>
+          <div class="map-hint" id="map-hint" hidden>Drag to draw the area · Esc to cancel</div>
+          <div class="map-error" id="map-error" hidden>The map couldn't load. Check your connection; everything else still works.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOBS -->
+    <section class="view" id="view-jobs" aria-labelledby="h-jobs" hidden>
+      <header class="view-head">
+        <div><h1 id="h-jobs">Jobs</h1><p class="muted">Hotel collection runs one job at a time in the background. Jobs resume after a restart.</p></div>
+        <div class="row gap-sm">
+          <select id="job-filter" aria-label="Filter jobs">
+            <option value="">All jobs</option><option value="hotels,import">Hotel data</option><option value="script,backup">Scripts &amp; backups</option>
+          </select>
+        </div>
+      </header>
+      <div class="jobs-layout">
+        <div class="panel job-list" id="job-list" role="list" aria-label="Jobs"></div>
+        <div class="panel job-detail" id="job-detail" aria-live="off"></div>
+      </div>
+    </section>
+
+    <!-- SCRIPTS -->
+    <section class="view" id="view-scripts" aria-labelledby="h-scripts" hidden>
+      <header class="view-head">
+        <div><h1 id="h-scripts">Scripts &amp; backups</h1><p class="muted">Run maintenance scripts on the server and watch their output.</p></div>
+      </header>
+      <div class="cards" id="script-cards"></div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head"><h2>Output</h2><span id="console-title" class="muted small"></span></div>
+          <pre class="console" id="script-console" tabindex="0" aria-label="Script output">Run a script to see its output here.</pre>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Backups</h2><button class="btn primary sm" id="backup-now" type="button">Back up database now</button></div>
+          <div id="backup-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- USERS -->
+    <section class="view" id="view-users" aria-labelledby="h-users" hidden>
+      <header class="view-head">
+        <div><h1 id="h-users">Users</h1><p class="muted">Everyone with an account on this server.</p></div>
+        <label class="switch"><input type="checkbox" id="allow-signup"><span class="track" aria-hidden="true"></span> Allow sign-ups</label>
+      </header>
+      <div class="panel"><div id="user-table"></div></div>
+    </section>
+
+    <!-- SERVER -->
+    <section class="view" id="view-server" aria-labelledby="h-server" hidden>
+      <header class="view-head">
+        <div><h1 id="h-server">Server</h1><p class="muted" id="server-sub"></p></div>
+        <button class="btn sm" id="server-refresh" type="button">Refresh</button>
+      </header>
+      <div class="kpis" id="server-kpis"></div>
+      <div class="two-col">
+        <div class="panel"><div class="panel-head"><h2>Hotel dataset</h2></div><div id="hotel-stats"></div></div>
+        <div class="panel"><div class="panel-head"><h2>Configuration</h2></div><dl class="kv" id="server-config"></dl></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+<dialog id="dialog" class="dialog" aria-labelledby="dialog-title">
+  <form method="dialog">
+    <h2 id="dialog-title"></h2>
+    <div id="dialog-body"></div>
+    <div class="row gap-sm end">
+      <button class="btn ghost" value="cancel" id="dialog-cancel">Cancel</button>
+      <button class="btn primary" value="ok" id="dialog-ok">OK</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

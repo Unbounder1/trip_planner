@@ -1,0 +1,1137 @@
+{
+  "stayId": "shanghai",
+  "city": "Shanghai",
+  "updatedAt": "2026-12-17T00:00:00Z",
+  "tagline": "Art-deco Bund, Pudong skyline, soup dumplings and a final big night",
+  "summary": "Shanghai is the last stop and the trip's big-city finale. The colonial-era Bund faces the Lujiazui towers across the Huangpu River, and the Former French Concession's plane-tree streets, lane houses (shikumen) and cafes feel very different from the earlier stops. It is the best food city on the route for xiaolongbao, shengjian (pan-fried buns) and sweet-savoury Shanghainese 'benbang' cooking.\n\nThe plan is light on purpose. You land on Sunday afternoon and see the Bund at night. Monday covers Nanjing Road, Jing'an Temple and the French Concession. Yu Garden is closed on Mondays, so it is on Tuesday morning, followed by an observation deck at sunset and a farewell group night out. On Wednesday morning you go to Pudong Airport (PVG) to fly home.\n\nMid-January is cold and damp: highs about 8 °C, lows about 2 °C, often grey, with occasional drizzle. It is well before Chinese New Year (6 Feb 2027), so crowds are moderate, but the city's New Year lantern displays may not be up yet. Sunset is around 17:15, so skyline lights are on by dinner time.",
+  "weather": {
+    "summary": "Typical mid-January: cold, humid and often overcast, with occasional light rain. Snow is rare. The damp cold feels colder than the number, and many older restaurants and lane houses are poorly heated.",
+    "highC": 8,
+    "lowC": 2,
+    "daylight": "06:53–17:15 (approx.)",
+    "packing": [
+      "Warm waterproof jacket (lighter than for Harbin)",
+      "Compact umbrella",
+      "Comfortable waterproof walking shoes (10–15 km a day)",
+      "Smart-casual outfit for rooftop bars on the last night (some hotel bars refuse shorts and flip-flops)",
+      "Power bank: you'll use Alipay/Didi/maps all day"
+    ]
+  },
+  "gettingAround": "Metro is the fastest way around central Shanghai: Line 2 runs west to east (Jing'an Temple – People's Square – East Nanjing Rd – Lujiazui – Longyang Rd – Pudong Airport), Line 10 serves Xintiandi, Yuyuan Garden and Jiaotong University (for Wukang Rd), and Line 9 serves Dapuqiao (Tianzifang). Fares are CNY 3–7 within the city. Pay with Alipay's or WeChat's transit QR code. Shanghai Metro has been rolling out tap-to-ride with foreign Visa/Mastercard, but treat the QR code as the reliable option (card coverage is unverified for Jan 2027). Didi works in English through the Alipay mini-program or the Didi app, but with 5 people you need either 2 cars (Express/快车) or one 6-seater (六座商务). Short central rides cost CNY 15–35 per car. Most central sights are walkable: Bund → East Nanjing Rd → People's Square is about 2 km. The Huangpu ferry (Jinling East Rd ↔ Dongchang Rd, about CNY 2, ~10 min) is the cheap, scenic way to cross to Lujiazui. The Bund Sightseeing Tunnel is a tourist trap.",
+  "arrival": "You land at PVG around 14:45 (Juneyao, the plan's flight) or 14:25 (Air China CA 8302, the cheapest Chase option); it is a domestic arrival, so there is no immigration. To get to a Bund, People's Square or Jing'an hotel: (1) Didi 6-seater or 2 Express cars: about 60–75 min on a Sunday afternoon, roughly CNY 180–230 per standard car (taxi estimates; check the app's live price). This is the easiest option with luggage. (2) Maglev to Longyang Rd: 8 min, CNY 50 one-way (sources say a same-day air ticket earns a discount; unverified), then Metro Line 2 about 25–30 min to East Nanjing Rd or People's Square, about 70–80 min door to door including transfers. The Maglev runs about 06:45–21:40 (sources differ by a few minutes). (3) Metro Line 2 straight from the airport: about CNY 7 and about 60–75 min, but you need to change at Guanglan Rd and the trains get crowded. This is the cheapest option but painful with 5 suitcases. Recommendation: Didi for arrival.",
+  "neighborhoods": [
+    {
+      "name": "The Bund / East Nanjing Road",
+      "why": "Best base for a short stay: you can walk to the skyline at night, Nanjing Road and Yu Garden, and Line 2 and Line 10 are close. Hotels are pricier, and riverside streets are crowded on weekend evenings.",
+      "lat": 31.2385,
+      "lng": 121.482
+    },
+    {
+      "name": "People's Square",
+      "why": "Central Line 1/2/8 hub. You can walk to Nanjing Road and Fuzhou Rd restaurants, and the Bund is 20 min on foot. Hotels here are usually cheaper than on the Bund.",
+      "lat": 31.2296,
+      "lng": 121.4744
+    },
+    {
+      "name": "Jing'an (West Nanjing Rd)",
+      "why": "Polished area near Jing'an Temple and close to the French Concession, with good cocktail bars and malls. It is 3 Line 2 stops from the Bund.",
+      "lat": 31.225,
+      "lng": 121.45
+    },
+    {
+      "name": "Former French Concession (Xuhui/Huangpu)",
+      "why": "Prettiest streets and the best cafes and restaurants, but it's a bit further from the Bund and PVG.",
+      "lat": 31.21,
+      "lng": 121.455
+    }
+  ],
+  "mustKnow": [
+    "Yu Garden is CLOSED on Mondays (Jan 11). It is in the plan for Tue Jan 12. It opens 09:00 (last entry about 16:00) and costs CNY 30 in low season (Dec–Mar). The bazaar, Old Street and City God Temple area outside the walled garden stays open every day.",
+    "Bund and Lujiazui skyline lights normally switch on around dusk (about 18:00 in winter) and go off around 22:00 on ordinary nights. A Shanghai government notice describes the 23:00 holiday finish as a one-hour extension. Be on the riverside by 21:30 at the latest. On holiday nights the hours change.",
+    "Venues that closed: Bar Rouge (Bund 18, now a club called KEV), M on the Bund and Kartel have all closed, so ignore older guides that list them.",
+    "Payments: almost everywhere is QR-only. Set up Alipay and/or WeChat Pay with a foreign card before arriving, and carry some cash (CNY 300–500 per person) as a backup for small snack shops.",
+    "Group of 5: book dinners for 5 by phone, WeChat or the Dianping app 1–3 days ahead. Many popular places only reserve for parties of 4+, or only for private rooms (包间) with a minimum spend. Ask your hotel concierge to call.",
+    "Scam warning: on East Nanjing Road and around People's Square, friendly 'students' or 'tourists' who invite you to a tea ceremony or bar run a well-known overpricing scam. Politely decline.",
+    "Ride-hailing for 5: choose 六座商务 (6-seater business car) in Didi, or split into two cars, because standard taxis take only 4 passengers.",
+    "The Shanghai Museum (People's Square and the new East branch in Pudong) is generally closed on Mondays, so if you want a museum, go on Tuesday or Sunday.",
+    "Hairy crab (大闸蟹) peak season is roughly October–December. By mid-January live crabs are past their best and harder to find. Crab-roe xiaolongbao and crab-meat noodles are sold year-round and are the easy way to taste it."
+  ],
+  "places": [
+    {
+      "name": "Pudong Airport (PVG)",
+      "category": "transit",
+      "summary": "Shanghai's main airport, about 30–45 km east of the centre, where you arrive on Jan 10 and leave on Jan 13.",
+      "whyGo": "Arrival and departure airport.",
+      "duration": "60–90 min transfer each way",
+      "bestTime": "On departure day, leave the hotel 3.5–4 h before an international flight.",
+      "tips": "Check which terminal (T1 or T2) your airline uses. Line 2 and the Maglev station sit between T1 and T2. A Didi to the Bund costs roughly CNY 180–230 per standard car.",
+      "ticket": null,
+      "priceUsd": null,
+      "hours": "24 h",
+      "lat": 31.1433,
+      "lng": 121.8053,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Shanghai_Pudong_Airport_2024_%28cropped%29.jpg/960px-Shanghai_Pudong_Airport_2024_%28cropped%29.jpg",
+      "url": "https://en.wikipedia.org/wiki/Shanghai_Pudong_International_Airport"
+    },
+    {
+      "name": "The Bund",
+      "category": "sight",
+      "summary": "A 1.5 km riverside promenade lined with 1920s–30s bank and hotel buildings, facing the Lujiazui skyline across the Huangpu.",
+      "whyGo": "Shanghai's signature view, and it's free.",
+      "duration": "1–2 h",
+      "bestTime": "From dusk (about 17:30) to 21:30 on Jan 10. Lights usually go off around 22:00.",
+      "tips": "Walk from Waibaidu (Garden) Bridge south to the Chen Yi statue. The Peace Hotel and the HSBC/Customs House stretch are the most photogenic. Crowds are moderate on winter weeknights. Crossing points onto the promenade are limited, so use the marked underpasses.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "Open 24 h (lights ~dusk–22:00)",
+      "lat": 31.24,
+      "lng": 121.49,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/The_Bund_2.jpg/960px-The_Bund_2.jpg",
+      "url": "https://en.wikipedia.org/wiki/The_Bund"
+    },
+    {
+      "name": "Nanjing Road",
+      "category": "shopping",
+      "summary": "East Nanjing Road is a pedestrian shopping street of neon signs and old department stores running from People's Square to the Bund. West Nanjing Road (near Jing'an Temple) has luxury malls.",
+      "whyGo": "Classic Shanghai street scene, and it connects the hotel area with the Bund.",
+      "duration": "1–1.5 h",
+      "bestTime": "Morning is quiet. After dark is most atmospheric.",
+      "tips": "The shops themselves are mostly chains. Stop for snacks: Shen Dacheng (沈大成) sticky-rice cakes and Laoxiangzhai. Watch for the tea-house scam.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "Shops about 10:00–22:00",
+      "lat": 31.236,
+      "lng": 121.475,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/East_Nanjing_Road_2020_%2850361842166%29.jpg/960px-East_Nanjing_Road_2020_%2850361842166%29.jpg",
+      "url": "https://en.wikipedia.org/wiki/Nanjing_Road"
+    },
+    {
+      "name": "Jing'an Temple",
+      "category": "sight",
+      "summary": "A gilded Buddhist temple ('Bubbling Well Temple') rebuilt among the skyscrapers of West Nanjing Road.",
+      "whyGo": "Striking contrast of golden roofs against glass towers, and it's a quick, easy visit.",
+      "duration": "45–60 min",
+      "bestTime": "Mid-morning on Jan 11",
+      "tips": "Metro Line 2/7/14 Jing'an Temple station, exit 1. Toss a coin at the bronze urn for luck. It is busy but not crowded on weekdays.",
+      "ticket": "CNY 50 (can rise to CNY 100 around Spring Festival)",
+      "priceUsd": 7,
+      "hours": "About 07:30–17:00, last entry 16:30",
+      "lat": 31.2235,
+      "lng": 121.4453,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/%E9%9D%99%E5%AE%89%E5%AF%BA%C2%B7%E4%B8%8A%E6%B5%B7%E9%9D%99%E5%AE%89.jpg/960px-%E9%9D%99%E5%AE%89%E5%AF%BA%C2%B7%E4%B8%8A%E6%B5%B7%E9%9D%99%E5%AE%89.jpg",
+      "url": "https://www.trvlogue.com/en/shanghai-jingan-temple-guide"
+    },
+    {
+      "name": "Former French Concession",
+      "category": "sight",
+      "summary": "A leafy district of plane-tree avenues, villas, art-deco apartments and lane houses, now full of cafes, boutiques and restaurants.",
+      "whyGo": "The most livable, photogenic part of Shanghai and the best area for wandering.",
+      "duration": "Half day",
+      "bestTime": "Jan 11, late morning to afternoon",
+      "tips": "Start at Wukang Mansion (the 'ship' building at Wukang Rd/Huaihai Rd), walk Wukang Road and Anfu Road, then Didi to Tianzifang and Xintiandi. Wukang Mansion is a residential building, so photograph it from outside.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "Streets 24 h, shops about 10:00–21:00",
+      "lat": 31.21,
+      "lng": 121.455,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Wukang_109.JPG/960px-Wukang_109.JPG",
+      "url": "https://en.wikipedia.org/wiki/French_concession_of_Shanghai"
+    },
+    {
+      "name": "Wukang Mansion & Wukang Road",
+      "category": "sight",
+      "summary": "A 1924 flatiron apartment block (the Normandie) at the start of a quiet road lined with historic villas.",
+      "whyGo": "The French Concession's postcard shot.",
+      "duration": "45 min",
+      "bestTime": "Before 14:00, while the light is good",
+      "tips": "Metro Line 10/11 Jiaotong University. The best photos are from the corner across Huaihai Middle Rd. It's busy with photographers, so be considerate.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "Exterior only",
+      "lat": 31.2045,
+      "lng": 121.4383,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Wukang_Mansion_20251128.jpg/960px-Wukang_Mansion_20251128.jpg",
+      "url": "https://en.wikipedia.org/wiki/Wukang_Mansion"
+    },
+    {
+      "name": "Tianzifang",
+      "category": "shopping",
+      "summary": "A maze of shikumen alleys converted into small shops, bars and cafes.",
+      "whyGo": "Fun lane-house atmosphere and souvenir shopping.",
+      "duration": "1–1.5 h",
+      "bestTime": "Afternoon",
+      "tips": "Metro Line 9 Dapuqiao, exit 1. It's touristy, and the narrow lanes jam up on weekends. Mondays are calmer.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "Shops about 10:00–22:00",
+      "lat": 31.21,
+      "lng": 121.4647,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Shanghai_Tianzifang_%E4%B8%8A%E6%B5%B7%E7%94%B0%E5%AD%90%E5%9D%8A_-_panoramio.jpg/960px-Shanghai_Tianzifang_%E4%B8%8A%E6%B5%B7%E7%94%B0%E5%AD%90%E5%9D%8A_-_panoramio.jpg",
+      "url": "https://en.wikipedia.org/wiki/Tianzifang"
+    },
+    {
+      "name": "Xintiandi",
+      "category": "shopping",
+      "summary": "Restored shikumen blocks turned into an upscale dining and shopping district. The Dongtaili extension opened in September 2025.",
+      "whyGo": "Polished lane-house architecture and lots of group-friendly restaurants.",
+      "duration": "1 h",
+      "bestTime": "Early evening",
+      "tips": "Metro Line 10/13 Xintiandi. Sinan Mansions and Bar Leone are a 10-min walk south-west.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "Most venues about 10:00–late",
+      "lat": 31.2226,
+      "lng": 121.4701,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Xintiandi5.jpg/960px-Xintiandi5.jpg",
+      "url": "https://en.wikipedia.org/wiki/Xintiandi"
+    },
+    {
+      "name": "Yu Garden & Old City",
+      "category": "sight",
+      "summary": "A Ming-dynasty classical garden (rockeries, ponds, pavilions) inside the old walled city, surrounded by the Yuyuan Bazaar, the City God Temple and the zig-zag-bridge Huxinting Teahouse.",
+      "whyGo": "Shanghai's finest classical garden and its liveliest old-town snack streets.",
+      "duration": "2.5–3.5 h incl. bazaar",
+      "bestTime": "Be at the gate at 09:00 on Tue Jan 12, before tour groups.",
+      "tips": "CLOSED MONDAYS. Book a day ahead on Trip.com/Klook or the official WeChat mini program, or buy at the window. Metro Line 10/14 Yuyuan Garden. Yuyuan now has year-round evening lighting, and the 2027 Lantern Festival dates are unpublished and it usually opens later in January, so lanterns may not be up yet. Fangbang Middle Road (Old Street) is good for snacks.",
+      "ticket": "CNY 30 (Dec–Mar low season)",
+      "priceUsd": 4.3,
+      "hours": "Tue–Sun 09:00–16:30, last entry 16:00; closed Mondays",
+      "lat": 31.2272,
+      "lng": 121.4921,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Shanghai_-_Yu_Garden_-_0035.jpg/960px-Shanghai_-_Yu_Garden_-_0035.jpg",
+      "url": "https://www.klook.com/activity/16738-yu-garden-admission-ticket-shanghai/"
+    },
+    {
+      "name": "City God Temple (Chenghuang Miao)",
+      "category": "sight",
+      "summary": "A Taoist temple beside Yu Garden at the heart of the bazaar.",
+      "whyGo": "A quick, atmospheric add-on to Yu Garden.",
+      "duration": "30 min",
+      "bestTime": "Right after Yu Garden",
+      "tips": "It's in the middle of the bazaar, so combine it with the Nanxiang xiaolongbao queue.",
+      "ticket": "About CNY 10 (unverified for 2027)",
+      "priceUsd": 1.5,
+      "hours": "About 08:30–16:30",
+      "lat": 31.2278,
+      "lng": 121.4881,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/%E5%9F%8E%E9%9A%8D%E5%BA%99%C2%B7%E4%B8%8A%E6%B5%B7%E5%8D%97%E5%B8%82.jpg/960px-%E5%9F%8E%E9%9A%8D%E5%BA%99%C2%B7%E4%B8%8A%E6%B5%B7%E5%8D%97%E5%B8%82.jpg",
+      "url": "https://en.wikipedia.org/wiki/City_God_Temple_of_Shanghai"
+    },
+    {
+      "name": "Shanghai Tower – Top of Shanghai Observatory (118F)",
+      "category": "sight",
+      "summary": "China's tallest building (632 m). The indoor 118th-floor deck at about 546 m has 360° views, and an optional add-on shows the 126th-floor tuned mass damper.",
+      "whyGo": "Highest and best overall deck; at sunset you get the city in daylight and lit up.",
+      "duration": "1–1.5 h",
+      "bestTime": "Enter about 16:15 on Jan 12 for the ~17:15 sunset",
+      "tips": "Metro Line 2 Lujiazui, exit 6, then a 10-min walk. Buy online the day before. On grey, polluted or foggy days the view can be zero, so check the weather that morning and swap with Flair drinks if it's socked in.",
+      "ticket": "CNY 180 (118F); CNY 268 with the 126F damper. Holiday pricing can be higher.",
+      "priceUsd": 25,
+      "hours": "08:30–22:00, last entry 21:30 (sources vary)",
+      "lat": 31.2355,
+      "lng": 121.501,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/20191114_Shanghai_Tower_%282%29.jpg/960px-20191114_Shanghai_Tower_%282%29.jpg",
+      "url": "https://www.trvlogue.com/en/shanghai-tower-tickets-guide"
+    },
+    {
+      "name": "Shanghai World Financial Center (SWFC) Observatory",
+      "category": "sight",
+      "summary": "The 'bottle opener' tower. Decks on 94F, 97F and the 100F glass-floored Skywalk at 474 m.",
+      "whyGo": "Alternative to the Shanghai Tower, with the glass-floor thrill and a view of the Shanghai Tower itself.",
+      "duration": "1–1.5 h",
+      "bestTime": "Sunset or night",
+      "tips": "It's next door to the Shanghai Tower, so pick one. Older listings give about CNY 120 for 94F only and CNY 180 for 94F+97F+100F (2026–27 prices unverified).",
+      "ticket": "About CNY 120–180 (unverified)",
+      "priceUsd": 25,
+      "hours": "10:00–22:00, last entry 21:30",
+      "lat": 31.2367,
+      "lng": 121.5028,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Shanghai_World_Financial_Center_%28March_9th_2024%29_%28cropped2%29.jpg/960px-Shanghai_World_Financial_Center_%28March_9th_2024%29_%28cropped2%29.jpg",
+      "url": "https://travelchinaguide.com/attraction/shanghai/financial-center.htm"
+    },
+    {
+      "name": "Jin Mao Tower 88F Observation Deck",
+      "category": "sight",
+      "summary": "1999 pagoda-style tower with an 88th-floor deck (about 340 m) looking down the Grand Hyatt atrium. There's also an outdoor harnessed 'Skywalk' on its edge.",
+      "whyGo": "Cheapest of the Lujiazui decks, and you get the best photos OF Shanghai Tower and SWFC.",
+      "duration": "45–60 min",
+      "bestTime": "Sunset",
+      "tips": "Alternatively, have a drink in the Grand Hyatt's 87F bar for a similar view.",
+      "ticket": "About CNY 120–130 (resale listings ~HK$103–140; official price unverified)",
+      "priceUsd": 18,
+      "hours": "08:30–21:30, last entry 21:00 (reseller listing)",
+      "lat": 31.2372,
+      "lng": 121.5014,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Jin_Mao_Tower_Pudong_21860-Shanghai_%2832939744091%29.jpg/960px-Jin_Mao_Tower_Pudong_21860-Shanghai_%2832939744091%29.jpg",
+      "url": "https://www.klook.com/activity/3972"
+    },
+    {
+      "name": "Oriental Pearl Tower",
+      "category": "sight",
+      "summary": "The 1994 pink-baubled TV tower. Glass-floor deck at 259 m plus the Shanghai history museum at its base.",
+      "whyGo": "Iconic, but better looked at than from. Skip it unless someone wants the kitsch.",
+      "duration": "1.5 h",
+      "bestTime": "Daytime",
+      "tips": "It's the busiest deck, with long queues and the lowest view. Most people get more from the Shanghai Tower or Jin Mao.",
+      "ticket": "About CNY 199+ depending on package (unverified)",
+      "priceUsd": 28,
+      "hours": "About 09:00–21:00",
+      "lat": 31.2417,
+      "lng": 121.4947,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Oriental_Pearl_Tower_20251126.jpg/960px-Oriental_Pearl_Tower_20251126.jpg",
+      "url": "https://en.wikipedia.org/wiki/Oriental_Pearl_Tower"
+    },
+    {
+      "name": "Huangpu River Ferry (Jinling East Rd – Dongchang Rd)",
+      "category": "transit",
+      "summary": "Commuter ferry across the Huangpu, about 10 minutes.",
+      "whyGo": "A river crossing with skyline views for about CNY 2, compared with CNY 100+ cruises.",
+      "duration": "20 min incl. waiting",
+      "bestTime": "Afternoon of Jan 12 when crossing to Lujiazui",
+      "tips": "Pay by transit QR code or cash. Dongchang Rd pier is about 15 min walk to the Shanghai Tower.",
+      "ticket": "About CNY 2",
+      "priceUsd": 0.3,
+      "hours": "Roughly 07:00–22:00",
+      "lat": 31.2335,
+      "lng": 121.492,
+      "image": null,
+      "url": "https://english.shanghai.gov.cn/"
+    },
+    {
+      "name": "Flair Rooftop (Ritz-Carlton Pudong, 58F)",
+      "category": "nightlife",
+      "summary": "Shanghai's highest rooftop bar, facing the Oriental Pearl Tower and the Bund across the river.",
+      "whyGo": "The most dramatic skyline drink in the city for a farewell toast.",
+      "duration": "1.5 h",
+      "bestTime": "Before 22:00, while the skyline lights are on",
+      "tips": "Reserve a table for 5 by phone or WeChat a few days ahead. Expect a minimum spend for window or terrace seats. The outdoor terrace may be closed or cold in January. Smart-casual dress.",
+      "ticket": "Cocktails about CNY 150–200 (estimate)",
+      "priceUsd": 25,
+      "hours": "Mon–Fri 17:30–01:00, Sat–Sun 14:30–01:00 (2024 listing)",
+      "lat": 31.2385,
+      "lng": 121.499,
+      "image": null,
+      "url": "https://english.shanghai.gov.cn/en-BarsandPubs/20240521/92fab3435d954b329c7c0bc3fe0ceba6.html"
+    },
+    {
+      "name": "ROOF at The Shanghai EDITION (29F)",
+      "category": "nightlife",
+      "summary": "Leafy rooftop bar above East Nanjing Rd with a 360° view including the river and the Pudong towers.",
+      "whyGo": "A Bund-side rooftop within walking distance of most hotels.",
+      "duration": "1–1.5 h",
+      "bestTime": "20:30–22:00",
+      "tips": "Book for 5. In January sit in the glassed-in indoor section.",
+      "ticket": "Cocktails about CNY 120–160 (estimate)",
+      "priceUsd": 20,
+      "hours": "Daily 17:30–24:00 (2024 listing)",
+      "lat": 31.2405,
+      "lng": 121.4865,
+      "image": null,
+      "url": "https://english.shanghai.gov.cn/en-BarsandPubs/20240521/92fab3435d954b329c7c0bc3fe0ceba6.html"
+    },
+    {
+      "name": "Bar Leone Shanghai (Sinan Mansions)",
+      "category": "nightlife",
+      "summary": "The Shanghai branch (opened Nov 9, 2025) of Hong Kong's Bar Leone, World's 50 Best Bars No. 1 in 2025. Its Roman-style 'sports bar without screens' serves easy-drinking classics.",
+      "whyGo": "The buzziest new cocktail bar in the city, with a fun, unpretentious atmosphere for a group.",
+      "duration": "1.5–2 h",
+      "bestTime": "After 22:00",
+      "tips": "It's mostly walk-in with queues. Arrive early or go late, and split into 2+3 if needed. 525–527 Fuxing Middle Rd.",
+      "ticket": "Cocktails about CNY 100–130 (estimate)",
+      "priceUsd": 17,
+      "hours": "Daily 18:00–01:00",
+      "lat": 31.2168,
+      "lng": 121.4632,
+      "image": null,
+      "url": "https://english.shanghai.gov.cn/en-FirstStores/20251111/b0eba888b85049479795cdc72930d065.html"
+    },
+    {
+      "name": "Union Trading Company",
+      "category": "nightlife",
+      "summary": "Lively, American-style cocktail bar, a Shanghai institution, No. 74 on Asia's 50 Best Bars 2025.",
+      "whyGo": "Big tables, loud music, good burgers. Easy for 5.",
+      "duration": "1.5 h",
+      "bestTime": "Late evening",
+      "tips": "64 Fumin Rd, Jing'an. Reserve a table for 5.",
+      "ticket": "Cocktails about CNY 90–120 (estimate)",
+      "priceUsd": 15,
+      "hours": "Evenings to late (verify)",
+      "lat": 31.2238,
+      "lng": 121.4523,
+      "image": null,
+      "url": "https://rachelgouk.com/award-winning-cocktail-bars-in-shanghai/"
+    },
+    {
+      "name": "Shanghai Museum East (Pudong)",
+      "category": "museum",
+      "summary": "Huge new branch of the Shanghai Museum (opened 2024) with bronzes, ceramics and painting.",
+      "whyGo": "Best rainy-day option.",
+      "duration": "2–3 h",
+      "bestTime": "Tuesday or Sunday (generally closed Mondays)",
+      "tips": "Free, but needs a timed reservation through the museum's WeChat or website, and slots go quickly.",
+      "ticket": "Free with reservation (special exhibitions extra)",
+      "priceUsd": 0,
+      "hours": "Generally Tue–Sun 09:00–17:00 (verify)",
+      "lat": 31.2145,
+      "lng": 121.5435,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Shanghai_Museum_East.jpg/960px-Shanghai_Museum_East.jpg",
+      "url": "https://en.wikipedia.org/wiki/Shanghai_Museum_East"
+    }
+  ],
+  "food": [
+    {
+      "name": "Lai Lai Xiao Long",
+      "localName": "莱莱小笼",
+      "cuisine": "Xiaolongbao",
+      "price": "$$",
+      "area": "Near East Nanjing Rd (Tianjin Rd)",
+      "summary": "Michelin Bib Gourmand (2024 and 2025). Dumplings are made to order, with thin skins and lots of soup. Best known for crab-roe versions.",
+      "mustOrder": [
+        "Crab roe & pork xiaolongbao (蟹膏鲜肉, about CNY 70/8)",
+        "Crab meat & pork (蟹粉鲜肉, about CNY 40/8)",
+        "Crab xiao huntun soup (about CNY 30)"
+      ],
+      "lat": 31.2365,
+      "lng": 121.4805,
+      "hours": "Lunch and dinner, with an afternoon break of about an hour",
+      "tips": "504 Tianjin Rd. There are lunch queues, so go after 13:30. A second branch is in Jing'an (opened 2023)."
+    },
+    {
+      "name": "Jia Jia Tang Bao",
+      "localName": "佳家汤包",
+      "cuisine": "Xiaolongbao",
+      "price": "$",
+      "area": "People's Square (Huanghe Rd)",
+      "summary": "A cheap local favourite since 1986: pork xiaolongbao about CNY 23 for 12.",
+      "mustOrder": [
+        "Pork xiaolongbao (鲜肉)",
+        "Crab & pork (蟹粉鲜肉, about CNY 38/12)",
+        "Egg-drop & seaweed soup"
+      ],
+      "lat": 31.2366,
+      "lng": 121.468,
+      "hours": "Opens early (breakfast) until it sells out (about 19:00, verify)",
+      "tips": "90 Huanghe Rd. Order and pay at the counter, then share a table. A good Jan 11 breakfast before Nanjing Road."
+    },
+    {
+      "name": "Yang's Dumplings (Huanghe Rd)",
+      "localName": "小杨生煎 黄河路店",
+      "cuisine": "Shengjian (pan-fried soup buns)",
+      "price": "$",
+      "area": "People's Square (Huanghe Rd)",
+      "summary": "The best-known shengjian chain. Crisp-bottomed, soup-filled pan-fried buns, about CNY 2–3 each.",
+      "mustOrder": [
+        "Pork shengjian (four per portion)",
+        "Shrimp shengjian",
+        "Beef curry soup with vermicelli"
+      ],
+      "lat": 31.2368,
+      "lng": 121.4683,
+      "hours": "About 07:00–20:00",
+      "tips": "97 Huanghe Rd, opposite Jia Jia. Bite a small hole and sip first, because the soup squirts. There are branches across the city, so it's an easy departure-morning breakfast."
+    },
+    {
+      "name": "Nanxiang Mantou Dian (Yu Garden)",
+      "localName": "南翔馒头店",
+      "cuisine": "Xiaolongbao",
+      "price": "$–$$",
+      "area": "Yu Garden bazaar",
+      "summary": "The historic Yu Garden xiaolongbao house by the Huxinting zig-zag bridge. It's touristy but convenient and part of the experience.",
+      "mustOrder": [
+        "Pork xiaolongbao",
+        "Crab-roe xiaolongbao"
+      ],
+      "lat": 31.2276,
+      "lng": 121.4893,
+      "hours": "About 10:00–21:00",
+      "tips": "85 Yuyuan Rd. The ground-floor takeaway window queue is long but cheapest. Upstairs seated floors cost more but suit 5 people. Go at 11:15, before the lunch rush."
+    },
+    {
+      "name": "Lin Long Fang",
+      "localName": "麟笼坊",
+      "cuisine": "Xiaolongbao",
+      "price": "$",
+      "area": "Near Xintiandi / Dapuqiao",
+      "summary": "Thin-skinned, excellent xiaolongbao with shorter waits than Jia Jia. Pork about CNY 20/12.",
+      "mustOrder": [
+        "Pork xiaolongbao",
+        "Crab-pork",
+        "'Family feast' mixed basket (全家福, about CNY 35/12)"
+      ],
+      "lat": 31.2128,
+      "lng": 121.472,
+      "hours": "Breakfast to evening (verify)",
+      "tips": "10 Jianguo East Rd (coords approximate). Handy between Tianzifang and Xintiandi."
+    },
+    {
+      "name": "Lao Zheng Xing",
+      "localName": "老正兴菜馆",
+      "cuisine": "Shanghainese (benbang)",
+      "price": "$$",
+      "area": "Fuzhou Rd, People's Square",
+      "summary": "Shanghainese restaurant founded in 1862 (sometimes called the oldest benbang house). Classic, sweet and oily, with big shared plates.",
+      "mustOrder": [
+        "Red-braised pork (红烧肉)",
+        "Stir-fried river shrimp (清炒虾仁)",
+        "Smoked fish (熏鱼)",
+        "Braised river fish tail (红烧划水)"
+      ],
+      "lat": 31.2343,
+      "lng": 121.476,
+      "hours": "About 11:00–14:00, 17:00–21:00",
+      "tips": "556 Fuzhou Rd. Good for the Jan 10 arrival dinner, 15 min walk from the Bund. Book a table for 5."
+    },
+    {
+      "name": "Lan Xin Restaurant",
+      "localName": "兰心餐厅",
+      "cuisine": "Shanghainese home cooking",
+      "price": "$",
+      "area": "Jinxian Rd, French Concession",
+      "summary": "A tiny, no-frills Bib Gourmand favourite for honest home-style Shanghainese food at low prices.",
+      "mustOrder": [
+        "Red-braised pork with eggs",
+        "Scallion-oil noodles / cold dishes",
+        "Braised fish",
+        "Seasonal greens"
+      ],
+      "lat": 31.2215,
+      "lng": 121.456,
+      "hours": "Lunch and dinner (verify)",
+      "tips": "130 Jinxian Rd. Very small, so call ahead to hold a table for 5 or go early (about 17:15)."
+    },
+    {
+      "name": "Old Jesse (Lao Ji Shi)",
+      "localName": "老吉士",
+      "cuisine": "Shanghainese",
+      "price": "$$",
+      "area": "Tianping Rd, near Wukang Rd",
+      "summary": "A cult Shanghainese restaurant since 1998. No. 38 on Opinionated About Dining Casual Asia 2025.",
+      "mustOrder": [
+        "Red-braised pork (红烧肉)",
+        "Scallion-oil fish head (葱烤鱼头, order ahead)",
+        "Crab-roe tofu",
+        "Drunken chicken"
+      ],
+      "lat": 31.2026,
+      "lng": 121.4386,
+      "hours": "About 11:00–14:30, 17:00–21:30",
+      "tips": "41 Tianping Rd. Book 3–7 days ahead for 5. It's cramped, so ask for the upstairs room. 5 min walk from Wukang Mansion, which makes it the Jan 11 lunch."
+    },
+    {
+      "name": "Fu 1088",
+      "localName": "福1088",
+      "cuisine": "Refined Shanghainese",
+      "price": "$$$",
+      "area": "Zhenning Rd, Jing'an/Changning",
+      "summary": "Splurge Shanghainese served in private rooms of a 1930s Spanish-style villa.",
+      "mustOrder": [
+        "Smoked fish",
+        "Crab-meat dishes (seasonal)",
+        "Red-braised pork",
+        "Sweet-and-sour mandarin fish"
+      ],
+      "lat": 31.2203,
+      "lng": 121.431,
+      "hours": "Lunch and dinner (verify)",
+      "tips": "375 Zhenning Rd. Private rooms with a minimum spend per room. Book well ahead. A good alternative farewell dinner (2025–26 status unverified)."
+    },
+    {
+      "name": "Wang Bao He",
+      "localName": "王宝和酒家",
+      "cuisine": "Hairy crab / Shanghainese",
+      "price": "$$$",
+      "area": "Fuzhou Rd, People's Square",
+      "summary": "A historic hairy-crab specialist (founded in the 18th century) with a full crab banquet menu.",
+      "mustOrder": [
+        "Hairy crab (if still available)",
+        "Crab-roe noodles",
+        "Crab-meat tofu",
+        "Aged huangjiu (yellow wine)"
+      ],
+      "lat": 31.2346,
+      "lng": 121.4747,
+      "hours": "About 11:00–14:00, 17:00–21:00",
+      "tips": "603 Fuzhou Rd. Mid-January is the tail end of or past crab season, so call ahead to check live crab availability and prices. Crab-roe dishes are available year-round."
+    },
+    {
+      "name": "Lost Heaven (Bund)",
+      "localName": "花马天堂",
+      "cuisine": "Yunnan / Southwest",
+      "price": "$$",
+      "area": "Yan'an East Rd, the Bund",
+      "summary": "Moody, group-friendly restaurant with Yunnan and Mekong dishes and a cocktail bar upstairs, a few minutes from the Bund.",
+      "mustOrder": [
+        "Wild mushroom dishes",
+        "Dai-style grilled fish",
+        "Pu'er braised pork",
+        "Crossing-the-bridge noodles"
+      ],
+      "lat": 31.2335,
+      "lng": 121.488,
+      "hours": "Lunch and dinner (verify)",
+      "tips": "17 Yan'an East Rd. Reservations take a table for 5, and it's a good final-night dinner with the Bund a short walk away. A change from the run of Shanghainese food."
+    },
+    {
+      "name": "Xindalu (Hyatt on the Bund)",
+      "localName": "新大陆",
+      "cuisine": "Peking duck / Chinese",
+      "price": "$$$",
+      "area": "North Bund",
+      "summary": "Hotel Chinese restaurant known for wood-fired Peking duck carved tableside.",
+      "mustOrder": [
+        "Peking duck (order a whole duck for 5)",
+        "Drunken chicken",
+        "Huaiyang-style dishes"
+      ],
+      "lat": 31.2475,
+      "lng": 121.4895,
+      "hours": "About 11:30–14:30, 17:30–22:00",
+      "tips": "199 Huangpu Rd. Duck often has to be pre-ordered with the booking. It's close to the Vue Bar at the same hotel for after-dinner skyline drinks (Vue's winter status unverified)."
+    }
+  ],
+  "schedule": [
+    {
+      "date": "2027-01-10",
+      "title": "Fly in & The Bund by night",
+      "summary": "Land at PVG mid-afternoon, Didi to the hotel, then walk the Bund as the skyline lights come on, followed by a classic Shanghainese dinner.",
+      "items": [
+        {
+          "start": "11:35",
+          "end": "14:45",
+          "type": "travel",
+          "title": "Flight HRB → PVG (Juneyao)",
+          "place": "Pudong Airport (PVG)",
+          "lat": 31.1433,
+          "lng": 121.8053,
+          "notes": "If you book Air China CA 8302 instead it is 11:25 → 14:25. Domestic arrival, no immigration.",
+          "cost": {
+            "amount": 1180,
+            "currency": "CNY",
+            "usd": 166
+          }
+        },
+        {
+          "start": "14:45",
+          "end": "15:30",
+          "type": "travel",
+          "title": "Deplane & collect bags",
+          "place": "Pudong Airport (PVG)",
+          "lat": 31.1433,
+          "lng": 121.8053,
+          "notes": "Order a Didi 6-seater (六座商务) or 2 Express cars from the official pickup zone."
+        },
+        {
+          "start": "15:30",
+          "end": "16:45",
+          "type": "travel",
+          "title": "Didi to hotel (Bund / People's Square)",
+          "lat": 31.2385,
+          "lng": 121.482,
+          "notes": "About 60–75 min. Alternative: Maglev to Longyang Rd (8 min, CNY 50) + Metro Line 2, about 75 min door to door.",
+          "cost": {
+            "amount": 45,
+            "currency": "CNY",
+            "usd": 6
+          }
+        },
+        {
+          "start": "16:45",
+          "end": "17:30",
+          "type": "hotel",
+          "title": "Check in & freshen up",
+          "lat": 31.2385,
+          "lng": 121.482
+        },
+        {
+          "start": "17:30",
+          "end": "19:00",
+          "type": "activity",
+          "title": "The Bund at dusk → night",
+          "place": "The Bund",
+          "lat": 31.24,
+          "lng": 121.49,
+          "notes": "Sunset is about 17:15 and the lights come on about 18:00. Walk from Garden Bridge south past the Peace Hotel and the Customs House."
+        },
+        {
+          "start": "19:15",
+          "end": "20:45",
+          "type": "meal",
+          "title": "Dinner at Lao Zheng Xing",
+          "place": "Lao Zheng Xing",
+          "lat": 31.2343,
+          "lng": 121.476,
+          "notes": "Benbang classics: red-braised pork, river shrimp, smoked fish. Book for 5. Walk along East Nanjing Rd to get there.",
+          "cost": {
+            "amount": 150,
+            "currency": "CNY",
+            "usd": 21
+          }
+        },
+        {
+          "start": "21:00",
+          "end": "22:00",
+          "type": "nightlife",
+          "title": "Optional nightcap at ROOF (EDITION, 29F)",
+          "place": "ROOF at The Shanghai EDITION (29F)",
+          "lat": 31.2405,
+          "lng": 121.4865,
+          "notes": "Catch the skyline before the lights go off at about 22:00. If you're tired, an evening walk back along East Nanjing Road's neon instead.",
+          "cost": {
+            "amount": 150,
+            "currency": "CNY",
+            "usd": 21
+          }
+        }
+      ]
+    },
+    {
+      "date": "2027-01-11",
+      "title": "Nanjing Road, Jing'an Temple & French Concession",
+      "summary": "A Monday route from east to west: dumplings, Nanjing Road, Jing'an Temple, then a long walk through the French Concession ending at Tianzifang and Xintiandi. Yu Garden is closed today.",
+      "items": [
+        {
+          "start": "08:30",
+          "end": "09:15",
+          "type": "meal",
+          "title": "Breakfast: xiaolongbao & shengjian on Huanghe Rd",
+          "place": "Jia Jia Tang Bao",
+          "lat": 31.2366,
+          "lng": 121.468,
+          "notes": "Split between Jia Jia Tang Bao and Yang's Dumplings across the street.",
+          "cost": {
+            "amount": 35,
+            "currency": "CNY",
+            "usd": 5
+          }
+        },
+        {
+          "start": "09:15",
+          "end": "10:15",
+          "type": "activity",
+          "title": "Walk East Nanjing Road",
+          "place": "Nanjing Road",
+          "lat": 31.236,
+          "lng": 121.475,
+          "notes": "Quiet in the morning. Shops open at 10:00."
+        },
+        {
+          "start": "10:15",
+          "end": "10:35",
+          "type": "travel",
+          "title": "Metro Line 2 → Jing'an Temple",
+          "lat": 31.2235,
+          "lng": 121.4453,
+          "notes": "From East Nanjing Rd or People's Square, 3–4 stops.",
+          "cost": {
+            "amount": 4,
+            "currency": "CNY",
+            "usd": 0.6
+          }
+        },
+        {
+          "start": "10:35",
+          "end": "11:30",
+          "type": "activity",
+          "title": "Jing'an Temple",
+          "place": "Jing'an Temple",
+          "lat": 31.2235,
+          "lng": 121.4453,
+          "notes": "CNY 50. Gold roofs against the West Nanjing Rd towers.",
+          "cost": {
+            "amount": 50,
+            "currency": "CNY",
+            "usd": 7
+          }
+        },
+        {
+          "start": "11:30",
+          "end": "12:00",
+          "type": "travel",
+          "title": "Didi → Wukang Road",
+          "lat": 31.2045,
+          "lng": 121.4383,
+          "notes": "About 15 min. Two cars or a 6-seater.",
+          "cost": {
+            "amount": 8,
+            "currency": "CNY",
+            "usd": 1
+          }
+        },
+        {
+          "start": "12:00",
+          "end": "13:30",
+          "type": "meal",
+          "title": "Lunch at Old Jesse",
+          "place": "Old Jesse (Lao Ji Shi)",
+          "lat": 31.2026,
+          "lng": 121.4386,
+          "notes": "Book ahead. Pre-order the scallion fish head.",
+          "cost": {
+            "amount": 160,
+            "currency": "CNY",
+            "usd": 22
+          }
+        },
+        {
+          "start": "13:30",
+          "end": "15:15",
+          "type": "activity",
+          "title": "Wukang Mansion, Wukang Road & Anfu Road",
+          "place": "Former French Concession",
+          "lat": 31.2076,
+          "lng": 121.4401,
+          "notes": "Photo at Wukang Mansion, stroll the villas, then coffee on Anfu Road (Wulumuqi Rd end)."
+        },
+        {
+          "start": "15:15",
+          "end": "15:35",
+          "type": "travel",
+          "title": "Didi → Tianzifang",
+          "lat": 31.21,
+          "lng": 121.4647,
+          "cost": {
+            "amount": 8,
+            "currency": "CNY",
+            "usd": 1
+          }
+        },
+        {
+          "start": "15:35",
+          "end": "17:00",
+          "type": "shopping",
+          "title": "Tianzifang lanes",
+          "place": "Tianzifang",
+          "lat": 31.21,
+          "lng": 121.4647,
+          "notes": "Souvenirs and snacks. Mondays are calmer."
+        },
+        {
+          "start": "17:00",
+          "end": "17:30",
+          "type": "travel",
+          "title": "Walk to Xintiandi (about 1.8 km) or Didi",
+          "lat": 31.2226,
+          "lng": 121.4701
+        },
+        {
+          "start": "17:30",
+          "end": "18:30",
+          "type": "activity",
+          "title": "Xintiandi at dusk",
+          "place": "Xintiandi",
+          "lat": 31.2226,
+          "lng": 121.4701,
+          "notes": "Shikumen lanes and the new Dongtaili section."
+        },
+        {
+          "start": "18:45",
+          "end": "20:15",
+          "type": "meal",
+          "title": "Dinner at Lan Xin (home-style Shanghainese)",
+          "place": "Lan Xin Restaurant",
+          "lat": 31.2215,
+          "lng": 121.456,
+          "notes": "Tiny, so reserve for 5. Backup: a group-friendly Xintiandi restaurant.",
+          "cost": {
+            "amount": 100,
+            "currency": "CNY",
+            "usd": 14
+          }
+        },
+        {
+          "start": "20:30",
+          "end": "22:00",
+          "type": "free",
+          "title": "Free evening / early night",
+          "lat": 31.2385,
+          "lng": 121.482,
+          "notes": "Rest up for the final night tomorrow. Optional: Union Trading Company drinks in Jing'an."
+        }
+      ]
+    },
+    {
+      "date": "2027-01-12",
+      "title": "Yu Garden, Lujiazui sunset & farewell night",
+      "summary": "Yu Garden at opening, a dumpling lunch in the bazaar, the ferry to Pudong for a Shanghai Tower sunset, then a group dinner, rooftop drinks and cocktails.",
+      "items": [
+        {
+          "start": "08:30",
+          "end": "09:00",
+          "type": "travel",
+          "title": "To Yu Garden",
+          "lat": 31.2272,
+          "lng": 121.4921,
+          "notes": "Metro Line 10 Yuyuan Garden, or a 20-min walk from the Bund.",
+          "cost": {
+            "amount": 3,
+            "currency": "CNY",
+            "usd": 0.4
+          }
+        },
+        {
+          "start": "09:00",
+          "end": "10:45",
+          "type": "activity",
+          "title": "Yu Garden",
+          "place": "Yu Garden & Old City",
+          "lat": 31.2272,
+          "lng": 121.4921,
+          "notes": "Be at the gate at 09:00, before tour groups. CNY 30 low season. Closed Mondays.",
+          "cost": {
+            "amount": 30,
+            "currency": "CNY",
+            "usd": 4.3
+          }
+        },
+        {
+          "start": "10:45",
+          "end": "11:30",
+          "type": "activity",
+          "title": "City God Temple, Huxinting Teahouse & Yuyuan Bazaar",
+          "place": "City God Temple (Chenghuang Miao)",
+          "lat": 31.2278,
+          "lng": 121.4881,
+          "cost": {
+            "amount": 10,
+            "currency": "CNY",
+            "usd": 1.5
+          }
+        },
+        {
+          "start": "11:30",
+          "end": "12:30",
+          "type": "meal",
+          "title": "Lunch at Nanxiang Mantou Dian",
+          "place": "Nanxiang Mantou Dian (Yu Garden)",
+          "lat": 31.2276,
+          "lng": 121.4893,
+          "notes": "Upstairs seating for 5. Snack along Fangbang Middle Road (Old Street) afterwards.",
+          "cost": {
+            "amount": 80,
+            "currency": "CNY",
+            "usd": 11
+          }
+        },
+        {
+          "start": "12:30",
+          "end": "13:30",
+          "type": "shopping",
+          "title": "Old City lanes & Fangbang Middle Road",
+          "place": "Yu Garden & Old City",
+          "lat": 31.2262,
+          "lng": 121.488,
+          "notes": "Last souvenir shopping: tea, silk, chopsticks."
+        },
+        {
+          "start": "13:30",
+          "end": "15:00",
+          "type": "hotel",
+          "title": "Hotel rest / pack for tomorrow",
+          "lat": 31.2385,
+          "lng": 121.482,
+          "notes": "Pack now so the departure morning is easy."
+        },
+        {
+          "start": "15:00",
+          "end": "15:45",
+          "type": "travel",
+          "title": "Ferry Jinling East Rd → Dongchang Rd, walk to Shanghai Tower",
+          "place": "Huangpu River Ferry (Jinling East Rd – Dongchang Rd)",
+          "lat": 31.2335,
+          "lng": 121.492,
+          "notes": "About CNY 2 with skyline views. Or Metro Line 2 to Lujiazui.",
+          "cost": {
+            "amount": 2,
+            "currency": "CNY",
+            "usd": 0.3
+          }
+        },
+        {
+          "start": "16:00",
+          "end": "17:45",
+          "type": "activity",
+          "title": "Shanghai Tower 118F at sunset",
+          "place": "Shanghai Tower – Top of Shanghai Observatory (118F)",
+          "lat": 31.2355,
+          "lng": 121.501,
+          "notes": "Sunset is about 17:15. Buy tickets the day before. If it's foggy, swap for drinks at Flair or the cheaper Jin Mao 88F.",
+          "cost": {
+            "amount": 180,
+            "currency": "CNY",
+            "usd": 25
+          }
+        },
+        {
+          "start": "17:45",
+          "end": "18:30",
+          "type": "activity",
+          "title": "Lujiazui elevated walkway & riverside",
+          "lat": 31.24,
+          "lng": 121.499,
+          "notes": "Look back at the lit-up Bund from the Pudong side."
+        },
+        {
+          "start": "18:30",
+          "end": "19:00",
+          "type": "travel",
+          "title": "Metro Line 2 / Didi back to the Bund",
+          "lat": 31.2335,
+          "lng": 121.488,
+          "cost": {
+            "amount": 4,
+            "currency": "CNY",
+            "usd": 0.6
+          }
+        },
+        {
+          "start": "19:00",
+          "end": "21:00",
+          "type": "meal",
+          "title": "Farewell group dinner: Lost Heaven (Bund)",
+          "place": "Lost Heaven (Bund)",
+          "lat": 31.2335,
+          "lng": 121.488,
+          "notes": "Reserve a table for 5. Splurge alternatives: Xindalu Peking duck (pre-order the duck) or a Fu 1088 private room.",
+          "cost": {
+            "amount": 250,
+            "currency": "CNY",
+            "usd": 35
+          }
+        },
+        {
+          "start": "21:00",
+          "end": "22:15",
+          "type": "nightlife",
+          "title": "Rooftop toast: ROOF at The EDITION (or Flair in Pudong)",
+          "place": "ROOF at The Shanghai EDITION (29F)",
+          "lat": 31.2405,
+          "lng": 121.4865,
+          "notes": "Be up there before the skyline lights go off at about 22:00. Reserve for 5. If you'd rather, eat dinner in Pudong and do Flair (58F) instead.",
+          "cost": {
+            "amount": 200,
+            "currency": "CNY",
+            "usd": 28
+          }
+        },
+        {
+          "start": "22:30",
+          "end": "00:30",
+          "type": "nightlife",
+          "title": "Cocktails: Bar Leone (Sinan Mansions) or Union Trading Co.",
+          "place": "Bar Leone Shanghai (Sinan Mansions)",
+          "lat": 31.2168,
+          "lng": 121.4632,
+          "notes": "Didi 15 min. Bar Leone is mostly walk-in with possible queues. UTC takes table bookings for 5. Late snack: Man Man Tang Bao is known for late hours.",
+          "cost": {
+            "amount": 250,
+            "currency": "CNY",
+            "usd": 35
+          }
+        }
+      ]
+    },
+    {
+      "date": "2027-01-13",
+      "title": "Departure from Pudong (PVG)",
+      "summary": "Easy breakfast, check out and head to PVG about 3.5–4 h before an assumed early-afternoon international flight (time unknown; adjust once booked).",
+      "items": [
+        {
+          "start": "07:45",
+          "end": "08:30",
+          "type": "meal",
+          "title": "Last shengjian breakfast",
+          "place": "Yang's Dumplings (Huanghe Rd)",
+          "lat": 31.2368,
+          "lng": 121.4683,
+          "notes": "Or any nearby Yang's/Xiao Yang branch.",
+          "cost": {
+            "amount": 25,
+            "currency": "CNY",
+            "usd": 3.5
+          }
+        },
+        {
+          "start": "08:30",
+          "end": "09:30",
+          "type": "hotel",
+          "title": "Check out",
+          "lat": 31.2385,
+          "lng": 121.482
+        },
+        {
+          "start": "09:30",
+          "end": "10:45",
+          "type": "travel",
+          "title": "Didi 6-seater to PVG (or Line 2 → Maglev)",
+          "place": "Pudong Airport (PVG)",
+          "lat": 31.1433,
+          "lng": 121.8053,
+          "notes": "Weekday morning: budget 60–90 min. Alternative: Metro Line 2 to Longyang Rd + Maglev (8 min, CNY 50), about 60–70 min total, with stairs and luggage. Check your terminal (T1/T2).",
+          "cost": {
+            "amount": 50,
+            "currency": "CNY",
+            "usd": 7
+          }
+        },
+        {
+          "start": "10:45",
+          "end": "13:00",
+          "type": "travel",
+          "title": "Check in, exit immigration & security",
+          "place": "Pudong Airport (PVG)",
+          "lat": 31.1433,
+          "lng": 121.8053,
+          "notes": "International check-in usually closes 60 min before departure. Leftover CNY can be spent airside."
+        },
+        {
+          "start": "13:30",
+          "end": "14:30",
+          "type": "travel",
+          "title": "Flight home (time TBD)",
+          "place": "Pudong Airport (PVG)",
+          "lat": 31.1433,
+          "lng": 121.8053,
+          "notes": "Placeholder: update once the return flight is booked."
+        }
+      ]
+    }
+  ],
+  "rainyDay": [
+    "Shanghai Museum East (Pudong) or the People's Square Shanghai Museum. Both are free with reservation and generally closed on Mondays.",
+    "Shanghai Tower observatory (indoor). Only worth it if the cloud base is above about 550 m. Check the webcam or weather first.",
+    "Shanghai Natural History Museum (Jing'an Sculpture Park, Line 13) is good for an hour or two.",
+    "Indoor xiaolongbao crawl: Lai Lai → Jia Jia → Lin Long Fang, by metro.",
+    "Malls: IFC Mall (Lujiazui), Plaza 66 / Jing'an Kerry Centre (West Nanjing Rd), TX Huaihai."
+  ],
+  "budgetTips": [
+    "Use the CNY 2 Huangpu ferry instead of a CNY 100+ river cruise. The skyline view is similar.",
+    "Pick one observation deck. Jin Mao 88F is the cheapest and gives the best photos of the Shanghai Tower. Or skip decks entirely and spend the money on a rooftop drink at Flair or ROOF.",
+    "Eat breakfast at shengjian and xiaolongbao shops: about CNY 20–40 per person.",
+    "Lunch is cheaper than dinner at benbang restaurants, and many have set lunches.",
+    "For 5 people, a Didi 6-seater often costs about the same as 5 metro and Maglev tickets and saves a lot of hassle with luggage.",
+    "The Bund, Nanjing Road, the French Concession, Tianzifang and Xintiandi are all free."
+  ],
+  "sources": [
+    "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20250430/8da6e1aab0df4b16a59532affb2e0929.html",
+    "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20241230/6b65ce656261432fba6a94064779e5a3.html",
+    "https://intotravelchina.com/en/articles/1777011799278948153.html",
+    "https://www.trip.com/guide/train/shanghai-maglev-train.html",
+    "https://english.shanghai.gov.cn/en-Transportation/20231214/649e06ea38f74aaeb573fa2debbe97d3.html",
+    "https://www.trvlogue.com/en/shanghai-tower-tickets-guide",
+    "https://travelchinaguide.com/attraction/shanghai/financial-center.htm",
+    "https://www.klook.com/activity/3972",
+    "https://www.trvlogue.com/en/yu-garden-shanghai-tickets",
+    "https://www.trip.com/guide/attraction/yu-garden-tickets.html",
+    "https://english.shanghai.gov.cn/en-FestivalsCelebrations/20251212/76a25c8ceb084b43b0fdf05000083dbe.html",
+    "https://www.trvlogue.com/en/shanghai-jingan-temple-guide",
+    "https://rachelgouk.com/best-rooftop-bars-in-shanghai/",
+    "https://english.shanghai.gov.cn/en-BarsandPubs/20240521/92fab3435d954b329c7c0bc3fe0ceba6.html",
+    "https://rachelgouk.com/award-winning-cocktail-bars-in-shanghai/",
+    "https://english.shanghai.gov.cn/en-FirstStores/20251111/b0eba888b85049479795cdc72930d065.html",
+    "https://rachelgouk.com/?p=14594",
+    "https://english.shanghai.gov.cn/en-Restaurants/20250217/09108b671b42438aaf79d7f3cabf76fb.html",
+    "https://www.travelofchina.com/old-jesse-restaurant-shanghai/",
+    "https://english.shanghai.gov.cn/en-SpecialtyShoppingAreas/20250918/c2cd2a2bca0740f0b860114b8e7d97fe.html",
+    "https://en.wikipedia.org/wiki/The_Bund"
+  ]
+}

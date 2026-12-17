@@ -1,0 +1,827 @@
+{
+  "stayId": "harbin",
+  "city": "Harbin",
+  "updatedAt": "2026-12-17T06:00:00Z",
+  "tagline": "Ice festival capital with Russian-era streets, at −25 °C",
+  "summary": "Harbin is China's far-northern 'Ice City'. It was built around the Russian-run Chinese Eastern Railway after 1898, so the old Daoli district looks unlike anywhere else in China: the cobbled 1.4 km Central Street, Art Nouveau facades, the green-domed Saint Sophia Cathedral, Russian bakeries and borscht. Every winter the frozen Songhua River is cut into blocks to build Ice and Snow World, an illuminated city of ice palaces and giant slides, which is the main reason this stop is on the trip.\n\nTiming is good. The 28th Ice and Snow World opened on 16 Dec 2026, the official festival opens on 5 Jan 2027, and the group arrives on 7 Jan, after the New Year rush and before Lunar New Year (6 Feb 2027). Expect clear, dry, brutally cold weather: about −12 °C by day and −22 °C at night on average, with cold snaps near −30 °C. The sun sets around 16:00. Plan one big outdoor block per day with warm-up breaks, keep phones warm, and use Didi rather than long walks.\n\nThe plan: Central Street and the riverfront on arrival day; Saint Sophia then Ice and Snow World from 15:00 into the night on Friday; the Siberian Tiger Park, the ice playground on the frozen river and the free Zhaolin Park ice lanterns on Saturday; a late-morning flight to Shanghai on Sunday.",
+  "weather": {
+    "summary": "Early January is Harbin's coldest stretch: dry, often sunny, little new snow. 1991–2020 averages are about −12 °C by day and −22 °C at night, and cold snaps reach −30 °C. Wind on the open river ice makes it feel much colder. Indoors is heated to ~22–26 °C, so dress in layers you can open.",
+    "highC": -12,
+    "lowC": -23,
+    "daylight": "about 07:15–16:00 (Beijing time, sunset ~15:55–16:05)",
+    "packing": [
+      "Long down parka that covers the hips (a city coat is not enough), or rent one locally",
+      "Thermal base layers top and bottom (merino or synthetic) plus a fleece mid-layer",
+      "Insulated, waterproof, non-slip snow boots with thick soles; one pair of wool socks, not two (tight boots freeze feet). Ice and Snow World rents boots for ~CNY 30–50 a pair",
+      "Hat covering the ears, neck gaiter or balaclava, and ski goggles or sunglasses for wind and glare",
+      "Thin touchscreen liner gloves under insulated mittens",
+      "Hand warmers and stick-on foot/body warmers (暖宝宝), several per person per day; sold everywhere in Harbin",
+      "Power bank with the China 3C (CCC) mark: since 28 Jun 2025 uncertified power banks are banned on China domestic flights, including SZX→HRB and HRB→PVG",
+      "Lip balm and heavy moisturiser (very dry air), and a small thermos for hot water",
+      "Ice cleats/crampons for shoes (cheap at Central Street shops) for icy pavements and the river"
+    ]
+  },
+  "gettingAround": "Didi (滴滴) is the easiest way to get around: cars are warm, cheap and quick. For 5 people, either book a 6-seat car (六座商务 or 6座专车) or split into two regular cars. Short Daoli rides cost about CNY 10–20 per car. Harbin Metro has 3 lines and fares of CNY 2–6. Line 2 links Central Street (中央大街) station with Sun Island (太阳岛) and Ice and Snow World (冰雪大世界) stations; Ice and Snow World is 3 stops from Central Street, and the metro is the best way back at closing time, when taxis are scarce and drivers quote fixed fares. Old Daoli (Central Street, Sophia, Zhaolin Park, the Flood Control Monument, the river) is all within a 15-minute walk, but at −25 °C plan indoor stops every 45–60 minutes. Pavements are icy, so walk flat-footed. There is no metro to the Siberian Tiger Park, so use Didi both ways and book the return before you are standing outside.",
+  "arrival": "HRB (Taiping International) is about 33–40 km southwest of the centre, and there is no airport metro. After landing (CZ6481 due 13:00), allow 30–40 min for bags. A Didi or taxi to Central Street/Daoli takes about 45–60 min in winter traffic. A regular taxi costs about CNY 100–150 (Time4China 2026). A 6-seat Didi for all 5 with luggage is probably CNY 150–250 (estimate, unverified; check the in-app quote). Two regular Didis are the usual fallback if no 6-seater appears. The airport bus costs CNY 20 and takes ~1 h. Line 3 runs to Central Street (朝鲜商店 stop), but the schedule is unverified for Jan 2027. Lines often form at the taxi rank, so book the Didi from the arrivals hall before you walk outside.",
+  "neighborhoods": [
+    {
+      "name": "Daoli / Central Street (道里区·中央大街)",
+      "why": "Best base for this plan. You can walk to Central Street, Saint Sophia (10–15 min), Zhaolin Park, the Flood Control Monument and the frozen-river playground, and nip back to the hotel to warm up. Central Street metro station (line 2) is 3 stops from Ice and Snow World.",
+      "lat": 45.772,
+      "lng": 126.6135
+    },
+    {
+      "name": "Laodaowai (老道外·中华巴洛克)",
+      "why": "'Chinese Baroque' streets built by Chinese merchants, with old-brand snack shops and restaurants. Quieter and more local than Central Street. 10 min by Didi.",
+      "lat": 45.7808,
+      "lng": 126.6325
+    },
+    {
+      "name": "Songbei / Sun Island (松北·太阳岛)",
+      "why": "North bank of the river: Ice and Snow World, the Sun Island Snow Sculpture Expo and the Tiger Park. Convenient for the festival, but dead at night and far from the old town.",
+      "lat": 45.784,
+      "lng": 126.59
+    }
+  ],
+  "mustKnow": [
+    "Ice and Snow World 2026–27 (28th edition) opened on 16 Dec 2026 at 10:00. The standard adult ticket is CNY 328 from 24 Dec (CNY 298 only 16–23 Dec). Buy only through official channels, Trip.com for foreigners (passport name and number), and bring the passports to the gate. Some foreign visitors are sent to the service counter first.",
+    "One Ice and Snow World ticket is one entry: no re-entry. So arrive once, around 15:00, and stay through dusk (lights come on around 16:00–16:30) into the evening. Most people manage about 4 hours in the cold.",
+    "The longest ice slides work on a virtual queue that you book after you scan in. The code is dynamic and can't be booked for someone else, and slots go fast, so book the slide first thing on entry. Waits outdoors of up to an hour have been reported.",
+    "Phones die fast below −20 °C, and in Harbin you pay for almost everything by phone (Alipay/WeChat Pay). Keep the phone in an inside pocket with a hand warmer next to it, carry a 3C-marked power bank, and don't charge a phone while it is still frozen. Set up Alipay/WeChat Pay with a foreign card before arriving, and carry some cash (small notes) as a backup.",
+    "Frostbite: exposed cheeks, nose, ears and fingertips can be damaged within minutes in wind at −25 °C. If skin turns white or waxy, or goes numb, go indoors and rewarm gently with body heat or lukewarm (not hot) water. Don't rub it with snow. Watch each other's faces; it's hard to notice on yourself.",
+    "Coming indoors, glasses and camera lenses fog instantly, and cold lenses can condense inside. Put the camera in a zip bag before entering a warm room, and let it warm up before you open it.",
+    "Jan 9 is a Saturday: the Tiger Park, the river playground and Zhaolin Park will be busy. Go to the Tiger Park at opening.",
+    "Agree ride prices on the river before you get on (horse sleighs, snowmobiles and 'photo with a husky' are common upsells). Fixed-fare taxis touting outside Ice and Snow World at closing time charge well above the meter, so use the metro instead.",
+    "Many restaurants and hotels in China require real-name check-in with a passport. Carry passports on the airport days and at Ice and Snow World.",
+    "Since 2026 the river carnival and the ice parks can close temporarily in a warm spell (Ice and Snow World closed early on 21 Feb 2026). This is very unlikely in early January, but check the official WeChat or Trip.com notices the night before."
+  ],
+  "places": [
+    {
+      "name": "Central Street",
+      "category": "sight",
+      "summary": "Harbin's 1.4 km cobbled pedestrian street (中央大街, Zhongyang Dajie), laid in 1898 and lined with Baroque, Renaissance and Art Nouveau buildings, with ice sculptures and street music in winter.",
+      "whyGo": "The heart of Russian-era Harbin, and where to eat red sausage, dalieba bread and a Madier ice pop at −20 °C.",
+      "duration": "1.5–2 h (walk + snacks)",
+      "bestTime": "Dusk and evening, when the buildings are lit; also a quick daytime walk",
+      "tips": "It's free and open 24 h. Duck into shops and cafés to warm up. Pickpockets work the crowds at night. The Qiulin kvass museum shop (no. 111) and the Modern Hotel (no. 89) are both on the street.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "24 h (shops ~09:00–22:00)",
+      "lat": 45.7722,
+      "lng": 126.613,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Central_Street%2C_Harbin_16.jpg/960px-Central_Street%2C_Harbin_16.jpg",
+      "url": "https://en.wikipedia.org/wiki/Central_Street_(Harbin)"
+    },
+    {
+      "name": "Flood Control Memorial Tower & Stalin Park",
+      "category": "sight",
+      "summary": "A 1958 column and colonnade at the river end of Central Street that commemorates the 1957 flood fight, with Stalin Park running along the embankment above the frozen Songhua.",
+      "whyGo": "The natural end of a Central Street walk, with steps straight down onto the ice playground.",
+      "duration": "20–30 min",
+      "bestTime": "Sunset (~16:00) or evening",
+      "tips": "Free. The riverside is the windiest spot in town, so cover your face. Steps down to the ice are slippery.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "24 h",
+      "lat": 45.77869,
+      "lng": 126.61132,
+      "url": "https://www.babagoeschina.com/harbin-things-to-do/"
+    },
+    {
+      "name": "Saint Sophia Cathedral",
+      "category": "sight",
+      "summary": "A red-brick Russian Orthodox church with a green onion dome (1923–1932), now the Harbin Architecture Art Museum, 10–15 min walk from Central Street.",
+      "whyGo": "Harbin's signature landmark. The interior, with old photos of Russian Harbin, reportedly reopened in Dec 2025 after renovation.",
+      "duration": "45–60 min",
+      "bestTime": "Morning for the interior; come back after dark to see it lit",
+      "tips": "Buy at the ticket window or on Trip.com/Klook; no need to book ahead. The square is free and open 24 h, and it's best photographed lit up at night.",
+      "ticket": "CNY 15–25 (sources differ; 2026–27 price unverified)",
+      "priceUsd": 3.5,
+      "hours": "Interior about 08:30–17:00 (some sources say later; unverified for Jan 2027)",
+      "lat": 45.76819,
+      "lng": 126.62129,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/West_facade_of_St._Sophia_Cathedral%2C_Harbin_%2820230721150450%29.jpg/960px-West_facade_of_St._Sophia_Cathedral%2C_Harbin_%2820230721150450%29.jpg",
+      "url": "https://en.wikipedia.org/wiki/Saint_Sophia_Cathedral,_Harbin"
+    },
+    {
+      "name": "Ice and Snow World",
+      "category": "experience",
+      "summary": "The world's largest ice-and-snow theme park, rebuilt each winter from Songhua River ice. The 28th edition (2026–27) covers a record 1.25 million m² and uses 400,000 m³ of ice and snow. It includes a ~20,000 m² Disney 'Frozen' zone, super ice slides (24 lanes, up to ~521 m in 2025–26) and a 120 m Ferris wheel.",
+      "whyGo": "The reason to come to Harbin: palaces of ice lit from within in neon colours.",
+      "duration": "4–4.5 h (one entry)",
+      "bestTime": "Enter ~15:00, see it in daylight, watch the lights come on ~16:00–16:30, leave ~19:30",
+      "tips": "Book the big slide's virtual queue the moment you scan in. Heated rest halls and food stalls are inside, but prices are high, so eat a big late lunch beforehand. Snow boots can be rented at the entrance (~CNY 30–50). Hand warmers are sold inside. Take metro line 2 (Central Street → Ice and Snow World, 3 stops). Reports give exit 3 (~50 m to the ticket hall) or exit 4, so follow the signs. Ride the metro back too: the metro ran until ~23:00 in 2024–25, and taxis at closing time are scarce and overpriced.",
+      "ticket": "CNY 328 adult (official 2026–27 price from 24 Dec 2026)",
+      "priceUsd": 47,
+      "hours": "Opened 16 Dec 2026. 2026–27 daily hours not published; past seasons ~10:00/11:00 to 21:30–22:00",
+      "lat": 45.77555,
+      "lng": 126.55738,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Harbin_Ice_Festival.jpg/960px-Harbin_Ice_Festival.jpg",
+      "url": "https://www.trip.com/guide/attraction/harbin-ice-festival.html"
+    },
+    {
+      "name": "Siberian Tiger Park",
+      "category": "nature",
+      "summary": "An Amur tiger breeding base on the north bank (东北虎林园, 88 Songbei St), toured by a protected bus that drives through the open enclosures (~40 min), plus walkways with more tigers and other big cats.",
+      "whyGo": "Tigers in thick winter coats against the snow, close up.",
+      "duration": "2–2.5 h on site",
+      "bestTime": "At opening (~08:30–09:00), when the animals are most active and before Saturday tour groups",
+      "tips": "About 20 km from Daoli with no metro: Didi ~30–40 min, ~CNY 50–70 per car each way (bus 35 also goes). Book the return Didi before you leave the exit. The 'thrilling' bus with feeding windows costs more. Meat strips are ~CNY 10–20 each, and live-animal feeding (e.g. chickens) is sold on site. It is optional and upsetting for some people, so decide as a group beforehand. Press the camera against the bus glass to avoid glare. The kiosks only sell snacks.",
+      "ticket": "About CNY 90–130 incl. bus (sources conflict; 2027 unverified)",
+      "priceUsd": 18,
+      "hours": "Winter about 08:30–16:30, last entry ~16:00 (unverified)",
+      "lat": 45.81518,
+      "lng": 126.59654,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Panthera_tigris_altaica_%E6%9D%B1%E5%8C%97%E8%99%8E_-_panoramio.jpg/960px-Panthera_tigris_altaica_%E6%9D%B1%E5%8C%97%E8%99%8E_-_panoramio.jpg",
+      "url": "https://www.gochinatravel.org/en/harbin/siberian-tiger-park"
+    },
+    {
+      "name": "Songhua River ice",
+      "category": "experience",
+      "summary": "The Harbin Songhua River Ice and Snow Carnival (松花江冰雪嘉年华), a huge playground on the frozen river right behind the Flood Control Monument, running from the old railway bridge west towards Jiuzhan Beach. It has ~60 rides: super ice slides, tyre slides, snowmobiles, horse and dog sleds, ice bikes, ice karts, hovercraft and ice tops.",
+      "whyGo": "The most fun you'll have in Harbin for a few yuan, a 5-minute walk from Central Street.",
+      "duration": "2–2.5 h",
+      "bestTime": "Early afternoon, in sunlight; leave by dusk (~16:00) when it gets much colder",
+      "tips": "Entry is free and each ride is paid separately, mostly by WeChat Pay or Alipay (bring some cash too). In past seasons the tyre slide was ~CNY 10 and other rides ~CNY 20–100. Agree prices first. The 2026–27 edition's opening and prices are unverified: the 2025–26 edition opened 25 Dec (09:30–21:00). The western end is usually less crowded. Winter swimmers often train in a pool cut in the ice nearby.",
+      "ticket": "Free entry; rides ~CNY 10–100 each (2025–26 levels; unverified for 2026–27)",
+      "priceUsd": 0,
+      "hours": "About 09:30–21:00 (2025–26)",
+      "lat": 45.7805,
+      "lng": 126.612,
+      "url": "http://heb.bendibao.com/jieri/2026119/83759.shtm"
+    },
+    {
+      "name": "Zhaolin Park Ice Lantern Fair",
+      "category": "sight",
+      "summary": "Harbin's original ice-lantern show (since 1963), in a city park a few minutes' walk from Central Street. It's smaller than Ice and Snow World, but it's free, has hundreds of lit ice and snow sculptures and small ice slides.",
+      "whyGo": "A free, easy add-on for a second evening of lit ice without travelling.",
+      "duration": "45–60 min",
+      "bestTime": "After dark, 17:00–19:00",
+      "tips": "The 53rd fair is due to open ~30 Dec 2026 (per Time4China; not officially confirmed). Entry has been free with no booking since 2018. Combine with dinner on Central Street.",
+      "ticket": "Free (2026–27 unconfirmed)",
+      "priceUsd": 0,
+      "hours": "Afternoon until ~21:00 (unverified)",
+      "lat": 45.77529,
+      "lng": 126.61711,
+      "url": "https://time4china.com/en/articles/destinations/harbin/"
+    },
+    {
+      "name": "Sun Island Snow Sculpture Expo (optional)",
+      "category": "sight",
+      "summary": "Giant white snow sculptures on Sun Island (太阳岛雪博会), one metro stop before Ice and Snow World. The 38th edition opened on 31 Dec 2025.",
+      "whyGo": "The best snow (rather than ice) art in Harbin, and better in daylight.",
+      "duration": "1.5–2 h",
+      "bestTime": "Sunny morning",
+      "tips": "This expo is daytime only and closes ~17:00, so it doesn't fit Saturday evening. To include it, swap it for the Tiger Park on Saturday morning, or go on Friday morning instead of Sophia (then take the metro one stop on to Ice and Snow World).",
+      "ticket": "About CNY 198 adult (2024–25 listing; 2026–27 unverified)",
+      "priceUsd": 28,
+      "hours": "About 09:00–17:00, last entry ~16:30 (2024–25)",
+      "lat": 45.78335,
+      "lng": 126.59418,
+      "url": "https://www.chinanews.com.cn/sh/2025/12-31/10543499.shtml"
+    },
+    {
+      "name": "Harbin Airport (HRB)",
+      "category": "transit",
+      "summary": "Harbin Taiping International Airport, about 33–40 km southwest of Daoli, with no metro.",
+      "whyGo": "Arrival on Jan 7 and departure to Shanghai on Jan 10.",
+      "duration": "45–60 min to/from Daoli by car",
+      "bestTime": "Be at the airport ≥90 min before a domestic departure in winter",
+      "tips": "Departures are mostly from T2. Domestic check-in usually closes 45 min before departure. De-icing can add delays. Power banks must be 3C-marked and carried in hand luggage.",
+      "ticket": null,
+      "priceUsd": null,
+      "hours": null,
+      "lat": 45.6215,
+      "lng": 126.2445,
+      "url": "https://en.wikipedia.org/wiki/Harbin_Taiping_International_Airport"
+    },
+    {
+      "name": "Laodaowai Chinese Baroque streets (optional)",
+      "category": "sight",
+      "summary": "Early-1900s merchant streets where European facades carry Chinese motifs, with old-brand restaurants and snack shops.",
+      "whyGo": "A quieter, more local evening alternative to Central Street.",
+      "duration": "1–2 h",
+      "bestTime": "Late afternoon into evening",
+      "tips": "10 min by Didi from Central Street. Zhang Bao Pu buns (305 Nanxun St) are nearby.",
+      "ticket": "Free",
+      "priceUsd": 0,
+      "hours": "24 h (shops vary)",
+      "lat": 45.7808,
+      "lng": 126.6325,
+      "url": "https://www.babagoeschina.com/harbin-things-to-do/"
+    }
+  ],
+  "food": [
+    {
+      "name": "Huamei Western Restaurant",
+      "localName": "华梅西餐厅",
+      "cuisine": "Russian",
+      "price": "$$",
+      "area": "Central Street (no. 112)",
+      "summary": "Harbin's best-known Russian restaurant, open since 1925, with an old-world dining room right on Central Street.",
+      "mustOrder": [
+        "borscht (红菜汤)",
+        "baked fish/cheese pot (奶汁烤鱼)",
+        "Russian pork chop",
+        "dalieba bread",
+        "kvass"
+      ],
+      "lat": 45.77098,
+      "lng": 126.61279,
+      "hours": "About 10:30–21:30 (unverified)",
+      "tips": "Evening waits are long in festival season. Join the queue at 16:30–17:00 or take a ticket and stroll. A table of 5 is fine."
+    },
+    {
+      "name": "Tatos Western Restaurant",
+      "localName": "塔道斯西餐厅",
+      "cuisine": "Russian",
+      "price": "$$",
+      "area": "Central Street (near West 5th St)",
+      "summary": "Founded in 1901, it claims to be Harbin's oldest Western restaurant: candlelit, with live Russian music some evenings.",
+      "mustOrder": [
+        "borscht",
+        "pot-roast beef (罐焖牛肉)",
+        "pirozhki",
+        "Russian salad"
+      ],
+      "lat": 45.7728,
+      "lng": 126.613,
+      "hours": "About 11:00–22:00 (unverified)",
+      "tips": "Good alternative to Huamei for the arrival-night Russian dinner. Book or arrive early."
+    },
+    {
+      "name": "Madier (Modern) Western Restaurant & ice pops",
+      "localName": "马迭尔西餐厅 / 马迭尔冰棍",
+      "cuisine": "Russian / snacks",
+      "price": "$–$$",
+      "area": "Modern Hotel, 89 Central Street",
+      "summary": "The 1906 Modern Hotel's restaurant, plus the famous Madier milk-and-egg ice pop sold from kiosks along Central Street for over a century.",
+      "mustOrder": [
+        "Madier ice pop (~CNY 3–5; eat it outside at −20 °C)",
+        "borscht",
+        "grilled salmon"
+      ],
+      "lat": 45.77117,
+      "lng": 126.61335,
+      "hours": "Kiosks ~09:00–22:00; restaurant lunch & dinner",
+      "tips": "The ice pop is a 2-minute must-do. The restaurant is a fallback if Huamei/Tatos queues are long."
+    },
+    {
+      "name": "Lao Chu Jia (Central Street branch)",
+      "localName": "老厨家(中央大街店)",
+      "cuisine": "Dongbei",
+      "price": "$$",
+      "area": "Central Street area",
+      "summary": "Run by the family of chef Zheng Xingwen, who created guobaorou in Harbin around 1907. Their version is thin-battered and crisp.",
+      "mustOrder": [
+        "guobaorou (锅包肉), ~CNY 38–48 a plate for 2–3 people",
+        "di san xian (地三鲜)",
+        "liu rou duan (溜肉段)"
+      ],
+      "lat": 45.77167,
+      "lng": 126.61337,
+      "hours": "About 10:30–21:00 (unverified)",
+      "tips": "Expect queues at mealtimes. For 5 people, order 2 plates of guobaorou. The flagship (often called the original) is at 318 Youyi Rd, ~1.5 km west."
+    },
+    {
+      "name": "Dongfang Jiaozi Wang (Shangzhi branch)",
+      "localName": "东方饺子王(尚志店)",
+      "cuisine": "Dongbei dumplings",
+      "price": "$",
+      "area": "168 Shangzhi Ave, near Central Street",
+      "summary": "Harbin's dumpling chain: reliable, cheap and quick, with picture menus. Good for a fast warm meal before Ice and Snow World.",
+      "mustOrder": [
+        "three-delicacy dumplings (三鲜水饺)",
+        "pork & sauerkraut dumplings (酸菜猪肉)",
+        "guobaorou",
+        "cold pickled cucumbers"
+      ],
+      "lat": 45.77149,
+      "lng": 126.61634,
+      "hours": "About 10:00–21:30 (unverified)",
+      "tips": "Dumplings are ordered by the liang (两, ~6 pieces). About 3 liang per person is plenty. Roughly CNY 40 per person."
+    },
+    {
+      "name": "Lao Chang Chun Bing",
+      "localName": "老昌春饼(中央大街店)",
+      "cuisine": "Dongbei",
+      "price": "$",
+      "area": "180 Central Street",
+      "summary": "An old Harbin brand known for spring pancakes you wrap yourself with shredded meats and vegetables, plus guoyao (pan-fried dumplings).",
+      "mustOrder": [
+        "spring pancake set (春饼)",
+        "smoked pork (熏肉)",
+        "fried dumplings (锅烙)"
+      ],
+      "lat": 45.77404,
+      "lng": 126.61215,
+      "hours": "About 10:30–21:00 (unverified)",
+      "tips": "Near the river end of Central Street. Handy lunch before the river playground."
+    },
+    {
+      "name": "Mao Mao Xun Rou",
+      "localName": "毛毛熏肉",
+      "cuisine": "Dongbei",
+      "price": "$",
+      "area": "Near Central Street",
+      "summary": "An old-name shop for smoked meat in lard-fried flatbread, plus huge Dongbei plates; it serves free millet congee.",
+      "mustOrder": [
+        "smoked meat + flatbread (熏肉大饼)",
+        "stuffed fried eggplant",
+        "pork and pickled cabbage"
+      ],
+      "lat": 45.76914,
+      "lng": 126.61204,
+      "hours": "About 10:00–21:00 (unverified)",
+      "tips": "Several branches. One guide lists 56 Da'an St (Daowai); this pin is the OSM-mapped branch near Central Street, so check in Amap."
+    },
+    {
+      "name": "Lucia Café",
+      "localName": "露西亚咖啡西餐厅",
+      "cuisine": "Russian café",
+      "price": "$$",
+      "area": "West 1st Street off Central Street",
+      "summary": "A cosy café full of old Russian-Harbin antiques and photos. Good for a warm-up stop, coffee, borscht or Russian cake.",
+      "mustOrder": [
+        "borscht",
+        "Russian honey cake",
+        "hot chocolate / tea"
+      ],
+      "lat": 45.77533,
+      "lng": 126.61252,
+      "hours": "About 10:00–22:00 (unverified)",
+      "tips": "Small, so 5 people may need to wait for a table. Good warm-up spot near the river."
+    },
+    {
+      "name": "Qiulin Company (hong chang & dalieba)",
+      "localName": "秋林公司",
+      "cuisine": "Deli / takeaway",
+      "price": "$",
+      "area": "Dongdazhi St, Nangang (~2 km from Central St)",
+      "summary": "The historic Russian-founded department store (1900) whose food hall sells Harbin red sausage (红肠), dalieba bread, kvass and Russian candies.",
+      "mustOrder": [
+        "Qiulin lidaosi red sausage (秋林里道斯红肠)",
+        "dalieba (大列巴)",
+        "kvass (格瓦斯)"
+      ],
+      "lat": 45.75856,
+      "lng": 126.63981,
+      "hours": "About 09:00–21:00 (unverified)",
+      "tips": "Easiest to buy sausage and bread on Central Street (the Qiulin kvass shop at no. 111 is at 45.7723, 126.6131). Vacuum-packed sausage makes a good gift or plane snack."
+    },
+    {
+      "name": "Hongzhuan Street Morning Market",
+      "localName": "红专街早市",
+      "cuisine": "Street food",
+      "price": "$",
+      "area": "Hongzhuan St, 5 min west of Central Street",
+      "summary": "Harbin's viral morning market: steaming stalls of fried dough, buns, frozen pears, tanghulu and sausages at −25 °C.",
+      "mustOrder": [
+        "frozen pears (冻梨)",
+        "tanghulu (糖葫芦)",
+        "fried cakes / youtiao",
+        "soy milk"
+      ],
+      "lat": 45.76977,
+      "lng": 126.60645,
+      "hours": "About 05:00–09:00",
+      "tips": "An optional 07:30–08:15 stop on Jan 9 before the Tiger Park, or a quick 07:30 breakfast on Jan 10. Eat standing up and keep it short."
+    }
+  ],
+  "schedule": [
+    {
+      "date": "2027-01-07",
+      "title": "Arrive Harbin, Central Street & Russian dinner",
+      "summary": "Land from Shenzhen around 13:00, transfer to Daoli, get gear sorted, then catch sunset at the river and walk Central Street lit up before a Russian dinner.",
+      "items": [
+        {
+          "start": "13:00",
+          "end": "13:40",
+          "type": "travel",
+          "title": "Land at HRB (CZ6481 SZX 08:30 → 13:00), collect bags",
+          "place": "Harbin Airport (HRB)",
+          "lat": 45.6215,
+          "lng": 126.2445,
+          "notes": "If you take a different flight (e.g. one landing ~12:40), shift everything accordingly. Order the 6-seat Didi from the arrivals hall before going outside."
+        },
+        {
+          "start": "13:40",
+          "end": "14:40",
+          "type": "travel",
+          "title": "6-seat Didi to the hotel in Daoli",
+          "lat": 45.772,
+          "lng": 126.6135,
+          "notes": "~45–60 min. Estimated CNY 150–250 for the car (unverified); two regular cars ~CNY 100–150 each. Airport bus CNY 20 pp (~1 h) is the budget option.",
+          "cost": {
+            "amount": 40,
+            "currency": "CNY",
+            "usd": 6
+          }
+        },
+        {
+          "start": "14:40",
+          "end": "15:30",
+          "type": "hotel",
+          "title": "Check in, change into full cold-weather gear",
+          "lat": 45.772,
+          "lng": 126.6135,
+          "notes": "Buy hand/foot warmers and shoe cleats at a convenience store if you don't have them. Put power banks on charge."
+        },
+        {
+          "start": "15:30",
+          "end": "16:15",
+          "type": "activity",
+          "title": "Walk Central Street north to the river",
+          "place": "Central Street",
+          "lat": 45.7722,
+          "lng": 126.613,
+          "notes": "Have a Madier ice pop outside the Modern Hotel (no. 89). Buy red sausage to snack on."
+        },
+        {
+          "start": "16:15",
+          "end": "16:45",
+          "type": "activity",
+          "title": "Sunset at the Flood Control Monument & Stalin Park",
+          "place": "Flood Control Memorial Tower & Stalin Park",
+          "lat": 45.77869,
+          "lng": 126.61132,
+          "notes": "Sunset ~16:00. Look down on the river playground (tomorrow's activity). It's very windy, so cover your face."
+        },
+        {
+          "start": "16:45",
+          "end": "17:15",
+          "type": "free",
+          "title": "Warm-up stop at Lucia Café",
+          "place": "Lucia Café",
+          "lat": 45.77533,
+          "lng": 126.61252,
+          "notes": "Hot drinks; check everyone's fingers and toes."
+        },
+        {
+          "start": "17:30",
+          "end": "19:00",
+          "type": "meal",
+          "title": "Russian dinner at Huamei (or Tatos)",
+          "place": "Huamei Western Restaurant",
+          "lat": 45.77098,
+          "lng": 126.61279,
+          "notes": "Arrive by 17:30 to beat the queue. Borscht, baked fish pot, kvass.",
+          "cost": {
+            "amount": 120,
+            "currency": "CNY",
+            "usd": 17
+          }
+        },
+        {
+          "start": "19:00",
+          "end": "20:00",
+          "type": "activity",
+          "title": "Central Street and Saint Sophia lit up at night",
+          "place": "Saint Sophia Cathedral",
+          "lat": 45.76819,
+          "lng": 126.62129,
+          "notes": "10–15 min walk east from Central Street. The square is free, and the cathedral is floodlit at night. Back to the hotel by ~20:15 for an early night."
+        }
+      ]
+    },
+    {
+      "date": "2027-01-08",
+      "title": "Saint Sophia & Ice and Snow World",
+      "summary": "A relaxed morning in Daoli with the Saint Sophia interior, an early, big lunch, a warm-up at the hotel, then Ice and Snow World from 15:00 through dusk into the night.",
+      "items": [
+        {
+          "start": "08:30",
+          "end": "09:30",
+          "type": "meal",
+          "title": "Hotel breakfast",
+          "lat": 45.772,
+          "lng": 126.6135
+        },
+        {
+          "start": "10:00",
+          "end": "11:00",
+          "type": "activity",
+          "title": "Saint Sophia Cathedral (interior)",
+          "place": "Saint Sophia Cathedral",
+          "lat": 45.76819,
+          "lng": 126.62129,
+          "notes": "Buy at the window; ~CNY 15–25. The architecture-museum displays show Russian-era Harbin.",
+          "cost": {
+            "amount": 25,
+            "currency": "CNY",
+            "usd": 4
+          }
+        },
+        {
+          "start": "11:00",
+          "end": "12:00",
+          "type": "shopping",
+          "title": "Browse Central Street side streets; buy boots/warmers if needed",
+          "place": "Central Street",
+          "lat": 45.7722,
+          "lng": 126.613,
+          "notes": "Last chance to buy insulated boots, balaclavas and plenty of warmers for tonight."
+        },
+        {
+          "start": "12:00",
+          "end": "13:15",
+          "type": "meal",
+          "title": "Big lunch: dumplings & guobaorou",
+          "place": "Dongfang Jiaozi Wang (Shangzhi branch)",
+          "lat": 45.77149,
+          "lng": 126.61634,
+          "notes": "Eat well: food inside Ice and Snow World is pricey and you'll be outside 4+ hours.",
+          "cost": {
+            "amount": 50,
+            "currency": "CNY",
+            "usd": 7
+          }
+        },
+        {
+          "start": "13:15",
+          "end": "14:15",
+          "type": "hotel",
+          "title": "Rest & layer up at the hotel",
+          "lat": 45.772,
+          "lng": 126.6135,
+          "notes": "Charge phones and power banks. Stick foot warmers on the outside of your socks and body warmers on your base layer. Bring passports."
+        },
+        {
+          "start": "14:20",
+          "end": "14:55",
+          "type": "travel",
+          "title": "Metro line 2: Central Street → Ice and Snow World (3 stops)",
+          "lat": 45.7756,
+          "lng": 126.56,
+          "notes": "~CNY 2–3. Follow signs to the ticket hall (exit 3 per one guide, exit 4 per another). A Didi takes ~15–20 min.",
+          "cost": {
+            "amount": 3,
+            "currency": "CNY",
+            "usd": 0.4
+          }
+        },
+        {
+          "start": "15:00",
+          "end": "19:30",
+          "type": "activity",
+          "title": "Harbin Ice and Snow World",
+          "place": "Ice and Snow World",
+          "lat": 45.77555,
+          "lng": 126.55738,
+          "notes": "One entry, no re-entry. Book the super-slide virtual queue immediately after scanning in. See the palaces in daylight, and stay for the lights (~16:00–16:30) and the after-dark peak. Warm up in the heated halls every ~60 min. Hot drinks and snacks inside are expensive.",
+          "cost": {
+            "amount": 328,
+            "currency": "CNY",
+            "usd": 47
+          }
+        },
+        {
+          "start": "19:30",
+          "end": "20:00",
+          "type": "travel",
+          "title": "Metro back to Central Street",
+          "lat": 45.77,
+          "lng": 126.611,
+          "notes": "Avoid the fixed-fare taxi touts at the gate.",
+          "cost": {
+            "amount": 3,
+            "currency": "CNY",
+            "usd": 0.4
+          }
+        },
+        {
+          "start": "20:00",
+          "end": "21:15",
+          "type": "meal",
+          "title": "Hot dinner: Dongbei stews or guobaorou",
+          "place": "Lao Chu Jia (Central Street branch)",
+          "lat": 45.77167,
+          "lng": 126.61337,
+          "notes": "Or a Dongbei iron-pot stew (铁锅炖) if you want something hearty.",
+          "cost": {
+            "amount": 80,
+            "currency": "CNY",
+            "usd": 11
+          }
+        }
+      ]
+    },
+    {
+      "date": "2027-01-09",
+      "title": "Siberian Tiger Park, river ice playground & Zhaolin lanterns",
+      "summary": "Saturday, so start early: tigers at opening, Dongbei lunch back in town, an afternoon of slides and sleds on the frozen Songhua, then free ice lanterns at Zhaolin Park after dark.",
+      "items": [
+        {
+          "start": "07:30",
+          "end": "08:10",
+          "type": "meal",
+          "title": "Breakfast (optional: Hongzhuan Street Morning Market)",
+          "place": "Hongzhuan Street Morning Market",
+          "lat": 45.76977,
+          "lng": 126.60645,
+          "notes": "Frozen pears, tanghulu, hot soy milk. Or hotel breakfast."
+        },
+        {
+          "start": "08:15",
+          "end": "08:55",
+          "type": "travel",
+          "title": "6-seat Didi to the Siberian Tiger Park",
+          "lat": 45.81518,
+          "lng": 126.59654,
+          "notes": "~20 km, ~30–40 min. ~CNY 50–70 per regular car; a 6-seater costs more (est.).",
+          "cost": {
+            "amount": 15,
+            "currency": "CNY",
+            "usd": 2
+          }
+        },
+        {
+          "start": "09:00",
+          "end": "11:15",
+          "type": "activity",
+          "title": "Siberian Tiger Park",
+          "place": "Siberian Tiger Park",
+          "lat": 45.81518,
+          "lng": 126.59654,
+          "notes": "Bus safari (~40 min) then the walkways. Feeding add-ons are optional; agree as a group beforehand. Book the return Didi from inside at ~11:00.",
+          "cost": {
+            "amount": 110,
+            "currency": "CNY",
+            "usd": 16
+          }
+        },
+        {
+          "start": "11:15",
+          "end": "11:55",
+          "type": "travel",
+          "title": "Didi back to Central Street",
+          "lat": 45.774,
+          "lng": 126.6121,
+          "cost": {
+            "amount": 15,
+            "currency": "CNY",
+            "usd": 2
+          }
+        },
+        {
+          "start": "12:00",
+          "end": "13:15",
+          "type": "meal",
+          "title": "Lunch: spring pancakes & smoked meat",
+          "place": "Lao Chang Chun Bing",
+          "lat": 45.77404,
+          "lng": 126.61215,
+          "notes": "At the river end of Central Street, so you walk straight onto the ice afterwards.",
+          "cost": {
+            "amount": 50,
+            "currency": "CNY",
+            "usd": 7
+          }
+        },
+        {
+          "start": "13:30",
+          "end": "16:00",
+          "type": "activity",
+          "title": "Songhua River ice playground",
+          "place": "Songhua River ice",
+          "lat": 45.7805,
+          "lng": 126.612,
+          "notes": "Free entry, pay per ride by Alipay/WeChat (cash backup). Try the tyre slide (~CNY 10), ice bikes, ice karts, horse sleigh and snow tubing. Agree prices first. Leave by sunset (~16:00).",
+          "cost": {
+            "amount": 100,
+            "currency": "CNY",
+            "usd": 14
+          }
+        },
+        {
+          "start": "16:00",
+          "end": "17:00",
+          "type": "hotel",
+          "title": "Warm up at the hotel",
+          "lat": 45.772,
+          "lng": 126.6135,
+          "notes": "Swap warmers, charge phones."
+        },
+        {
+          "start": "17:15",
+          "end": "18:15",
+          "type": "activity",
+          "title": "Zhaolin Park Ice Lantern Fair (free)",
+          "place": "Zhaolin Park Ice Lantern Fair",
+          "lat": 45.77529,
+          "lng": 126.61711,
+          "notes": "53rd fair expected from ~30 Dec 2026 (unconfirmed). If it isn't open, revisit the river/Sophia at night instead."
+        },
+        {
+          "start": "18:30",
+          "end": "20:00",
+          "type": "meal",
+          "title": "Farewell Harbin dinner (Russian at Tatos, or Dongbei)",
+          "place": "Tatos Western Restaurant",
+          "lat": 45.7728,
+          "lng": 126.613,
+          "notes": "Pick up red sausage and dalieba on the way back for the flight tomorrow.",
+          "cost": {
+            "amount": 120,
+            "currency": "CNY",
+            "usd": 17
+          }
+        },
+        {
+          "start": "20:00",
+          "end": "21:00",
+          "type": "free",
+          "title": "Pack; optional bathhouse (洗浴) or hotel rest",
+          "lat": 45.772,
+          "lng": 126.6135,
+          "notes": "Put power banks (3C-marked) in hand luggage."
+        }
+      ]
+    },
+    {
+      "date": "2027-01-10",
+      "title": "Fly Harbin → Shanghai",
+      "summary": "An easy morning: breakfast, check out, Didi to HRB for a late-morning flight to Pudong.",
+      "items": [
+        {
+          "start": "07:30",
+          "end": "08:30",
+          "type": "meal",
+          "title": "Breakfast & check-out",
+          "lat": 45.772,
+          "lng": 126.6135,
+          "notes": "Optional quick Madier ice pop or red sausage for the road."
+        },
+        {
+          "start": "08:45",
+          "end": "09:45",
+          "type": "travel",
+          "title": "6-seat Didi to HRB airport",
+          "place": "Harbin Airport (HRB)",
+          "lat": 45.6215,
+          "lng": 126.2445,
+          "notes": "~45–60 min; allow extra if snowing. Book the car the night before or at 08:30.",
+          "cost": {
+            "amount": 40,
+            "currency": "CNY",
+            "usd": 6
+          }
+        },
+        {
+          "start": "09:45",
+          "end": "11:00",
+          "type": "travel",
+          "title": "Check in, security, gate",
+          "place": "Harbin Airport (HRB)",
+          "lat": 45.6215,
+          "lng": 126.2445,
+          "notes": "Domestic check-in usually closes 45 min before departure. De-icing may delay departure."
+        },
+        {
+          "start": "11:25",
+          "end": "14:45",
+          "type": "travel",
+          "title": "Fly HRB → PVG (Air China CA8302 11:25→14:25, or Juneyao 11:35→14:45)",
+          "place": "Harbin Airport (HRB)",
+          "lat": 45.6215,
+          "lng": 126.2445,
+          "notes": "CA8302 is in the Chase search (USD 356 pp, refundable Y fare). The Juneyao 11:35 number and times come from Kiwi and are not confirmed here. MU5610 11:55→14:55 is another option."
+        }
+      ]
+    }
+  ],
+  "rainyDay": [
+    "(Cold-day backups) Heilongjiang Provincial Museum: small, warm and free, in a 1906 Russian building",
+    "Harbin Polarland on Sun Island: belugas, polar bears and penguins, all indoors",
+    "Ice and Snow World's year-round indoor Dream Ice and Snow Pavilion (梦幻冰雪馆)",
+    "New Synagogue / Jewish history museum near Central Street",
+    "A Harbin bathhouse (洗浴中心): a local winter ritual of hot pools, saunas and scrubs",
+    "Errenzhuan comedy-song show at the Longjiang Grand Stage (in Chinese, but visual)"
+  ],
+  "budgetTips": [
+    "The free sights cover most of Harbin: Central Street, the Sophia square, the Flood Control Monument and Stalin Park, Zhaolin Park lanterns and river-carnival entry",
+    "Use metro line 2 (CNY 2–3) to and from Ice and Snow World instead of taxis, especially at closing time",
+    "Eat a big lunch before Ice and Snow World; food and drinks inside are marked up",
+    "Buy warmers, cleats and balaclavas at convenience stores or Central Street shops rather than inside the parks, or rent boots and down coats locally instead of buying",
+    "Dongbei portions are huge: for 5 people, order 3–4 dishes plus rice or dumplings and add more if needed",
+    "Decline the Tiger Park feeding add-ons and the paid photo ops; the basic bus ticket is a complete visit"
+  ],
+  "sources": [
+    "https://cnews.chinadaily.com.cn/a/202612/14/WS6b1fcb54e4b0e14252fd1665.html",
+    "https://www.hlj.gov.cn/hlj/c107856/202612/c00_32004580.shtml",
+    "https://www.sina.cn/weibo/detail/5376066162262723.html",
+    "https://www.yzwb.net/news/ch/202612/t20261208_420205.html",
+    "https://time4china.com/en/articles/destinations/harbin/",
+    "https://www.babagoeschina.com/harbin-things-to-do/",
+    "https://www.gochinatravel.org/en/harbin/siberian-tiger-park",
+    "http://heb.bendibao.com/jieri/2026119/83759.shtm",
+    "https://www.news.cn/photo/20251225/80f53e9a013244fb84afc9dc94e43532/c.html",
+    "https://letstraveltochina.com/where-to-eat-in-harbin/",
+    "https://www.chinanews.com.cn/sh/2025/12-31/10543499.shtml",
+    "https://www.sohu.com/a/971164101_115239",
+    "https://post.smzdm.com/p/ago3l6ld/",
+    "https://www.csair.com/h5/cn/guonei/Harbin/1aqoi2jdb1u7p.shtml",
+    "https://www.openstreetmap.org (coordinates via Overpass API, WGS84)",
+    "data/activities.json, data/flights.json (project research)"
+  ]
+}

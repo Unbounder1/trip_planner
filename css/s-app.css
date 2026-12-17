@@ -1,0 +1,153 @@
+/* Simple app frame: trip layout, header, sheets, shared simple components (s-*). Tokens come from css/app.css. */
+body { overflow: hidden; background: var(--bg); }
+#s-app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+.s-muted { color: var(--muted); }
+.s-icon { width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 18px; cursor: pointer; display: inline-grid; place-items: center; flex: none; }
+.s-icon:hover { background: var(--hover); color: var(--ink); }
+.s-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 18px; border-radius: 20px; border: 1px solid var(--line-2); background: var(--bg); color: var(--ink); font-weight: 500; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.s-btn:hover { background: var(--bg-2); }
+.s-btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.s-btn.primary:hover { background: #1765cc; }
+.s-btn.danger { color: var(--red); }
+.s-btn.sm { height: 32px; padding: 0 12px; font-size: 13px; }
+.s-btn:disabled { opacity: .5; cursor: default; }
+
+/* Trip layout */
+.s-trip { position: relative; display: flex; flex-direction: column; height: 100%; }
+.s-head { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 16px; border-bottom: 1px solid var(--line); flex: none; background: var(--bg); z-index: 5; }
+.s-back { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); text-decoration: none; font-weight: 500; padding: 8px 10px; border-radius: 18px; font-size: 15px; }
+.s-back:hover { background: var(--hover); color: var(--ink); }
+.s-title { min-width: 0; flex: 1; }
+.s-name { font: 600 18px/1.2 var(--font); border: 1px solid transparent; border-radius: 6px; padding: 2px 6px; margin-left: -6px; width: 100%; max-width: 420px; background: none; color: var(--ink); text-overflow: ellipsis; }
+.s-name:hover { border-color: var(--line-2); }
+.s-name:focus { outline: none; border-color: var(--blue); background: #fff; }
+.s-dates { font-size: 12.5px; color: var(--muted); padding-left: 1px; }
+.s-head-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.s-pill { height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--line-2); background: var(--bg); cursor: pointer; font-weight: 600; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.s-pill:hover { background: var(--bg-2); }
+.s-pill small { font-weight: 400; color: var(--muted); }
+/* Cost pill: "$430 your share" (desktop) / "You: $430" (phone); solo trips and viewers: "$X per person" */
+.s-pill .s-pill-you { font-weight: 500; color: var(--ink-2); }
+.s-pill.decide { background: var(--amber-bg); border-color: #fdd663; color: var(--amber); }
+.s-pill.decide b { background: var(--amber); color: #fff; border-radius: 10px; padding: 0 7px; font-size: 12px; }
+.s-pill.yours { background: var(--blue-bg); border-color: #aecbfa; color: var(--blue); }
+.s-pill-sm { display: none; }
+.s-pill.yours b { background: var(--blue); color: #fff; border-radius: 10px; padding: 0 7px; font-size: 12px; }
+.s-btn.sent, .s-btn.sent:disabled { opacity: 1; background: var(--green-bg, #e6f4ea); border-color: #ceead6; color: var(--green, #137333); cursor: default; }
+.s-people { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 6px; border-radius: 20px; border: 1px solid var(--line-2); background: var(--bg); cursor: pointer; font-weight: 600; color: var(--blue); }
+.s-people:hover { background: #f6fafe; }
+.s-people .gp-stack { flex: none; }
+
+/* Version banner (the open trip is "Sam's version" of another trip) */
+.s-verbar { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px 4px 16px; flex: none; flex-wrap: wrap; background: #f3e8fd; border-bottom: 1px solid #e1c8fb; color: #4a148c; font-size: 13.5px; }
+.s-verbar[hidden] { display: none; }
+.s-verbar-t { flex: 1; min-width: 0; }
+.s-verbar-sub { color: #6a3d9a; }
+.s-verbar .sp-link { color: #7b1fa2; min-height: 32px; }
+.s-verbar .sp-link:hover { background: #ead7fb; }
+.s-body { position: relative; flex: 1; display: grid; grid-template-columns: minmax(380px, 56%) 1fr; min-height: 0; }
+.s-plan-pane { overflow-y: auto; overscroll-behavior: contain; min-width: 0; }
+.s-map-pane { position: relative; min-width: 0; border-left: 1px solid var(--line); }
+.s-map-toggle { display: none; }
+
+/* Sheets: right panel on desktop, bottom sheet on phone */
+.s-sheet-wrap { position: fixed; inset: 0; z-index: 800; pointer-events: none; }
+/* Desktop: sheets sit below the trip header so the header (back, pills, menu) stays usable */
+@media (min-width: 901px) { body:has(.s-trip) .s-sheet-wrap { top: 64px; } }
+.s-sheet-backdrop { position: absolute; inset: 0; background: rgba(32,33,36,.28); opacity: 0; transition: opacity .18s; pointer-events: auto; }
+.s-sheet { position: absolute; top: 0; right: 0; bottom: 0; width: min(var(--w), 100vw); background: var(--bg); box-shadow: var(--shadow-3); display: flex; flex-direction: column; transform: translateX(24px); opacity: 0; transition: transform .2s var(--ease), opacity .2s; pointer-events: auto; }
+.s-sheet-wrap.in .s-sheet-backdrop { opacity: 1; }
+.s-sheet-wrap.in .s-sheet { transform: none; opacity: 1; }
+.s-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 12px 10px 22px; border-bottom: 1px solid var(--line); flex: none; }
+.s-sheet-head h2 { margin: 0; font-size: 18px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s-sheet-body { flex: 1; overflow-y: auto; padding: 16px 22px 28px; overscroll-behavior: contain; }
+/* Non-modal sheets (hotel chooser): no backdrop, the map stays usable. Desktop, side "left": over the plan pane, so
+   the map on the right stays in view. Phones: the map takes the top 45% and the sheet the rest (see below). */
+@media (min-width: 901px) {
+  .s-sheet-wrap.side-left .s-sheet { left: 0; right: auto; width: var(--lw, max(380px, 56%)); transform: translateX(-24px); box-shadow: 4px 0 18px rgba(32,33,36,.16); border-right: 1px solid var(--line); }
+  .s-sheet-wrap.side-left.in .s-sheet { transform: none; }
+}
+
+@media (max-width: 900px) {
+  .s-body { grid-template-columns: 1fr; }
+  .s-map-pane { position: absolute; inset: 0; border: 0; visibility: hidden; z-index: 3; }
+  .s-trip.map-open .s-map-pane { visibility: visible; }
+  .s-trip.map-open .s-plan-pane { visibility: hidden; }
+  /* Bottom-right, out of the way of activity titles; the list keeps bottom padding so its end is never covered. */
+  .s-map-toggle { display: inline-flex; position: fixed; right: 16px; bottom: 20px; z-index: 20; height: 44px; padding: 0 20px; border-radius: 22px; border: 0; background: #202124; color: #fff; font-weight: 600; box-shadow: var(--shadow-2); align-items: center; gap: 6px; cursor: pointer; }
+  /* Phone header: two rows. Row 1 = ‹ · trip name + dates · ⋯ (and the account). Row 2 = To decide · cost · people.
+     (One row squeezed the name to "Exa…" and the people button to an empty sliver.) */
+  .s-head { height: auto; min-height: 56px; padding: 4px 6px 6px; gap: 4px 6px; flex-wrap: wrap; }
+  .s-head-actions { display: contents; }
+  .s-back { order: 0; min-width: 40px; min-height: 40px; justify-content: center; padding: 0; }
+  .s-title { order: 1; flex: 1 1 0; }
+  .s-head [data-testid=trip-menu], .s-head .sy-acct { order: 2; width: 40px; height: 40px; }
+  .s-head::after { content: ""; order: 3; flex-basis: 100%; height: 0; }
+  .s-head .s-pill, .s-head .s-people { order: 4; }
+  /* Save status sits on row 1 next to ⋯ (on row 2 it could wrap onto a third row by itself) */
+  .s-head .s-sync { order: 2; }
+  .s-head .s-sync:empty { display: none; }
+  .s-body { position: relative; }
+  .s-back span, .s-pill small { display: none; }
+  .s-pill small.s-pill-you, .s-pill small.s-pill-pp { display: inline; }
+  .s-pill-lg { display: none; } .s-pill-sm { display: inline; }   /* "Suggestions 2": keeps the header to two rows */
+  .s-dates { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-name { font-size: 17px; max-width: none; padding: 5px 6px; }
+  .s-pill { height: 40px; }
+  .s-people { padding: 0 12px 0 4px; gap: 6px; }
+  .s-people.many { padding: 0 6px 0 4px; }
+  .s-people.many .s-people-l { display: none; } /* the faces say "people"; solo trips keep "Invite friends" */
+  /* Version banner: one compact line ("your version · Suggest to Maya · Compare · Main trip"). */
+  .s-verbar { font-size: 13px; padding: 2px 6px 2px 12px; flex-wrap: nowrap; gap: 2px; min-height: 44px; }
+  .s-verbar-sub, .s-verbar-lg, .s-verbar-ic { display: none; }
+  .s-verbar-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-verbar-t::first-letter { text-transform: uppercase; }
+  .s-verbar [data-testid=version-suggest] { flex: none; height: 34px; padding: 0 10px; margin-right: 2px; }
+  .s-verbar .sp-link { flex: none; padding: 0 6px; }
+  .s-verbar [data-testid=version-back]::first-letter { text-transform: uppercase; }
+  .s-sheet { top: auto; left: 0; width: 100%; max-height: 92vh; border-radius: 16px 16px 0 0; transform: translateY(30px); }
+  body.s-sheet-nonmodal .s-map-pane { position: fixed; top: 0; left: 0; right: 0; bottom: auto; height: 45vh; height: 45dvh; visibility: visible; z-index: 30; }
+  body.s-sheet-nonmodal .s-map-toggle { display: none; }
+  .s-sheet-wrap.nonmodal .s-sheet { height: 55vh; height: 55dvh; max-height: none; box-shadow: 0 -4px 18px rgba(32,33,36,.18); }
+  .s-sheet-wrap.nonmodal .s-sheet-head { padding-top: 10px; padding-bottom: 6px; }
+  .s-sheet-wrap.nonmodal .s-sheet-head h2 { font-size: 16px; }
+}
+
+/* ───────────── Online mode (js/sync.js) in the trip header ───────────── */
+.s-sync { display: inline-flex; align-items: center; gap: 6px; }
+.s-sync .sy-presence[hidden], .s-sync .sy-status[hidden] { display: none; }
+.s-sync .sy-here .gp-av { width: 26px !important; height: 26px !important; }
+.sy-acct.compact { padding: 0; width: 36px; height: 36px; border-radius: 50%; justify-content: center; border-color: transparent; }
+.sy-acct.compact:hover { border-color: var(--line-2); }
+@media (min-width: 901px) { .s-sync .sy-status.saved span, .s-sync .sy-status.viewer span { display: inline; } .s-sync .sy-status.saved, .s-sync .sy-status.viewer { padding: 0 10px; } }
+.s-name[readonly] { cursor: default; }
+/* View only ("Can view" link): hide the editing affordances; the sync engine reverts anything that slips through. */
+.s-ro [data-act="add-stop"], .s-ro [data-act="day-menu"], .s-ro [data-act="stop-menu"], .s-ro [data-act="idea-move"],
+.s-ro [data-act="nights"], .s-ro [data-act="set-dates"], .s-ro .sp-hotel:not(.chosen) { display: none !important; }
+.sp-tally { font-size: 12.5px; color: var(--muted); }
+.pp-here { color: #1e8e3e !important; }
+.pp-row.pending { opacity: .75; }
+@media (max-width: 900px) {
+  .s-sync .sy-presence { display: none; }
+}
+.s-verbar .s-btn.primary { background: #7b1fa2; border-color: #7b1fa2; color: #fff; }
+
+/* ───────── Resize handles (sizes are remembered in this browser) ───────── */
+.s-resizer { position: absolute; z-index: 6; touch-action: none; outline: none; }
+.s-resizer::after { content: ""; position: absolute; border-radius: 3px; background: transparent; transition: background .15s; }
+.s-resizer:hover::after, .s-resizer:focus-visible::after, body.s-resizing .s-resizer::after { background: var(--blue); }
+.s-resizer.rx { top: 0; bottom: 0; width: 9px; cursor: col-resize; }
+.s-resizer.rx::after { top: 0; bottom: 0; left: 3px; width: 3px; }
+.s-resizer.ry { left: 0; right: 0; height: 18px; cursor: row-resize; display: none; }
+.s-body > .s-resizer { top: 0; bottom: 0; }
+.s-sheet .s-resizer.edge-l { left: -4px; }
+.s-sheet .s-resizer.edge-r { right: -4px; }
+body.s-resizing { cursor: col-resize; user-select: none; }
+body.s-resizing .s-sheet { transition: none; }
+@media (max-width: 900px) {
+  .s-body > .s-resizer, .s-sheet .s-resizer.rx { display: none; }
+  /* phones: a grab bar at the top of the bottom panel */
+  .s-sheet .s-resizer.ry { display: block; top: -2px; }
+  .s-sheet .s-resizer.ry::after { left: 50%; top: 6px; width: 40px; height: 5px; margin-left: -20px; background: var(--line-2); }
+  body.s-resizing { cursor: row-resize; }
+}

@@ -1,0 +1,285 @@
+{
+ "collectedAt": "2026-12-17T05:00:00Z",
+ "notes": "Read-only research; nothing was purchased. USD conversions use about CNY 7.0 = USD 1 and HKD 7.8 = USD 1 and are approximate. Prices are for one adult. Multiply by 5 for the group.",
+ "activities": [
+  {
+   "id": "wly-park",
+   "name": "Zhangjiajie National Forest Park (Wulingyuan) entry",
+   "date": "2026-12-29",
+   "priceAdultLocal": "CNY 240 (4-consecutive-day pass incl. eco-buses); one other official-looking page lists CNY 236",
+   "priceAdultUsd": 34,
+   "hours": "Ticket stations about 07:30-17:00",
+   "booking": "Real-name booking for every entry, tied to a time slot and a gate, with a passport. Book through the WeChat mini program '张家界旅游小助手', Trip.com or Klook (English, foreign cards), or at the gate window. Book 1-3 days ahead. Each re-entry on Dec 30 needs its own gate and time-slot reservation.",
+   "bookingUrl": "https://www.trip.com/guide/attraction/zhangjiajie-national-forest-park.html",
+   "caveats": "Since 1 Jan 2026 peak pricing applies all year, so there is no cheaper winter rate. The 4 days start at the first scan. Entry uses face recognition against the passport, so carry the original passport. Lifts (Bailong, Tianzi, Yangjiajie) are extra and only go one way per ticket. In winter, fog, ice or snow can close trails and lifts, and upper-ridge paths can be icy. Insurance of CNY 3 is optional.",
+   "conflict": null,
+   "sources": [
+    "https://chinasurvivalkit.com/blog/zhangjiajie-national-forest-park-tickets",
+    "https://www.trip.com/guide/attraction/zhangjiajie-national-forest-park.html"
+   ]
+  },
+  {
+   "id": "bailong",
+   "name": "Bailong Elevator",
+   "date": "2026-12-29",
+   "priceAdultLocal": "CNY 65 one way (CNY 130 return)",
+   "priceAdultUsd": 9,
+   "hours": "Winter (Dec-Feb) about 08:00/08:30-17:00/17:45. Sources conflict, so this is unverified.",
+   "booking": "Buy on site at the elevator, or add it to the park ticket on Trip.com or Klook. No need to book far ahead in winter.",
+   "bookingUrl": "https://www.klook.com/activity/114367-bailong-ladder/",
+   "caveats": "Not included in the park ticket. Tickets are for one direction only. It stops running in snow or ice and other bad weather. Winter maintenance closures happen in some years; none was found for Dec 2026 (unverified). Expect queues at peak times.",
+   "conflict": null,
+   "sources": [
+    "https://chinasurvivalkit.com/blog/zhangjiajie-national-forest-park-tickets",
+    "https://www2.travelchinaguide.com/attraction/hunan/zhangjiajie/bailong-elevator.htm",
+    "https://www.advantour.com/china/zhangjiajie/bailong-elevator.htm"
+   ]
+  },
+  {
+   "id": "tianzi-cable",
+   "name": "Tianzi Mountain cable car (optional)",
+   "date": "2026-12-29",
+   "priceAdultLocal": "CNY 72 one way (CNY 144 return)",
+   "priceAdultUsd": 10,
+   "hours": "About 07:30-17:30 (2024 data). Unverified for winter 2026.",
+   "booking": "Buy on site. Booking ahead is not needed in winter.",
+   "bookingUrl": "https://chinasurvivalkit.com/blog/zhangjiajie-national-forest-park-tickets",
+   "caveats": "Not included in the park ticket. Tickets are for one direction only. A common plan is Bailong up, the eco-bus across the plateau, then the Tianzi cable car down. It may stop for high wind or ice. Winter maintenance windows are unverified.",
+   "conflict": null,
+   "sources": [
+    "https://chinasurvivalkit.com/blog/zhangjiajie-national-forest-park-tickets",
+    "https://citiesinsider.com/country/china/zhangjiajie/cable-cars/en",
+    "https://www.travelchinaguide.com/attraction/hunan/zhangjiajie/tianzi-mountain.htm"
+   ]
+  },
+  {
+   "id": "glass-bridge",
+   "name": "Zhangjiajie Grand Canyon Glass Bridge (alternative)",
+   "date": "2026-12-30",
+   "priceAdultLocal": "CNY 175-178 (B line: canyon + glass bridge); Trip.com about CNY 178-219",
+   "priceAdultUsd": 25,
+   "hours": "Entry 08:00-16:00 (official homepage) or 08:00-15:30 (official booking notice)",
+   "booking": "Real-name tickets with a passport, from the Grand Canyon official site up to 5 days ahead, or Trip.com/Klook. There is no bridge-only ticket. The A line (CNY 50) is the canyon only.",
+   "bookingUrl": "https://www.klook.com/en-US/activity/6602-grand-canyon-glass-bridge-tickets-zhangjiajie/",
+   "caveats": "No winter closure notice was found for Dec 2026, but this is unverified. One report says the 08:00-16:00 schedule runs 1 Apr-31 Dec, so Dec 30 is inside that window. Winter (Dec-Feb) hours and status were not confirmed. The bridge closes at once for heavy rain, wind over 30 km/h, lightning, or ice. Winter fog can cut visibility to zero. It is about 1 hour from Wulingyuan, and it is a separate ticket from the Forest Park.",
+   "conflict": null,
+   "sources": [
+    "https://chinasurvivalkit.com/blog/zhangjiajie-glass-bridge-complete-guide",
+    "https://www.travelchinaguide.com/attraction/hunan/zhangjiajie/glass-bridge.htm"
+   ]
+  },
+  {
+   "id": "tianmen",
+   "name": "Tianmen Mountain (Line C only)",
+   "date": "2026-12-31",
+   "priceAdultLocal": "CNY 288 (Line C combo); plus optional CNY 32 cave escalator up, CNY 25 summit forest cable car, CNY 5-10 skywalk shoe covers",
+   "priceAdultUsd": 41,
+   "hours": "From 13 Oct 2026: ticket sales 07:30-16:00, services from 08:00, last entry 16:00",
+   "booking": "Real-name, timed-entry tickets with a passport. Book through the official channels (WeChat) or Trip.com/Klook, 1-3 days ahead. Book earlier around holidays, because Dec 31 is New Year's Eve.",
+   "bookingUrl": "https://www.klook.com/activity/6613",
+   "caveats": "CONFIRMED: the long Tianmen Mountain Cableway from the city has been suspended since 13 Oct 2026 for construction, after its upper section closed in Nov 2025 for rebuilding. Lines A and B (and one-way routes 1/2) are suspended with no reopening date, so only Line C runs. Line C: a free shuttle from the city cableway station (ticket office still open) to the Mountain Gate, then the Tianmen Cave Express Cableway up, the Fuyuan plank path to Tianmen Cave Square, then either 999 steps (free) or the cave escalator (CNY 32 up, free down), then the 7-stage transmountain escalator to the summit (included). The same route is used to return, with about 0.5-1 km more walking than Line A. The price did not drop. There are three glass skywalks, which need shoe covers (CNY 5-10). The East Line glass walkway closed for maintenance in May 2026 and its current status is unverified. Skywalks and the 999 steps can close for ice or snow in winter. The Tianmen Cave express cableway also has short maintenance stops (e.g., 8-12 Oct 2026). Check the day-of notice.",
+   "conflict": "Only Line C is available, so any plan that rides the city cableway or Line A/B must change. Dec 31 is just before the New Year holiday, so expect bigger crowds and book ahead.",
+   "sources": [
+    "https://www.zhangjiajieguide.com/travel-notices/tianmen-mountain-cableway-suspension.html",
+    "https://www.chinadiscovery.com/hunan/zhangjiajie/tianmen-mountain/visiting-routes.html",
+    "https://www.hunantoday.cn/news/xhn/202605/32651190.html"
+   ]
+  },
+  {
+   "id": "canton-tower",
+   "name": "Canton Tower observation",
+   "date": "2027-01-01",
+   "priceAdultLocal": "CNY 150 (433m deck) / CNY 228 (450m Look Out) / CNY 328 (488m Look Out) / CNY 398 (488m Tower Glamour Pass)",
+   "priceAdultUsd": 33,
+   "hours": "09:30-22:30 daily, last entry 22:00",
+   "booking": "Official Canton Tower WeChat or Trip.com/Klook, using a passport for real-name booking. Book several days ahead for Jan 1 and pick a timed slot around 17:00 for sunset and the lights coming on.",
+   "bookingUrl": "https://www.trip.com/guide/attraction/canton-tower-tickets.html",
+   "caveats": "The USD figure is for the 450m ticket. Prices come from a third-party guide (Apr 2026) and are not confirmed officially. The 488m outdoor deck needs a higher-tier ticket. Reviews report queues of up to 2 hours at peak times. Some rides open later on Mondays (Jan 1 is a Friday).",
+   "conflict": "Jan 1 2027 is New Year's Day, and the holiday is likely Jan 1-3 (2027 holiday schedule not verified). Expect heavy crowds and possible holiday pricing, so book ahead.",
+   "sources": [
+    "https://www.chinatravel.com/guangzhou/attraction/canton-tower",
+    "https://www.trip.com/guide/attraction/canton-tower-tickets.html"
+   ]
+  },
+  {
+   "id": "chen-clan",
+   "name": "Chen Clan Ancestral Hall (Guangdong Folk Art Museum)",
+   "date": "2027-01-02",
+   "priceAdultLocal": "CNY 10",
+   "priceAdultUsd": 1.5,
+   "hours": "09:00-17:30, ticket sales end 17:00. Closed Mondays except public holidays.",
+   "booking": "Buy at the ticket window with a passport, or reserve through the museum's WeChat account. Booking the day before is advised during the holiday.",
+   "bookingUrl": "https://www.trip.com/t/ClPaZPlodT2",
+   "caveats": "Jan 2 2027 is a Saturday, so it is open. The Monday closure applies only on Mondays. Expect New Year holiday crowds. Ticket line: +86-20-81819653.",
+   "conflict": null,
+   "sources": [
+    "https://www.etripchina.com/china-guide/chen-clan-ancestral-hall.htm",
+    "https://www.itimaker.com/blog/chen-clan-ancestral-hall-guide"
+   ]
+  },
+  {
+   "id": "peak",
+   "name": "Victoria Peak Tram + Sky Terrace 428",
+   "date": "2027-01-04",
+   "priceAdultLocal": "HKD 182 (Special Combo: tram return + Sky Terrace 428); tram only HKD 116 return / 82 single; Sky Terrace HKD 80",
+   "priceAdultUsd": 23,
+   "hours": "Tram about 07:30-23:00 daily. Sky Terrace 428 about 10:00-22:00 (one source says 08:30-22:00 from May 2026; unverified).",
+   "booking": "Buy online at thepeak.com.hk or Klook/KKday, or buy on arrival. Book a day or two ahead to skip the ticket queue (the boarding queue still applies). The Ruby Special (HKD 342) gives a priority lane.",
+   "bookingUrl": "https://www.thepeak.com.hk/en/ticket-and-booking/purchase-ticket/peak-tram-sky-pass",
+   "caveats": "Fares have applied since 29 Dec 2025. The operator has a 'regular vs peak days' calendar, so check whether Jan 4 is priced as a peak day. On a hazy winter day views can be poor; check visibility before going.",
+   "conflict": null,
+   "sources": [
+    "https://www.thepeak.com.hk/en/ticket-and-booking/purchase-ticket/peak-tram-sky-pass",
+    "https://news.rthk.hk/rthk/en/component/k2/1837108-20251222.htm"
+   ]
+  },
+  {
+   "id": "star-ferry",
+   "name": "Star Ferry (Central / Wan Chai - Tsim Sha Tsui)",
+   "date": "2027-01-04",
+   "priceAdultLocal": "HKD 5 weekday upper deck (HKD 6.5 weekend/holiday)",
+   "priceAdultUsd": 0.65,
+   "hours": "About 06:30-23:30, every 6-12 minutes (unverified)",
+   "booking": "No booking. Pay with Octopus, a contactless card, or tokens at the pier.",
+   "bookingUrl": "https://starferry.com.hk/en/service",
+   "caveats": "A fare rise is approved from 25 Jan 2027 (HKD 6 weekday / 8.3 weekend), after this trip. Jan 4 is a Monday, so the weekday fare applies.",
+   "conflict": null,
+   "sources": [
+    "https://deeparrival.com/news/star-ferry-hong-kong-price-rise-january-25-2027/",
+    "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/10/22/hogn-kong-approves-star-ferry-fare-increase-on-two-cross-harbour-routes"
+   ]
+  },
+  {
+   "id": "np360",
+   "name": "Ngong Ping 360 cable car + Tian Tan Buddha",
+   "date": "2027-01-05",
+   "priceAdultLocal": "HKD 295 Standard round trip / HKD 365 Crystal round trip / HKD 330 one-way Crystal + one-way Standard / HKD 545 Crystal+ round trip; Buddha free",
+   "priceAdultUsd": 38,
+   "hours": "Cable car normally about 10:00-18:00 on weekdays, 09:00-18:00 on weekends and holidays (9:00-18:00 on 28-31 Dec). Buddha about 10:00-17:30.",
+   "booking": "Official site np360.com.hk or authorized platforms only (it warns about fake sites and voids unauthorized tickets). Book a few days ahead, because winter holiday queues can pass an hour.",
+   "bookingUrl": "https://www.np360.com.hk/en/tickets-promotions/tickets-tours/cable-car-tickets/",
+   "caveats": "USD is for Standard round trip. Scheduled maintenance closes the cable car 12-15 Jan 2027, which does not affect Jan 5. Crystal cabins have a glass floor and a shorter queue. The combo (Crystal up, Standard down) is good value. It can stop for strong wind or thunderstorms. The fallback is bus 23 from Tung Chung.",
+   "conflict": null,
+   "sources": [
+    "https://www.np360.com.hk/en/general/ngong-ping-cable-car-to-carry-out-scheduled-maintenance",
+    "https://www.np360.com.hk/en/tickets-promotions/tickets-tours/cable-car-tickets/"
+   ]
+  },
+  {
+   "id": "window-world",
+   "name": "Window of the World Shenzhen (optional)",
+   "date": "2027-01-06",
+   "priceAdultLocal": "CNY 220 day ticket (night ticket about CNY 100-120)",
+   "priceAdultUsd": 31,
+   "hours": "About 09:30-21:30 (from 17 Nov 2025 per Klook)",
+   "booking": "Trip.com, Klook or KKday (passport), or the official WeChat. Book 1 day ahead. Tickets are for one dated entry.",
+   "bookingUrl": "https://www.klook.com/en-US/activity/9352-window-of-the-world-ticket-guangdong",
+   "caveats": "The price is from third-party sources and may change with promotions. Jan 6 is a Wednesday, so crowds should be low. Hours vary by season and events. Ticket line: +86-755-26608000.",
+   "conflict": null,
+   "sources": [
+    "https://www.klook.com/en-US/activity/9352-window-of-the-world-ticket-guangdong",
+    "https://citiesinsider.com/country/china/shenzhen/theme-parks",
+    "https://www.trip.com/guide/destination/window-of-the-world.html"
+   ]
+  },
+  {
+   "id": "ice-snow",
+   "name": "Harbin Ice and Snow World (28th edition)",
+   "date": "2027-01-08",
+   "priceAdultLocal": "About CNY 328 (2025-26 standard adult price; the 2026-27 price is unverified)",
+   "priceAdultUsd": 47,
+   "hours": "About 11:00-21:30/22:00 daily (2025-26 pattern; unverified for 2026-27)",
+   "booking": "Presale opened 6 Dec 2026. The official mini program needs a Chinese ID, so foreigners should use Trip.com/Klook (passport) or buy at the gate. Book at least a few days ahead. Jan 8 is a Friday.",
+   "bookingUrl": "https://www.trip.com/guide/attraction/harbin-ice-festival.html",
+   "caveats": "The 2026-27 opening date was not officially confirmed. Guides expect about 20 Dec 2026 (last season opened 17 Dec), so Jan 8 should be well inside the season. The official opening ceremony is usually Jan 5. The park is 1.25 million m² and has a Frozen area. Day and night: one standard ticket covers the visit with no re-entry, so arrive about 15:00 to see it in daylight and lit up after about 16:30 dark. A cheaper morning-only ticket has existed in past seasons but is unverified for this season. Fast-track passes cost about CNY 800-990. It is about -20°C at night, so bring hand warmers and spare phone batteries. Taxis after closing are hard to find.",
+   "conflict": null,
+   "sources": [
+    "https://www.yzwb.net/news/ch/202612/t20261208_420205.html",
+    "https://www.ecns.cn/cns-wire/2026-12-09/detail-ihfnvnhe3781285.shtml",
+    "https://www.chinahighlights.com/harbin/attraction/harbin-international-ice-and-snow-festival.htm",
+    "https://news.bjd.com.cn/2026/10/12/11991721.shtml"
+   ]
+  },
+  {
+   "id": "sophia",
+   "name": "Saint Sophia Cathedral",
+   "date": "2027-01-08",
+   "priceAdultLocal": "CNY 15-25 (CNY 25 Tue-Sun incl. music performance; cheaper Mondays)",
+   "priceAdultUsd": 3.5,
+   "hours": "Interior about 08:30-17:00 up to 21:00 (sources conflict). The square is open 24h.",
+   "booking": "Walk-up ticket window, or Trip.com/Klook. Booking ahead is not needed.",
+   "bookingUrl": "https://www.klook.com/activity/225897-saint-sophia-cathedral/",
+   "caveats": "The interior reportedly reopened on 6 Dec 2025 after renovation. Hours and price are unverified for Jan 2027. Jan 8 is a Friday. It is best seen lit up after dark, and it is a short walk from Central Street.",
+   "conflict": null,
+   "sources": [
+    "https://www.eastchinatrip.com/saint-sophia-cathedral-harbin-travel-guide/",
+    "https://www.chinatravel.com/harbin/attraction/st-sofia-orthodox-church"
+   ]
+  },
+  {
+   "id": "tiger-park",
+   "name": "Siberian Tiger Park",
+   "date": "2027-01-09",
+   "priceAdultLocal": "About CNY 90-100 entry; CNY 110-130 with safari bus",
+   "priceAdultUsd": 18,
+   "hours": "Winter about 08:30-16:00/16:30",
+   "booking": "Trip.com (about USD 18.7) or the gate. No need to book far ahead.",
+   "bookingUrl": "https://my.trip.com/guide/attraction/siberian-tiger-park-harbin.html",
+   "caveats": "The price is unverified for 2027 and sources conflict. Buying live animals (chickens and others) to feed the tigers costs extra and may be unpleasant for some visitors. Arrive at opening, when the tigers are most active. Jan 9 is a Saturday, so it will be busier.",
+   "conflict": null,
+   "sources": [
+    "https://www.travelchinaguide.com/attraction/heilongjiang/harbin/siberian-tiger-park.htm",
+    "https://my.trip.com/guide/attraction/siberian-tiger-park-harbin.html",
+    "https://www.eastchinatrip.com/china-attraction-tickets/harbin/siberia-tiger-park-tickets/"
+   ]
+  },
+  {
+   "id": "songhua",
+   "name": "Songhua River ice activities",
+   "date": "2027-01-09",
+   "priceAdultLocal": "Pay per ride: tire slide about CNY 10; other rides (ice bikes, ice karts, snow tubing, horse or dog sleds) about CNY 20-100 each",
+   "priceAdultUsd": 3,
+   "hours": "Daytime, about 09:00-16:30 (dark about 16:00)",
+   "booking": "Pay vendors on site, mostly WeChat Pay or Alipay. Some cash is useful. No booking.",
+   "bookingUrl": "",
+   "caveats": "Prices other than the CNY 10 tire slide are unverified and vary a lot, so agree a price before riding. Rides open only once the ice is officially declared safe, usually from late December. It is next to Zhongyang Street and Stalin Park, which are free. Jan 9 is a Saturday, so it will be busy.",
+   "conflict": null,
+   "sources": [
+    "https://www.trip.com/blog/harbin-travel-guide"
+   ]
+  },
+  {
+   "id": "yu-garden",
+   "name": "Yu Garden (Yuyuan)",
+   "date": "2027-01-12",
+   "priceAdultLocal": "CNY 30 (Dec-Mar low-season rate; CNY 40 Apr-Jun/Sep-Nov)",
+   "priceAdultUsd": 4.3,
+   "hours": "Tue-Sun 09:00-16:30, last entry 16:00. CLOSED MONDAYS (except statutory holidays).",
+   "booking": "Ticket window, the official Yu Garden WeChat mini program, or Klook/Trip.com. Book 1 day ahead.",
+   "bookingUrl": "https://www.klook.com/activity/16738-yu-garden-admission-ticket-shanghai/",
+   "caveats": "Several sources from 2024-2026 confirm the Monday closure. Jan 11 2027 is a Monday and not a holiday. The free Yuyuan bazaar and Old Street outside the walled garden stay open. The 2027 Lantern Festival dates are not published, and it usually starts in late January, after this trip.",
+   "conflict": null,
+   "sources": [
+    "https://www.trvlogue.com/en/yu-garden-shanghai-tickets",
+    "https://www.trip.com/guide/attraction/yu-garden-tickets.html",
+    "https://gs.ctrip.com/html5/you/sight/2/740.html"
+   ]
+  },
+  {
+   "id": "jingan",
+   "name": "Jing'an Temple",
+   "date": "2027-01-11",
+   "priceAdultLocal": "CNY 50",
+   "priceAdultUsd": 7,
+   "hours": "About 07:30-17:00 daily, last entry 16:30",
+   "booking": "Walk-up ticket window. No booking needed.",
+   "bookingUrl": "",
+   "caveats": "It is open daily. It can cost CNY 100 around Spring Festival. Laba Festival (about Jan 15, 2027, unverified) brings large crowds, which does not affect Jan 12. Metro Line 2/7, Jing'an Temple station.",
+   "conflict": null,
+   "sources": [
+    "https://www.trvlogue.com/en/shanghai-jingan-temple-guide",
+    "https://www.travelchinaguide.com/attraction/shanghai/jingan-temple.htm"
+   ]
+  }
+ ]
+}
