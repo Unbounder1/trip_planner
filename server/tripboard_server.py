@@ -10,6 +10,7 @@ directory) and a JSON API under /api/. See server/README.md for deployment and S
 
 Environment: HOST, PORT, DATA_DIR, PUBLIC_URL, SECURE_COOKIES, ALLOW_SIGNUP, MAX_BODY_MB, TRUST_PROXY, LOG_LEVEL,
 ADMIN_EMAILS (comma-separated), ADMIN_MAX_BODY_MB.
+GUIDES=0 turns off live city guides/photos (/api/guide, /api/photos; see server/guide_providers.py, docs/GUIDE_DATA.md).
 
 Extension hook (used by the admin app, server/admin_jobs.py; optional):
     On startup the server tries `import admin_jobs` (from this directory). If found it calls
@@ -99,6 +100,7 @@ class Config:
         self.admin_max_body = int(float(os.environ.get("ADMIN_MAX_BODY_MB", "100")) * 1024 * 1024)
         self.static_root = PROJECT_ROOT
         self.load_extensions = True
+        self.load_guides = _env_bool("GUIDES", True)  # live city guides/photos (server/guide_providers.py)
         # CSP override: unset = built-in policy, "off" = no CSP header, anything else = used verbatim.
         csp_env = os.environ.get("CSP")
         self.csp = CSP if csp_env is None else ("" if csp_env.strip().lower() == "off" else csp_env)
@@ -1517,6 +1519,20 @@ def load_extension(app):
     return admin_jobs
 
 
+def load_guides(app):
+    """Live guides/photos (server/guide_providers.py): /api/guide, /api/photos. Optional; None if missing."""
+    if not app.cfg.load_guides:
+        return None
+    if SERVER_DIR not in sys.path:
+        sys.path.insert(0, SERVER_DIR)
+    try:
+        import guide_providers  # noqa: optional
+        return guide_providers.init(ExtContext(app))
+    except Exception:
+        log.exception("guide_providers failed to load; live guides are off")
+        return None
+
+
 # ───────────────────────────── HTTP layer ─────────────────────────────
 MIME = {
     ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
@@ -1651,6 +1667,15 @@ class Handler(BaseHTTPRequestHandler):
             if is_ext_path(path):
                 ctx = Ctx(self, method, path, dict(urllib.parse.parse_qsl(url.query)), b"", self.client_ip())
                 self._ext(ctx)
+            elif getattr(self.app, "guides", None) is not None and self.app.guides.owns(path):
+                if method not in ("GET", "HEAD"):
+                    self._read_body()
+                    raise ApiError(405, "method_not_allowed", "Method not allowed.")
+                ctx = Ctx(self, method, path, dict(urllib.parse.parse_qsl(url.query)), b"", self.client_ip())
+                self.app.authenticate(ctx, self.headers.get("Cookie"))
+                if ctx.user is None:
+                    raise ApiError(401, "unauthorized", "Please sign in.")
+                self.app.guides.handle(self, "GET", path, ctx.query, ctx.user) or self._json(404, {"error": "Unknown API endpoint.", "code": "not_found"}, ctx)
             elif path == "/api" or path.startswith("/api/"):
                 body = self._read_body() if method in ("POST", "PUT", "PATCH", "DELETE") else b""
                 ctx = Ctx(self, method, path, dict(urllib.parse.parse_qsl(url.query)), body, self.client_ip())
@@ -1838,6 +1863,7 @@ def make_server(config):
     """Create (but don't start) a server. Returns (httpd, app). Call httpd.serve_forever()."""
     app = App(config)
     app.ext = load_extension(app)
+    app.guides = load_guides(app)
     httpd = Server((config.host, config.port), app)
     threading.Thread(target=app.janitor, name="janitor", daemon=True).start()
     return httpd, app

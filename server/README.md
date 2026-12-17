@@ -257,6 +257,8 @@ What it does:
   - *OpenStreetMap* (Overpass API): free and worldwide, no prices. It collects `tourism=hotel|hostel|guest_house|motel|apartment`
     nodes and ways with name, stars, brand, website, phone and address.
   - *Amadeus*: Hotel List plus Hotel Search, with prices for the dates you give. Needs `AMADEUS_KEY` / `AMADEUS_SECRET`.
+    Amadeus closed its self-service portal in July 2026, so this only works with Enterprise credentials; for prices
+    use **Live prices** below instead.
   - *Import JSON file*: a file in the `data/hotels-*.json` shape (`totalUsd` / `perNightUsd`, `images`, `stars`, `rating`, `url`).
 - **Jobs**: areas are split into grid tiles (0.5° by default). A single background worker handles one job and one
   tile at a time. A tile that times out, or returns too much, is split into 4. Jobs can be paused, resumed, cancelled
@@ -266,6 +268,51 @@ What it does:
   now, and download or delete backups in `DATA_DIR/backups`.
 - **Users & server**: list users, disable or enable them, reset a password (a temporary password is shown once,
   and their sessions are signed out), turn sign-ups on or off, and see server stats.
+- **Live prices** (Server view): which price providers are configured, a test lookup (place + dates → hotels,
+  prices, photos), cache stats, *Clear cache*, and *Refresh prices for upcoming trips now*.
+
+### Live hotel prices (no manual JSON)
+
+When someone opens a stop's hotels in the trip app, it calls
+`GET /api/hotels/live?lat=&lng=&radiusKm=5&checkin=&checkout=&adults=&currency=&q=<stop name>` (any signed-in user).
+The server tries the configured price providers in order (`server/hotel_providers.py`):
+
+1. **LiteAPI** (`LITEAPI_KEY`): hotels around the point with rates for the dates, photos, stars, rating.
+2. **Google Hotels via SerpApi** (`SERPAPI_KEY`): searches by the stop's name; prices, photos, rating.
+3. **OpenStreetMap fallback** (no key): hotels already in the database near the stop, topped up with one Overpass query
+   per area (at most weekly). No prices.
+
+Answers are cached in SQLite (`hotel_live_cache`) per provider, ~1 km area, dates, guests and currency, for
+`HOTEL_LIVE_TTL_HOURS` (6). Every hotel found is also merged into the `hotels` table, so `/api/hotels` and the coverage
+map get it too (the price is stored only when it is in USD). Prices are per room (`adults` = guests in one room) for the
+trip's currency; the app multiplies by its room count. Response:
+`{hotels: [{id, hotelId, name, lat, lng, stars, rating, reviews, perNight, total, currency, priceUsd, images, url, address, provider}],
+provider, providerName, live, cached, cachedAt, nights, currency, errors}`. Choosing the provider or `fresh=1` (skip the
+cache) is for admins only. See `docs/HOTEL_DATA.md` for the provider comparison and terms.
+
+Turn it on: sign up at <https://dashboard.liteapi.travel/> (free; the sandbox key works at once, a production key needs
+a card on file) and/or <https://serpapi.com/users/sign_up> (250 free searches a month), then for example
+
+```
+LITEAPI_KEY=... SERPAPI_KEY=... ADMIN_EMAILS=you@example.com python3 server/tripboard_server.py
+```
+
+(with systemd, put them in an `EnvironmentFile`, never in the repo).
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `LITEAPI_KEY` | *(none)* | Turns on LiteAPI. Sandbox keys give test prices. |
+| `LITEAPI_URL` | `https://api.liteapi.travel/v3.0` | API base (tests point it at a fake). |
+| `LITEAPI_NATIONALITY` | `US` | `guestNationality` sent with rate searches (prices can depend on it). |
+| `SERPAPI_KEY` | *(none)* | Turns on Google Hotels via SerpApi. Each uncached lookup uses one search. |
+| `SERPAPI_URL`, `SERPAPI_GL`, `SERPAPI_HL` | SerpApi, *(none)*, `en` | API URL; Google country and language. |
+| `HOTEL_LIVE_PROVIDERS` | `liteapi,serpapi` | Order of the price providers. |
+| `HOTEL_LIVE_TTL_HOURS` | `6` | Cache lifetime. `0` = no cache. |
+| `HOTEL_LIVE_USER_LIMIT` | `20` | Uncached lookups per user per hour (then 429). Cache hits are free. |
+| `HOTEL_LIVE_GLOBAL_LIMIT` | `200` | Uncached lookups per hour for the whole server (then the OSM fallback answers). |
+| `HOTEL_LIVE_OSM` | `1` | `0` turns off the on-demand Overpass query in the fallback. |
+| `HOTEL_LIVE_REFRESH_HOURS` | `0` (off) | Every N hours, look up prices for upcoming stops of all trips on the server. |
+| `HOTEL_LIVE_REFRESH_MAX` | `40` | Max stops per scheduled refresh. |
 
 Duplicates are merged: by provider plus external id first, then by a matching name less than 80 m away. When a
 match comes from another source, it only fills in missing fields. Prices always take the latest value.
@@ -289,5 +336,5 @@ with the highest stars first, then the hotels closest to the middle of the box.
 seconds and a country takes minutes to hours. The whole world is about 13,000 tiles at 2°, and well over 100,000
 at 0.5°. That's days of querying, so run it against your own Overpass.
 
-Tests: `python3 -m unittest -v server/test_admin.py`. They use a fake local Overpass and a fake Amadeus, and make
-no network calls.
+Tests: `python3 -m unittest -v server/test_admin.py server/test_hotels_live.py`. They use a fake local Overpass,
+Amadeus, LiteAPI and SerpApi, and make no network calls.

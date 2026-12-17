@@ -3,8 +3,11 @@
  * App.sheets.open("guide", { stayId })
  *   Bundled guide (data/guides/<key>.json via App.data.guideFor): hero photo, tagline, 2-line summary (More),
  *   weather line, Places + Food photo cards with "＋ Add", "Good to know" (mustKnow, collapsed), sources.
- *   Any other stop: live Wikipedia summary + photo, Wikivoyage / Google links, and a pointer to the day list's add box
- *   (one add flow: the plan's "Add to <day>…" box; the guide only offers "＋ Add" on its own cards).
+ *   Any other stop, signed in to a server with live guides: GET /api/guide (App.geo.guide; Wikivoyage, Wikipedia,
+ *   Wikidata/Commons, OpenStreetMap, optional keyed providers) rendered in the same layout, with photo credits and
+ *   sources. Skeleton while loading (~6 s timeout; on timeout the Wikipedia fallback shows and it retries once).
+ *   Local/offline mode, or no live result: live Wikipedia summary + photo, Wikivoyage / Google links, and a pointer to
+ *   the day list's add box (one add flow: the plan's "Add to <day>…" box; the guide only offers "＋ Add" on its own cards).
  * "＋ Add" puts the activity on the stop's first day with the fewest items, then shows a toast with
  * "Move…" (menu of the stop's days) and "Undo".
  */
@@ -14,6 +17,7 @@
   const enc = encodeURIComponent;
   const ui = { more: false, stayId: null };
   const wikiCache = {}; // stayName -> "loading" | null | {title, extract, image, page}
+  const liveState = {}; // stay key -> { status: "loading" | "done" | "none" | "timeout", g, retried }
   const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9一-鿿]+/g, "");
 
   /** Days you can do things at this stop: check-in day through the day before check-out (at least one). */
@@ -83,12 +87,14 @@
   // ───────────── render ─────────────
   function card(p, { food, added, i, color }) {
     const img = food ? null : placeImg(p);
+    const rating = p.rating ? `★ ${(+p.rating).toFixed(1)}` : "";
     const sub = food
-      ? [p.cuisine, p.price, p.area ? String(p.area).replace(/\s*\(.*\)$/, "") : ""].filter(Boolean).join(" · ")
-      : [p.duration, priceText(p)].filter(Boolean).join(" · ");
+      ? [p.cuisine, p.price, p.area ? String(p.area).replace(/\s*\(.*\)$/, "") : "", rating].filter(Boolean).join(" · ")
+      : [p.duration, priceText(p), rating].filter(Boolean).join(" · ");
+    const credit = creditText(p.imageCredit);
     const why = firstSentence(food ? p.summary : p.whyGo || p.summary);
     return `<article class="gd-card ${food ? "food" : ""}">
-      <div class="gd-card-img gd-ph ${img ? "" : "noimg"}" data-ic="${food ? "🍜" : "📍"}" style="--c:${esc(color || "#1a73e8")}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}${food && p.localName ? `<span class="gd-local">${esc(p.localName)}</span>` : ""}</div>
+      <div class="gd-card-img gd-ph ${img ? "" : "noimg"}" data-ic="${food ? "🍜" : "📍"}" style="--c:${esc(color || "#1a73e8")}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer"${credit ? ` title="${esc(credit)}"` : ""}>` : ""}${food && p.localName ? `<span class="gd-local">${esc(p.localName)}</span>` : ""}</div>
       <div class="gd-card-body">
         <h4>${esc(p.name)}</h4>
         ${why ? `<p>${esc(why)}</p>` : ""}
@@ -98,24 +104,30 @@
   }
   function weatherLine(w) {
     if (!w) return "";
+    if (w.highC == null && w.summary) return `<p class="gd-weather">🌤 ${esc(firstSentence(w.summary))}</p>`;
     const t = w.highC != null ? `${w.highC > 0 ? "" : ""}${Math.round(w.highC)}° / ${Math.round(w.lowC)}°C` : "";
     const icon = w.highC != null ? (w.highC <= 0 ? "❄️" : w.highC < 15 ? "🌥" : "☀️") : "🌤";
     return `<p class="gd-weather">${icon} <b>${esc(t || "Weather")}</b>${w.daylight ? ` · daylight ${esc(w.daylight)}` : ""}</p>`;
   }
 
   function renderGuide(el, plan, stay, g) {
-    const hero = App.data.placeImage(stay.dataKey) || App.data.placeImage(stay.name) || (g.places || []).map(placeImg).find(Boolean);
+    const bundledHero = App.data.placeImage(stay.dataKey) || App.data.placeImage(stay.name);
+    const hero = bundledHero || g.image || (g.places || []).map(placeImg).find(Boolean);
+    const heroCredit = !bundledHero && g.image ? g.imageCredit : null;
+    const know = [...(g.live && g.gettingAround ? [`Getting around: ${firstSentence(g.gettingAround)}`] : []), ...(g.mustKnow || [])];
     const paras = String(g.summary || "").split(/\n\s*\n/).filter(Boolean);
     const places = (g.places || []).filter((p) => p.category !== "transit");
     const food = g.food || [];
     el.innerHTML = `<div class="gd">
       ${heroHtml(hero, stay, g.tagline)}
+      ${heroCredit ? `<p class="gd-credit gd-photo-credit" data-testid="guide-photo-credit">${creditHtml(heroCredit)}</p>` : ""}
       <div class="gd-summary ${ui.more ? "open" : ""}">${paras.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
       ${paras.join("").length > 180 ? `<button class="gd-more" data-act="more">${ui.more ? "Less" : "More"}</button>` : ""}
       ${weatherLine(g.weather)}
       ${places.length ? `<h3 class="gd-h">Places <small>${places.length}</small></h3><div class="gd-grid">${places.map((p, i) => card(p, { added: inTrip(plan, stay, p.name), i, color: stay.color })).join("")}</div>` : ""}
       ${food.length ? `<h3 class="gd-h">Food <small>${food.length}</small></h3><div class="gd-grid">${food.map((p, i) => card(p, { food: true, added: inTrip(plan, stay, p.name), i })).join("")}</div>` : ""}
-      ${(g.mustKnow || []).length ? `<details class="gd-know"><summary>Good to know <small>${g.mustKnow.length}</small></summary><ul>${g.mustKnow.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></details>` : ""}
+      ${know.length ? `<details class="gd-know"><summary>Good to know <small>${know.length}</small></summary><ul>${know.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></details>` : ""}
+      ${g.live ? `<p class="gd-credit" data-testid="guide-live-credit">${esc(liveCredit(g))}</p>` : ""}
       ${sourcesHtml(g.sources || [], stay)}
     </div>`;
     $$("[data-testid=guide-add]", el).forEach((b) => b.addEventListener("click", () => {
@@ -138,9 +150,24 @@
       <div class="gd-hero-txt"><h2>${esc(stay.name)}</h2>${tagline ? `<p>${esc(tagline)}</p>` : ""}</div></div>`;
   }
   function sourcesHtml(sources, stay) {
-    const links = [...sources.map((u) => { try { return [new URL(u).hostname.replace(/^www\./, ""), u]; } catch (e) { return null; } }).filter(Boolean)];
+    const links = [...sources.map((u) => {
+      const url = typeof u === "string" ? u : u?.url;
+      try { const h = new URL(url).hostname.replace(/^www\./, ""); return [typeof u === "string" ? h : u.name || h, url, u?.license || ""]; } catch (e) { return null; }
+    }).filter(Boolean)];
     if (!links.length) return "";
-    return `<details class="gd-sources"><summary>Sources (${links.length})</summary><ul>${links.map(([h, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(h)}</a></li>`).join("")}</ul></details>`;
+    return `<details class="gd-sources"><summary>Sources (${links.length})</summary><ul>${links.map(([h, u, lic]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(h)}</a>${lic ? ` <small>${esc(lic)}</small>` : ""}</li>`).join("")}</ul></details>`;
+  }
+  function creditText(c) {
+    if (!c) return "";
+    return "Photo: " + [c.author, c.license, c.source].filter(Boolean).join(" · ");
+  }
+  function creditHtml(c) {
+    const t = creditText(c);
+    return c?.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
+  }
+  function liveCredit(g) {
+    const names = [...new Set((g.sources || []).map((s) => (typeof s === "string" ? "" : String(s.name || "").split(":")[0].replace(/^Photos?$/, "Wikimedia Commons").replace(/^Restaurants$/, "OpenStreetMap"))).filter(Boolean))];
+    return `Gathered automatically from ${names.length ? names.join(", ") : "open data"}. Check hours and prices before you go.`;
   }
   function extLinks(stay) {
     const n = stay.name.split(/[·,]/)[0].trim();
@@ -192,7 +219,41 @@
     }
     const g = App.data.guideFor(stay);
     if (g && ((g.places || []).length || (g.food || []).length || g.summary)) renderGuide(el, plan, stay, g);
+    else if (App.geo.live?.() && stay.name) renderLive(el, plan, stay);
     else renderFallback(el, plan, stay);
+  }
+
+  // ───────────── live guide (server) ─────────────
+  const liveKey = (stay) => `${stay.id}|${stay.name}|${stay.lat}|${stay.lng}`;
+  function refreshIfOpen(stay) {
+    const c = App.sheets.current();
+    if (c?.id === "guide" && c.args?.stayId === stay.id) App.sheets.refresh();
+  }
+  function fetchLive(stay) {
+    const k = liveKey(stay), st = (liveState[k] = liveState[k] || {});
+    st.status = "loading";
+    App.geo.guide(stay).then((g) => { st.status = g ? "done" : "none"; st.g = g; })
+      .catch((e) => {
+        st.status = e?.timeout ? "timeout" : "none";
+        // The server keeps building after a timeout and caches it: try once more shortly.
+        if (e?.timeout && !st.retried) { st.retried = true; setTimeout(() => { fetchLive(stay); refreshIfOpen(stay); }, 8000); }
+      })
+      .finally(() => refreshIfOpen(stay));
+  }
+  function renderLive(el, plan, stay) {
+    const st = liveState[liveKey(stay)];
+    if (!st) { fetchLive(stay); return renderLive(el, plan, stay); }
+    if (st.status === "done" && st.g) { renderGuide(el, plan, stay, st.g); return; }
+    if (st.status === "loading") {
+      const sk = `<article class="gd-card gd-sk"><div class="gd-card-img tb-skeleton"></div><div class="gd-card-body"><div class="tb-skeleton" style="height:14px;width:70%"></div><div class="tb-skeleton" style="height:10px;width:90%"></div></div></article>`;
+      el.innerHTML = `<div class="gd" data-testid="guide-loading" aria-busy="true">
+        ${heroHtml(App.geo.photoCached?.(stay.name, stay)?.url || null, stay, null)}
+        <p class="gd-loading">Finding places and food in ${esc(stay.name.split(/[·,]/)[0].trim())}…</p>
+        <div class="gd-grid">${sk.repeat(4)}</div></div>`;
+      return;
+    }
+    renderFallback(el, plan, stay);
+    if (st.status === "timeout" && st.retried) el.querySelector(".gd")?.insertAdjacentHTML("afterbegin", `<p class="gd-loading" data-testid="guide-still-loading">Still gathering places for ${esc(stay.name)}… this can take a few seconds the first time.</p>`);
   }
 
   App.sheets.register("guide", {

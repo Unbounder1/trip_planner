@@ -4,8 +4,9 @@
  *   - rooms stepper (plan.rooms, default ceil(travelers / 2)): the same number the Costs sheet uses
  *   - chosen hotel on top (photo, price per night per room, "Total for 2 rooms · 2 nights: $720", Booked toggle,
  *     booking links, Change)
- *   - options: bundled research (App.data.hotelsFor) + server hotels near the stop (/api/hotels?bbox=, optional),
- *     merged and deduped by name; two controls only: sort (Price / Rating / Closest) and max price per night
+ *   - options: bundled research (App.data.hotelsFor) + server hotels near the stop (online only): first live prices for
+ *     the stop's dates (/api/hotels/live, "Live prices · <provider> · updated N min ago"), else /api/hotels?bbox=;
+ *     merged and deduped by name (a live price replaces an older bundled one); two controls only: sort (Price / Rating / Closest) and max price per night
  *   - no list for the city: no sort/filter, just "Search on Booking.com" / "Google Hotels" (dates + guests filled in)
  *     and "＋ Add the hotel you booked": ONE field with place search (picking a place fills the name) + optional price
  * Prices: `pn` = per room per night, `total` = per room for the whole stay (what js/budget.js expects).
@@ -24,7 +25,7 @@
   const PAGE = 30;
   const MAX_OPTS = [["", "Any price"], ["50", "Up to $50"], ["100", "Up to $100"], ["200", "Up to $200"], ["400", "Up to $400"]];
   const ui = { sort: "price", max: "", limit: PAGE, changing: false, adding: false, stayId: null, follow: true, area: null, ids: [], sel: null };
-  const live = {}; // stayId -> "loading" | [] | [hotels]
+  const live = {}; // stayId -> { key (coords|dates|guests|currency), list: "loading" | [hotels], meta: { live, provider, providerName, cachedAt } }
 
   const has = (o) => o && o.lat != null && o.lng != null && !isNaN(o.lat) && !isNaN(o.lng);
   const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9一-鿿]+/g, "");
@@ -45,32 +46,67 @@
   }
   function options(stay) {
     const seen = new Map();
-    const add = (h, src) => { if (!h?.name) return; const k = norm(h.name); if (!k || seen.has(k)) return; seen.set(k, normHotel(h, stay, src)); };
+    const add = (h, src) => {
+      if (!h?.name) return; const k = norm(h.name); if (!k) return;
+      const n = normHotel(h, stay, src), old = seen.get(k);
+      if (!old) { seen.set(k, n); return; }
+      // A live price for a hotel we already list (e.g. bundled research) replaces the older price, keeps the rest.
+      if (src === "live" && n.pn != null) seen.set(k, { ...old, pn: n.pn, total: n.total, src, images: old.images.length ? old.images : n.images });
+    };
     App.data.hotelsFor(stay).forEach((h) => add(h, "bundled"));
-    const l = live[stay.id]; if (Array.isArray(l)) l.forEach((h) => add(h, "server"));
+    const l = live[stay.id];
+    if (Array.isArray(l?.list)) l.list.forEach((h) => add(h, l.meta?.live ? "live" : "server"));
     return [...seen.values()];
   }
-  const LIVE_TIMEOUT = 4000;
+  const LIVE_TIMEOUT = 6000, NEARBY_TIMEOUT = 4000;
   const sheetOn = (stay) => App.sheets.current()?.id === "hotel" && App.sheets.current().args?.stayId === stay.id;
-  /** Hotels near the stop from the server (online only). Always settles within ~4 s: slow or failing → no list, so the
-   *  "Looking for hotels…" heading turns into the search links + "add your own" instead of spinning forever. */
-  function fetchLive(stay) {
-    if (live[stay.id] || !has(stay) || !/^https?:/.test(location.protocol)) return;
-    live[stay.id] = "loading";
-    const dLat = 0.12, dLng = 0.12 / Math.max(0.2, Math.cos((stay.lat * Math.PI) / 180));
-    const bbox = [stay.lng - dLng, stay.lat - dLat, stay.lng + dLng, stay.lat + dLat].map((x) => x.toFixed(4)).join(",");
+  /** GET JSON with a timeout; resolves to null on any failure (offline, signed out, slow, no server). */
+  function getJSON(url, ms) {
     const ctl = window.AbortController ? new AbortController() : null;
-    let done = false;
-    const settle = (list) => {
-      if (done) return; done = true; clearTimeout(timer);
-      live[stay.id] = Array.isArray(list) ? list : [];
+    let timer;
+    return Promise.race([
+      fetch(url, { credentials: "same-origin", headers: { Accept: "application/json" }, signal: ctl?.signal }).then((r) => (r.ok ? r.json() : null)),
+      new Promise((res) => { timer = setTimeout(() => { try { ctl?.abort(); } catch (e) { /* */ } res(null); }, ms); }),
+    ]).catch(() => null).finally(() => clearTimeout(timer));
+  }
+  /** Guests in one room: live prices are per room (the sheet multiplies by the room count, like Costs does). */
+  const adultsPerRoom = (plan) => Math.min(12, Math.max(1, Math.ceil(travelersOf(plan) / roomsOf(plan))));
+  const liveKey = (stay, plan) => [stay.lat, stay.lng, stay.checkin, stay.checkout, adultsPerRoom(plan), (plan.currency || "USD").toUpperCase()].join("|");
+  /** Hotels near the stop from the server (online only), in this order:
+   *  1. live prices for the stop's dates (/api/hotels/live: LiteAPI / Google Hotels / OpenStreetMap fallback), ~6 s max;
+   *  2. otherwise hotels the server already has around the stop (/api/hotels?bbox), ~4 s max.
+   *  Always settles, so the "Looking for hotels…" heading turns into the search links + "add your own" instead of
+   *  spinning forever. Failures are silent: the bundled list (if any) is still there. */
+  function fetchLive(stay, plan) {
+    const key = liveKey(stay, plan);
+    if (live[stay.id]?.key === key || !has(stay) || !/^https?:/.test(location.protocol)) return;
+    const entry = live[stay.id] = { key, list: "loading", meta: null };
+    const settle = (list, meta) => {
+      if (live[stay.id] !== entry) return;
+      entry.list = Array.isArray(list) ? list : []; entry.meta = meta || null;
       if (sheetOn(stay)) App.sheets.refresh();
     };
-    const timer = setTimeout(() => { try { ctl?.abort(); } catch (e) { /* */ } settle([]); }, LIVE_TIMEOUT);
-    fetch(`/api/hotels?bbox=${bbox}`, { credentials: "same-origin", headers: { Accept: "application/json" }, signal: ctl?.signal })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => settle(Array.isArray(j) ? j : j?.hotels || j?.items || []))
-      .catch(() => settle([]));
+    const nearby = () => {
+      const dLat = 0.12, dLng = 0.12 / Math.max(0.2, Math.cos((stay.lat * Math.PI) / 180));
+      const bbox = [stay.lng - dLng, stay.lat - dLat, stay.lng + dLng, stay.lat + dLat].map((x) => x.toFixed(4)).join(",");
+      return getJSON(`/api/hotels?bbox=${bbox}`, NEARBY_TIMEOUT).then((j) => settle(Array.isArray(j) ? j : j?.hotels || j?.items || []));
+    };
+    if (!(stay.checkin && stay.checkout && stay.checkout > stay.checkin)) { nearby(); return; }
+    const qs = new URLSearchParams({ lat: (+stay.lat).toFixed(5), lng: (+stay.lng).toFixed(5), radiusKm: "5", checkin: stay.checkin, checkout: stay.checkout,
+      adults: String(adultsPerRoom(plan)), currency: (plan.currency || "USD").toUpperCase(), q: stay.name || "" });
+    getJSON(`/api/hotels/live?${qs}`, LIVE_TIMEOUT).then((j) => {
+      if (!j?.hotels?.length) return nearby();
+      const list = j.hotels.map((h) => ({ ...h, pn: h.perNight ?? null, total: h.total ?? null, priceUsd: undefined }));
+      settle(list, { live: !!j.live, provider: j.provider, providerName: j.providerName, cachedAt: j.cachedAt });
+    });
+  }
+  /** "Live prices · LiteAPI · updated 5 min ago" */
+  function liveNote(stay) {
+    const m = live[stay.id]?.meta;
+    if (!m?.live) return "";
+    const t = Date.parse(m.cachedAt || ""), mins = isFinite(t) ? Math.max(0, Math.round((Date.now() - t) / 60000)) : null;
+    const when = mins == null ? "" : mins < 1 ? " · updated just now" : mins < 120 ? ` · updated ${mins} min ago` : ` · updated ${Math.round(mins / 60)} h ago`;
+    return `<p class="ht-live" data-testid="hotel-live-note"><span class="ht-live-dot" aria-hidden="true"></span>Live prices · ${esc(m.providerName || m.provider)}${esc(when)}</p>`;
   }
 
   const roomsOf = (plan) => App.costs?.rooms?.(plan) || Math.max(1, +plan.rooms || 1);
@@ -200,7 +236,7 @@
     const stay = Q.stay(plan, stayId);
     if (!stay) { el.innerHTML = `<p class="s-muted">This stop no longer exists.</p>`; return; }
     if (ui.stayId !== stayId) Object.assign(ui, { stayId, limit: PAGE, changing: false, adding: false, area: null, sel: null });
-    fetchLive(stay);
+    fetchLive(stay, plan);
     const n = Q.nights(stay);
     const chosen = stay.hotel;
     const canEditRooms = !App.readOnly?.(plan) && !G()?.suggestMode?.(plan.id);
@@ -221,7 +257,7 @@
     const shown = list.slice(0, ui.limit);
     ui.ids = list.map(hid);
 
-    const loading = live[stay.id] === "loading";
+    const loading = live[stay.id]?.list === "loading";
     const empty = !total;
     el.innerHTML = `<div class="ht">
       <div class="ht-head"><p class="ht-sub">${stay.checkin ? `${esc(U.fmtRange(stay.checkin, stay.checkout))} · ` : ""}${n || "?"} night${n === 1 ? "" : "s"}</p>${roomsHTML(plan, canEditRooms)}</div>
@@ -242,6 +278,7 @@
           ${App.tripmap?.showHotels ? `<label class="ht-follow"><input type="checkbox" data-testid="hotel-follow-map" ${ui.follow ? "checked" : ""}> Search as I move the map</label>` : ""}
         </div>
         ${ui.adding ? addForm(plan, { title: "Add your own hotel" }) : `<button class="ht-addbtn" data-act="add" data-testid="hotel-add-own">＋ Add your own hotel</button>`}
+        ${liveNote(stay)}
         <p class="ht-count" data-testid="hotel-count">${area ? `${plural(list.length, "hotel")} in this area · <button class="ht-linkbtn" data-act="show-all" data-testid="hotel-show-all">Show all</button>` : filtered.length === total ? `${total} hotels` : `${filtered.length} of ${total} hotels`}${loading ? " · looking for more nearby…" : ""}</p>
         <div class="ht-list">${shown.map((h) => optionRow(h, stay, plan, chosen?.name)).join("")}</div>
         ${list.length > shown.length ? `<button class="s-btn ht-more" data-act="more">Show more (${list.length - shown.length})</button>` : ""}

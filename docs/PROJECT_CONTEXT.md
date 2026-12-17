@@ -130,7 +130,9 @@ Only the `simple` product is on GitHub (clean snapshot). Other branches exist in
 
 ## 6. Known limitations / open ideas
 
-- Hotel **prices** for new cities come only from imports or the Amadeus API; OpenStreetMap has no prices.
+- Hotel **prices** for new cities: live, on demand, from LiteAPI or Google Hotels via SerpApi when the server has a key
+  (`docs/HOTEL_DATA.md`; the owner asked for something "more dynamic than manually looking and putting into a json").
+  Without a key only OpenStreetMap (no prices) and imports. Amadeus self-service closed in July 2026.
 - Within a shared trip, the document is shared: a malicious editor crafting raw API requests could alter others'
   votes (documented in `server/README.md`).
 - View-only anonymous links poll (~20 s) instead of streaming.
@@ -142,6 +144,6 @@ Only the `simple` product is on GitHub (clean snapshot). Other branches exist in
 ## 7. Where things are
 
 `README.md` (run/test) · `USE_CASES.md` (personas, jobs, use cases, scenarios) · `SIMPLE.md` (UI spec, test ids,
-audit decisions) · `SERVER.md` (API, sync, admin contract) · `server/README.md` (deploy) · `ARCHITECTURE.md`,
+audit decisions) · `SERVER.md` (API, sync, admin contract) · `server/README.md` (deploy) · `docs/HOTEL_DATA.md` (live hotel price providers) · `ARCHITECTURE.md`,
 `GROUPS.md` (module contracts from the full-featured version, still relevant for core/group) · `UX_AUDIT*.md`
 (usability walkthroughs) · `tests/REPORT.md`, `tests/CLICK_BUDGET.md` · `data/guides/SCHEMA.md` · `trips/` (the real trip).

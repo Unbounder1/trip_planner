@@ -113,13 +113,19 @@ API under `/api/admin/*` (403 for non-admins). Backend in `server/admin_jobs.py`
   per-tile log, ETA, counts, errors.
   - Providers (pluggable): **OpenStreetMap / Overpass** (free, worldwide; `tourism=hotel|hostel|guest_house|motel|apartment`; name, coords,
     stars, website, phone, brand; no prices; configurable endpoint `OVERPASS_URL` to allow a self-hosted instance for world-scale runs; obey usage
-    policy: 1 request at a time, sleep between tiles). **Amadeus Hotel API** (optional, needs `AMADEUS_KEY/SECRET`; list + offers with prices for
+    policy: 1 request at a time, sleep between tiles). **Amadeus Hotel API** (optional, needs `AMADEUS_KEY/SECRET`; self-service closed July 2026, Enterprise keys only; list + offers with prices for
     given dates). **Import file** (upload JSON in the `data/hotels-*.json` shape, e.g. the Chase research files).
   - Results go to SQLite `hotels(id, provider, ext_id, name, lat, lng, stars, brand, url, phone, price_usd, price_date, images JSON, updated_at)`
     with a spatial-ish index (lat/lng range) and dedupe by provider+ext_id, then name+distance (< 80 m).
   - Coverage map: shows tiles done / hotels density; dataset stats per country/area; delete an area's data.
 - **Public read API for the app**: `GET /api/hotels?bbox=minLng,minLat,maxLng,maxLat&limit=` (signed-in users) → hotels in view, so the
   app can show hotels for any stop, not only the bundled sample.
+- **Live prices for the app**: `GET /api/hotels/live?lat=&lng=&radiusKm=&checkin=&checkout=&adults=&currency=&q=` (signed-in users) →
+  hotels with prices for the stop's dates from the first configured provider (LiteAPI `LITEAPI_KEY`, then Google Hotels via SerpApi
+  `SERPAPI_KEY`), else the no-key OSM fallback (database + one Overpass query per area, no prices). SQLite cache (6 h per provider + ~1 km
+  area + dates + guests + currency), per-user and server-wide hourly limits, results merged into `hotels`. Admin: "Live prices" card in
+  the Server view (providers from env, test lookup, cache stats/clear, refresh upcoming trips; optional `HOTEL_LIVE_REFRESH_HOURS`).
+  Code: `server/hotel_providers.py` + the live section of `server/admin_jobs.py`. Why these providers: `docs/HOTEL_DATA.md`.
 - **Other scripts**: rebuild the bundle (`build.py`), refresh place images (`fetch_place_images.py`), backup database now / list backups,
   with output logs streamed into the UI.
 - **Users & server**: list users (last seen, trips), disable/enable, reset password (generates a one-time link), toggle signups (invite-only),

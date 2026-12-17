@@ -371,7 +371,85 @@
       const d = await r.json();
       return { title: d.title, extract: d.extract, image: d.originalimage?.source || d.thumbnail?.source || null, page: d.content_urls?.desktop?.page };
     },
+
+    // ── Live guides + photos from the Tripboard server (server/guide_providers.py) ──
+    // Only when signed in to a server that has them; otherwise callers keep their Wikipedia fallback.
+    /** True when /api/guide and /api/photos can be used (signed in, server reachable, not known to be missing). */
+    live() { return !!(App.sync?.online && App.auth?.user && App.sync.status !== "offline" && !liveOff && navigator.onLine !== false); },
+    /** Live guide for a stop: resolves to a guide object (data/guides/SCHEMA.md shape + image/imageCredit/live) or null.
+     *  Rejects with { timeout: true } after `timeout` ms (the server keeps building and caches it for the next call). */
+    guide(stay, { timeout = 6000 } = {}) {
+      const k = guideKey(stay);
+      if (guideMem[k] && guideMem[k] !== "pending") return Promise.resolve(guideMem[k]);
+      const p = new URLSearchParams({ name: String(stay.name || "").split(/[·,]/)[0].trim(), lang: "en" });
+      if (stay.lat != null && stay.lng != null) { p.set("lat", (+stay.lat).toFixed(4)); p.set("lng", (+stay.lng).toFixed(4)); }
+      return apiGet("/api/guide?" + p, timeout).then((g) => { if (g && (g.places?.length || g.food?.length || g.summary)) { if (!g.partial) guideMem[k] = g; return g; } return null; });
+    },
+    /** A finished live guide already in memory (no request). */
+    guideCached(stay) { const g = guideMem[guideKey(stay)]; return g && g !== "pending" ? g : null; },
+    /** Best photo for a place or city: { url, credit, page } | null. Server (Commons, credits) when live, else Wikipedia.
+     *  Cached in memory + localStorage (7 days). */
+    async photo(q, near = {}) {
+      q = String(q || "").trim(); if (q.length < 2) return null;
+      const k = q.toLowerCase() + (near.lat != null ? `@${(+near.lat).toFixed(2)},${(+near.lng).toFixed(2)}` : "");
+      const hit = photoStore()[k];
+      if (hit && Date.now() - hit.t < 7 * 864e5) return hit.v;
+      if (photoMem[k]) return photoMem[k];
+      const job = (async () => {
+        let v = null, ok = false;
+        if (App.geo.live()) {
+          try {
+            const p = new URLSearchParams({ q });
+            if (near.lat != null && near.lng != null) { p.set("lat", (+near.lat).toFixed(4)); p.set("lng", (+near.lng).toFixed(4)); }
+            const r = await apiGet("/api/photos?" + p, 8000);
+            const ph = r?.photos?.[0]; v = ph ? { url: ph.thumb || ph.url, credit: ph.credit || null, page: ph.page || null } : null; ok = true;
+          } catch (e) { /* fall back below */ }
+        }
+        if (!ok && near.wiki !== false) {
+          let w = null;
+          try { w = await App.geo.wiki(q); ok = true; } catch (e) { ok = false; } // network error: don't remember "no photo"
+          v = w?.image ? { url: w.image, credit: { source: "Wikipedia", url: w.page }, page: w.page } : null;
+        }
+        if (ok) { const s = photoStore(); s[k] = { v, t: Date.now() }; savePhotos(s); }
+        delete photoMem[k];
+        return v;
+      })();
+      photoMem[k] = job;
+      return job;
+    },
+    /** Synchronous peek at the photo cache (undefined = never looked up). */
+    photoCached(q, near = {}) {
+      const k = String(q || "").trim().toLowerCase() + (near.lat != null ? `@${(+near.lat).toFixed(2)},${(+near.lng).toFixed(2)}` : "");
+      const hit = photoStore()[k];
+      return hit && Date.now() - hit.t < 7 * 864e5 ? hit.v : undefined;
+    },
   };
+  let liveOff = false;
+  const guideMem = {}, photoMem = {};
+  let photoCache = null;
+  const PHOTO_KEY = "tb.photos.v1";
+  const guideKey = (s) => `${String(s?.name || "").toLowerCase()}@${s?.lat != null ? (+s.lat).toFixed(2) : ""},${s?.lng != null ? (+s.lng).toFixed(2) : ""}`;
+  function photoStore() {
+    if (!photoCache) { try { photoCache = JSON.parse(localStorage.getItem(PHOTO_KEY) || "{}") || {}; } catch (e) { photoCache = {}; } }
+    return photoCache;
+  }
+  const savePhotos = U.debounce((s) => {
+    const keys = Object.keys(s);
+    if (keys.length > 400) keys.sort((a, b) => s[a].t - s[b].t).slice(0, keys.length - 300).forEach((k) => delete s[k]);
+    try { localStorage.setItem(PHOTO_KEY, JSON.stringify(s)); } catch (e) { /* storage full: memory only */ }
+  }, 500);
+  async function apiGet(path, timeout) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeout);
+    try {
+      const r = await fetch(path, { credentials: "same-origin", headers: { Accept: "application/json" }, signal: ctl.signal });
+      if (r.status === 404) { liveOff = true; return null; }   // server without guide_providers
+      if (!r.ok) throw Object.assign(new Error("live data " + r.status), { status: r.status });
+      return await r.json();
+    } catch (e) {
+      if (e.name === "AbortError") throw Object.assign(new Error("timeout"), { timeout: true });
+      throw e;
+    } finally { clearTimeout(timer); }
+  }
 
   // ───────────────────────────── Boot ─────────────────────────────
   // App.gate (optional, async) runs before loading data, e.g. to sign in against the server.

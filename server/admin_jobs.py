@@ -23,6 +23,21 @@ Environment (all optional)
     OVERPASS_TIMEOUT  Overpass [timeout:] per tile query in seconds (default 90).
     OVERPASS_BACKOFF  Base backoff in seconds after 429/5xx (default 15).
     AMADEUS_KEY / AMADEUS_SECRET / AMADEUS_ENV / AMADEUS_URL (override the API base, e.g. for tests).
+
+Live prices (GET /api/hotels/live, any signed-in user; providers in hotel_providers.py; see docs/HOTEL_DATA.md)
+    A point + radius + dates -> hotels with prices from the first configured priced provider (LiteAPI, then SerpApi
+    Google Hotels), else the no-key fallback: hotels already in the database near the point, topped up with one
+    on-demand Overpass query (OpenStreetMap, no prices). Results are cached in SQLite (hotel_live_cache) per
+    provider + area (~1 km grid) + dates + guests + currency, and merged into the hotels table so /api/hotels and the
+    coverage map benefit too. Uncached upstream lookups are rate limited per user and server-wide.
+    LITEAPI_KEY / LITEAPI_URL / LITEAPI_NATIONALITY, SERPAPI_KEY / SERPAPI_URL / SERPAPI_GL / SERPAPI_HL
+    HOTEL_LIVE_PROVIDERS       order of priced providers (default "liteapi,serpapi")
+    HOTEL_LIVE_TTL_HOURS       cache lifetime (default 6)
+    HOTEL_LIVE_USER_LIMIT      uncached lookups per user per hour (default 20)
+    HOTEL_LIVE_GLOBAL_LIMIT    uncached lookups per hour for the whole server (default 200)
+    HOTEL_LIVE_OSM             1 (default) / 0: on-demand Overpass fallback when the database has few hotels nearby
+    HOTEL_LIVE_REFRESH_HOURS   0 (default, off) or N: every N hours, look up prices for upcoming stops of all trips
+    HOTEL_LIVE_REFRESH_MAX     max stops per scheduled refresh (default 40)
 """
 import json
 import math
@@ -39,7 +54,10 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date, datetime, timezone
+from collections import deque
+from datetime import date, datetime, timedelta, timezone
+
+import hotel_providers as hp
 
 USER_AGENT = "Tripboard-admin/1.0"
 HOTEL_KINDS = ("hotel", "hostel", "guest_house", "motel", "apartment")
@@ -86,6 +104,10 @@ CREATE INDEX IF NOT EXISTS hotels_provider ON hotels(provider, ext_id);
 CREATE TABLE IF NOT EXISTS hotel_refs (
   provider TEXT NOT NULL, ext_id TEXT NOT NULL, hotel_id TEXT NOT NULL, PRIMARY KEY (provider, ext_id));
 CREATE INDEX IF NOT EXISTS hotel_refs_hotel ON hotel_refs(hotel_id);
+CREATE TABLE IF NOT EXISTS hotel_live_cache (
+  key TEXT PRIMARY KEY, provider TEXT NOT NULL, query TEXT NOT NULL, result TEXT NOT NULL, count INTEGER NOT NULL,
+  created_at REAL NOT NULL, hits INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS hotel_live_cache_created ON hotel_live_cache(created_at);
 """
 
 
@@ -612,6 +634,364 @@ class ImportProvider:
         return TileResult(recs, note="%d skipped (no name or coordinates)" % skipped if skipped else None)
 
 
+# ───────────────────────────── live prices ─────────────────────────────
+def _env_num(name, default, lo=None, hi=None):
+    v = _num(os.environ.get(name), lo, hi)
+    return default if v is None else v
+
+
+def live_ttl_seconds():
+    return _env_num("HOTEL_LIVE_TTL_HOURS", 6.0, 0, 24 * 30) * 3600
+
+
+def live_osm_enabled():
+    return (os.environ.get("HOTEL_LIVE_OSM") or "1").strip().lower() not in ("0", "false", "no", "off")
+
+
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+OSM_AREA_TTL = 7 * 86400  # an on-demand Overpass lookup for an area is repeated at most weekly
+
+
+def parse_live_query(d, today=None):
+    """Query-string / JSON dict -> hp.LiveQuery. Raises ValueError with a user-facing message."""
+    today = today or date.today()
+    lat, lng = _num(d.get("lat"), -90, 90), _num(d.get("lng"), -180, 180)
+    if lat is None or lng is None:
+        raise ValueError("lat and lng are required.")
+    r = _num(d.get("radiusKm") or 5, 0.5, 30)
+    if r is None:
+        raise ValueError("radiusKm must be between 0.5 and 30.")
+    ci, co = str(d.get("checkin") or ""), str(d.get("checkout") or "")
+    if not (DATE_RE.match(ci) and DATE_RE.match(co)):
+        raise ValueError("checkin and checkout are required (YYYY-MM-DD).")
+    try:
+        din, dout = date.fromisoformat(ci), date.fromisoformat(co)
+    except ValueError:
+        raise ValueError("checkin and checkout must be real dates.")
+    if dout <= din or (dout - din).days > 30:
+        raise ValueError("checkout must be 1 to 30 nights after checkin.")
+    if din < today - timedelta(days=1):
+        raise ValueError("Those dates are in the past.")
+    if din > today + timedelta(days=500):
+        raise ValueError("Those dates are too far ahead.")
+    adults = _num(d.get("adults") or 2, 1, 12)
+    limit = _num(d.get("limit") or 50, 1, 100)
+    cur = str(d.get("currency") or "USD").upper()
+    if adults is None or limit is None or not re.match(r"^[A-Z]{3}$", cur):
+        raise ValueError("adults must be 1-12, limit 1-100 and currency a 3-letter code.")
+    q = re.sub(r"\s+", " ", str(d.get("q") or "")).strip()[:100] or None
+    return hp.LiveQuery(lat, lng, r, ci, co, adults=int(adults), currency=cur, q=q, limit=int(limit))
+
+
+def live_cache_key(provider, q):
+    parts = [provider, "%.2f" % q.lat, "%.2f" % q.lng, "%.1f" % q.radius_km]
+    if provider != "osm":
+        parts += [q.checkin, q.checkout, str(q.adults), q.currency]
+    if provider == "serpapi":
+        parts.append((q.q or "").lower())
+    return "|".join(parts)
+
+
+class LimitExceeded(Exception):
+    def __init__(self, retry_after, scope):
+        Exception.__init__(self, scope)
+        self.retry_after, self.scope = retry_after, scope
+
+
+class SlidingWindow:
+    """N events per window per key (in memory)."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.hits = {}
+
+    def check_and_hit(self, key, limit, window=3600.0):
+        now = time.time()
+        with self.lock:
+            dq = self.hits.setdefault(key, deque())
+            while dq and dq[0] <= now - window:
+                dq.popleft()
+            if len(dq) >= limit:
+                raise LimitExceeded(max(1, int(dq[0] + window - now) + 1), key)
+            dq.append(now)
+
+    def count(self, key, window=3600.0):
+        now = time.time()
+        with self.lock:
+            return sum(1 for t in self.hits.get(key, ()) if t > now - window)
+
+
+class LiveService:
+    """On-demand hotel prices: cache -> priced providers in order -> OSM / database fallback."""
+
+    def __init__(self, admin):
+        self.a = admin
+        self.limits = SlidingWindow()
+        self.key_locks, self.key_locks_lock = {}, threading.Lock()
+        self.osm_lock = threading.Lock()
+        self.osm_last = 0.0
+        self.refresh_state = {"running": False, "lastRun": None, "lastStops": 0, "lastLookups": 0, "lastErrors": 0, "message": None}
+        self.fetch_count = 0  # upstream calls (for stats)
+
+    # ── cache ──
+    def _key_lock(self, key):
+        with self.key_locks_lock:
+            if len(self.key_locks) > 500:
+                self.key_locks = {k: v for k, v in self.key_locks.items() if v.locked()}
+            return self.key_locks.setdefault(key, threading.Lock())
+
+    def cache_get(self, key, ttl):
+        with self.a.store.read() as c:
+            r = c.execute("SELECT * FROM hotel_live_cache WHERE key = ? AND created_at > ?", (key, time.time() - ttl)).fetchone()
+        if r is None:
+            return None
+        with self.a.store.tx() as c:
+            c.execute("UPDATE hotel_live_cache SET hits = hits + 1 WHERE key = ?", (key,))
+        return r
+
+    def cache_put(self, key, provider, q, hotels):
+        with self.a.store.tx() as c:
+            c.execute("INSERT OR REPLACE INTO hotel_live_cache(key, provider, query, result, count, created_at, hits) VALUES (?,?,?,?,?,?,0)",
+                      (key, provider, json.dumps(q.as_dict()), json.dumps(hotels), len(hotels), time.time()))
+            # Keep the table small: expired rows older than a day past their TTL go.
+            c.execute("DELETE FROM hotel_live_cache WHERE created_at < ?", (time.time() - max(live_ttl_seconds(), OSM_AREA_TTL) - 86400,))
+
+    def cache_stats(self):
+        ttl = live_ttl_seconds()
+        with self.a.store.read() as c:
+            rows = c.execute("SELECT provider, COUNT(*) AS n, SUM(count) AS hotels, SUM(hits) AS hits, MAX(created_at) AS newest,"
+                             " SUM(CASE WHEN created_at > ? THEN 1 ELSE 0 END) AS fresh FROM hotel_live_cache GROUP BY provider",
+                             (time.time() - ttl,)).fetchall()
+        by = [{"provider": r["provider"], "entries": r["n"], "fresh": r["fresh"], "hotels": r["hotels"] or 0, "hits": r["hits"] or 0,
+               "newest": _iso(r["newest"])} for r in rows]
+        return {"entries": sum(x["entries"] for x in by), "fresh": sum(x["fresh"] for x in by), "hits": sum(x["hits"] for x in by),
+                "byProvider": by}
+
+    def cache_clear(self):
+        with self.a.store.tx() as c:
+            return c.execute("DELETE FROM hotel_live_cache").rowcount
+
+    # ── limits ──
+    def _limit(self, user_key):
+        if user_key:
+            self.limits.check_and_hit("u:" + user_key, int(_env_num("HOTEL_LIVE_USER_LIMIT", 20, 0, 1e6)))
+        self.limits.check_and_hit("global", int(_env_num("HOTEL_LIVE_GLOBAL_LIMIT", 200, 0, 1e7)))
+
+    # ── merge into the hotels table ──
+    def merge(self, provider, q, hotels):
+        recs = []
+        for h in hotels:
+            usd = h.get("perNight") if h.get("currency") == "USD" else None
+            recs.append({"provider": provider, "ext_id": h["ext_id"], "name": h["name"], "name_local": None, "kind": "hotel",
+                         "lat": h["lat"], "lng": h["lng"], "stars": h.get("stars"), "rating": h.get("rating"), "brand": None,
+                         "url": h.get("url"), "phone": None, "address": h.get("address"), "price_usd": usd,
+                         "price_date": q.checkin if usd is not None else None, "images": h.get("images") or []})
+        if not recs:
+            return {}
+        ids = {}
+        with self.a.store.tx() as c:
+            self.a.upsert(c, recs, None)
+            for r in recs:
+                ref = c.execute("SELECT hotel_id FROM hotel_refs WHERE provider = ? AND ext_id = ?", (provider, r["ext_id"])).fetchone()
+                if ref:
+                    ids[r["ext_id"]] = ref["hotel_id"]
+        return ids
+
+    # ── the lookup ──
+    def lookup(self, q, user_key=None, provider=None, fresh=False):
+        """Returns the response dict. Raises LimitExceeded (-> 429) when the caller's own limit is used up."""
+        ttl = live_ttl_seconds()
+        chain = [hp.PROVIDERS[provider]] if provider in hp.PROVIDERS else ([] if provider == "osm" else hp.configured())
+        errors = []
+        for p in chain:
+            if not p.configured():
+                errors.append({"provider": p.id, "message": "not configured"})
+                continue
+            key = live_cache_key(p.id, q)
+            row = None if fresh else self.cache_get(key, ttl)
+            if row is None:
+                with self._key_lock(key):
+                    row = None if fresh else self.cache_get(key, ttl)  # someone else may have just fetched it
+                    if row is None:
+                        try:
+                            self._limit(user_key)
+                        except LimitExceeded as e:
+                            if e.scope == "global":
+                                errors.append({"provider": p.id, "message": "server-wide hourly limit reached"})
+                                break
+                            raise
+                        self.fetch_count += 1
+                        try:
+                            hotels = p.search(q)
+                        except hp.ProviderError as e:
+                            self.a.log.warning("live hotels: %s failed: %s", p.id, e)
+                            errors.append({"provider": p.id, "message": str(e)[:200]})
+                            continue
+                        except Exception as e:  # a parser bug must not break the trip app
+                            self.a.log.exception("live hotels: %s crashed", p.id)
+                            errors.append({"provider": p.id, "message": "unexpected error: %s" % type(e).__name__})
+                            continue
+                        ids = self.merge(p.id, q, hotels)
+                        for h in hotels:
+                            h["hotelId"] = ids.get(h["ext_id"])
+                        self.cache_put(key, p.id, q, hotels)
+                        row = {"result": json.dumps(hotels), "created_at": time.time(), "_fresh": True}
+            hotels = json.loads(row["result"])
+            if hotels:
+                return self._response(p.id, p.name, True, hotels, q, row["created_at"], not isinstance(row, dict), errors)
+            errors.append({"provider": p.id, "message": "no hotels with prices for these dates here"})
+        hotels, at = self.fallback(q, user_key, errors)
+        return self._response("osm", "OpenStreetMap", False, hotels, q, at, False, errors)
+
+    def _response(self, pid, name, live, hotels, q, created_at, cached, errors):
+        out = []
+        for h in hotels[:q.limit]:
+            out.append({"id": "%s:%s" % (pid, h["ext_id"]), "hotelId": h.get("hotelId"), "name": h["name"], "lat": h["lat"], "lng": h["lng"],
+                        "stars": h.get("stars"), "rating": h.get("rating"), "reviews": h.get("reviews"),
+                        "perNight": h.get("perNight"), "total": h.get("total"), "currency": h.get("currency") or q.currency,
+                        "priceUsd": h.get("perNight") if (h.get("currency") or q.currency) == "USD" else None,
+                        "images": h.get("images") or [], "url": h.get("url"), "address": h.get("address"), "provider": pid})
+        return {"hotels": out, "count": len(out), "provider": pid, "providerName": name, "live": live, "cached": bool(cached),
+                "cachedAt": _iso(created_at), "nights": q.nights, "currency": q.currency, "query": q.as_dict(), "errors": errors}
+
+    # ── no-key fallback: database + on-demand Overpass ──
+    def _db_near(self, q):
+        b = circle_bbox(q.lat, q.lng, q.radius_km)
+        lc, lp = _lng_clause(b)
+        with self.a.store.read() as c:
+            rows = c.execute("SELECT * FROM hotels WHERE lat BETWEEN ? AND ? AND " + lc, [b[1], b[3]] + lp).fetchall()
+        rows = [r for r in rows if haversine_m(q.lat, q.lng, r["lat"], r["lng"]) <= q.radius_km * 1000]
+        rows.sort(key=lambda r: (r["stars"] is None, -(r["stars"] or 0), haversine_m(q.lat, q.lng, r["lat"], r["lng"])))
+        return rows
+
+    def fallback(self, q, user_key, errors):
+        rows = self._db_near(q)
+        at = time.time()
+        if len(rows) < 5 and live_osm_enabled():
+            key = live_cache_key("osm", q)
+            if self.cache_get(key, OSM_AREA_TTL) is None:
+                with self._key_lock(key):
+                    if self.cache_get(key, OSM_AREA_TTL) is None:
+                        try:
+                            self._limit(user_key)
+                            n = self._overpass_area(q)
+                            self.cache_put(key, "osm", q, [{"n": n}])
+                            rows = self._db_near(q)
+                        except LimitExceeded as e:
+                            errors.append({"provider": "osm", "message": "hourly lookup limit reached (%s)" % ("server" if e.scope == "global" else "you")})
+                        except Exception as e:
+                            self.a.log.warning("live hotels: Overpass fallback failed: %s", e)
+                            errors.append({"provider": "osm", "message": str(e)[:200]})
+        hotels = []
+        for r in rows[:q.limit]:
+            # Stored prices are only shown when they are for the same check-in and in USD (no conversion here).
+            same = r["price_usd"] is not None and r["price_date"] == q.checkin and q.currency == "USD"
+            pn = r["price_usd"] if same else None
+            hotels.append({"ext_id": r["ext_id"], "hotelId": r["id"], "name": r["name"], "lat": r["lat"], "lng": r["lng"], "stars": r["stars"],
+                           "rating": r["rating"], "perNight": pn, "total": round(pn * q.nights, 2) if pn is not None else None,
+                           "currency": "USD", "images": json.loads(r["images"] or "[]"), "url": r["url"], "address": r["address"]})
+        return hotels, at
+
+    def _overpass_area(self, q):
+        """One Overpass query for the circle's bbox (serialized server-wide, spaced by OVERPASS_DELAY)."""
+        b = circle_bbox(q.lat, q.lng, q.radius_km)
+        with self.osm_lock:
+            wait = self.osm_last + overpass_delay() - time.time()
+            if wait > 0:
+                time.sleep(min(wait, 10))
+            try:
+                timeout = 25
+                body = urllib.parse.urlencode({"data": overpass_query(b, timeout)}).encode()
+                _, raw = _http(overpass_url(), body, {"Content-Type": "application/x-www-form-urlencoded"}, timeout=timeout + 5)
+            except urllib.error.HTTPError as e:
+                raise RuntimeError("Overpass HTTP %d" % e.code)
+            except (urllib.error.URLError, OSError) as e:
+                raise RuntimeError("can't reach Overpass (%s)" % getattr(e, "reason", e))
+            finally:
+                self.osm_last = time.time()
+        recs = parse_overpass(json.loads(raw.decode("utf-8")))
+        if recs:
+            with self.a.store.tx() as c:
+                self.a.upsert(c, recs, None)
+        return len(recs)
+
+    # ── scheduled refresh for stops of upcoming trips ──
+    def trip_queries(self, today=None, max_n=None):
+        today = today or date.today()
+        max_n = int(max_n or _env_num("HOTEL_LIVE_REFRESH_MAX", 40, 1, 10000))
+        seen, out = set(), []
+        with self.a.store.read() as c:
+            docs = [r["doc"] for r in c.execute("SELECT doc FROM plans ORDER BY updated_at DESC")]
+        for raw in docs:
+            try:
+                doc = json.loads(raw)
+            except ValueError:
+                continue
+            members = [m for m in (doc.get("members") or []) if isinstance(m, dict) and m.get("role") != "viewer"]
+            travelers = len(members) or int(_num(doc.get("people"), 1, 99) or 2)
+            rooms = int(_num(doc.get("rooms"), 1, 30) or max(1, math.ceil(travelers / 2.0)))
+            adults = max(1, min(12, int(math.ceil(travelers / float(rooms)))))
+            for s in doc.get("stays") or []:
+                if not isinstance(s, dict):
+                    continue
+                try:
+                    q = parse_live_query({"lat": s.get("lat"), "lng": s.get("lng"), "checkin": s.get("checkin"), "checkout": s.get("checkout"),
+                                          "adults": adults, "currency": doc.get("currency") or "USD", "q": s.get("name")}, today)
+                except (ValueError, TypeError):
+                    continue
+                if date.fromisoformat(q.checkin) < today:
+                    continue
+                k = live_cache_key("any", q) + "|" + (q.q or "")
+                if k in seen:
+                    continue
+                seen.add(k)
+                out.append(q)
+                if len(out) >= max_n:
+                    return out
+        return out
+
+    def refresh_trips(self):
+        st = self.refresh_state
+        if st["running"]:
+            return False
+        st.update(running=True, message=None)
+        stops = lookups = errs = 0
+        try:
+            for q in self.trip_queries():
+                if self.a.stopping.is_set():
+                    break
+                stops += 1
+                try:
+                    before = self.fetch_count
+                    r = self.lookup(q)
+                    lookups += self.fetch_count - before
+                    errs += 1 if (r["errors"] and not r["live"]) else 0
+                except LimitExceeded:
+                    errs += 1
+                    break
+            st["message"] = "Checked %d stop%s, %d new lookup%s." % (stops, "" if stops == 1 else "s", lookups, "" if lookups == 1 else "s")
+        except Exception as e:
+            self.a.log.exception("live hotels: refresh failed")
+            st["message"] = "Failed: %s" % e
+        finally:
+            st.update(running=False, lastRun=_now(), lastStops=stops, lastLookups=lookups, lastErrors=errs)
+        return True
+
+    def refresh_loop(self):
+        while not self.a.stopping.is_set():
+            hours = _env_num("HOTEL_LIVE_REFRESH_HOURS", 0, 0, 24 * 30)
+            if hours <= 0:
+                self.a.stopping.wait(300)
+                continue
+            if self.a.stopping.wait(min(hours * 3600, 60) if self.refresh_state["lastRun"] is None else hours * 3600):
+                break
+            self.refresh_trips()
+
+
+def _iso(ts):
+    return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if ts else None
+
+
 # ───────────────────────────── admin core ─────────────────────────────
 def _now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -658,8 +1038,10 @@ class Admin:
             resumed = [r["id"] for r in c.execute("SELECT id FROM admin_jobs WHERE kind IN ('hotels','import') AND status = 'running'")]
         for jid in resumed:
             self.job_log(jid, "Server restarted: resuming where the job left off.")
+        self.live = LiveService(self)
         self._start(self._worker, "admin-worker")
         self._start(self._log_flusher, "admin-log")
+        self._start(self.live.refresh_loop, "hotel-live-refresh")
 
     def _start(self, fn, name, *args):
         t = threading.Thread(target=fn, args=args, name=name, daemon=True)
@@ -1664,3 +2046,71 @@ def r_settings_patch(req):
     if "allowSignup" in d:
         req.a.ext.set_allow_signup(bool(d["allowSignup"]))
     return r_settings(req)
+
+
+# ───────────────────────────── live prices routes ─────────────────────────────
+def _live_call(req, d, user_key, provider=None, fresh=False):
+    try:
+        q = parse_live_query(d)
+    except ValueError as e:
+        raise req.bad(str(e), "bad_query")
+    try:
+        return req.a.live.lookup(q, user_key=user_key, provider=provider, fresh=fresh)
+    except LimitExceeded as e:
+        raise req.ApiError(429, "rate_limited", "Too many hotel price lookups. Try again in %d minutes." % max(1, (e.retry_after + 59) // 60),
+                           retryAfter=e.retry_after)
+
+
+@route("GET", r"/api/hotels/live")
+def r_hotels_live(req):
+    admin = req.a.ext.is_admin(req.user)
+    provider = req.query.get("provider") if admin else None
+    return _live_call(req, req.query, req.user["id"], provider, fresh=admin and req.query.get("fresh") == "1")
+
+
+def _live_status(a):
+    provs = [{"id": p.id, "name": p.name, "configured": p.configured(), "env": list(p.env), "signup": p.signup, "detail": p.detail(),
+              "priced": True, "inOrder": p.id in hp.order()} for p in hp.PROVIDERS.values()]
+    provs.append({"id": "osm", "name": "OpenStreetMap (no key, no prices)", "configured": True, "env": [], "signup": None, "priced": False,
+                  "inOrder": True, "detail": ("Fallback: hotels already in the database near the stop, topped up with one Overpass query per area "
+                                              "(%s)." % overpass_url()) if live_osm_enabled() else
+                  "Fallback: hotels already in the database near the stop (on-demand Overpass is off: HOTEL_LIVE_OSM=0)."})
+    hours = _env_num("HOTEL_LIVE_REFRESH_HOURS", 0, 0, 24 * 30)
+    return {"providers": provs, "order": hp.order() + ["osm"], "active": (hp.configured()[0].id if hp.configured() else "osm"),
+            "ttlHours": live_ttl_seconds() / 3600, "userLimit": int(_env_num("HOTEL_LIVE_USER_LIMIT", 20, 0, 1e6)),
+            "globalLimit": int(_env_num("HOTEL_LIVE_GLOBAL_LIMIT", 200, 0, 1e7)),
+            "lookupsLastHour": a.live.limits.count("global"), "cache": a.live.cache_stats(),
+            "refresh": dict(a.live.refresh_state, everyHours=hours, enabled=hours > 0, upcomingStops=len(a.live.trip_queries()))}
+
+
+@route("GET", r"/api/admin/live")
+def r_live_status(req):
+    return _live_status(req.a)
+
+
+@route("POST", r"/api/admin/live/test")
+def r_live_test(req):
+    d = req.json()
+    prov = d.get("provider") or None
+    if prov and prov not in hp.PROVIDERS and prov != "osm":
+        raise req.bad("Unknown provider.")
+    t0 = time.time()
+    res = _live_call(req, d, None, prov, fresh=bool(d.get("fresh")))
+    res["ms"] = int((time.time() - t0) * 1000)
+    return res
+
+
+@route("DELETE", r"/api/admin/live/cache")
+def r_live_cache_clear(req):
+    n = req.a.live.cache_clear()
+    req.a.log.info("admin %s cleared the live hotel cache (%d entries)", req.user["email"], n)
+    return {"ok": True, "deleted": n}
+
+
+@route("POST", r"/api/admin/live/refresh")
+def r_live_refresh(req):
+    a = req.a
+    if a.live.refresh_state["running"]:
+        return 409, {"error": "A refresh is already running.", "code": "busy"}
+    a._start(a.live.refresh_trips, "hotel-live-refresh-now")
+    return 202, {"ok": True, "refresh": dict(a.live.refresh_state, running=True)}

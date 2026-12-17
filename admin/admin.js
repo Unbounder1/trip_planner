@@ -830,8 +830,8 @@
   });
 
   // ───────────────────────────── SERVER view ─────────────────────────────
-  views.server = { enter() { loadServer(); every(10000, loadServer); } };
-  $("#server-refresh").addEventListener("click", () => loadServer());
+  views.server = { enter() { loadServer(); loadLive(); loadGuides(); every(10000, loadServer); every(10000, loadLive); every(30000, loadGuides); } };
+  $("#server-refresh").addEventListener("click", () => { loadServer(); loadLive(); loadGuides(); });
   async function loadServer() {
     let o, hs;
     try { [o, hs] = await Promise.all([api("GET", "/api/admin/overview"), api("GET", "/api/admin/hotels/stats")]); } catch (e) { return fail(e); }
@@ -855,11 +855,101 @@
       bars("By stars", hs.byStars, (r) => (r.stars == null ? "unrated" : r.stars + "★"));
     const kv = [
       ["Data directory", o.dataDir], ["Sign-ups", o.allowSignup ? "open" : "invite-only"], ["Admins", o.admins.join(", ") || "none"],
-      ["Overpass", `${o.overpassUrl} (${o.overpassDelay} s between requests)`], ["Amadeus", o.amadeus ? "configured" : "not configured (AMADEUS_KEY / AMADEUS_SECRET)"],
+      ["Overpass", `${o.overpassUrl} (${o.overpassDelay} s between requests)`], ["Amadeus", o.amadeus ? "configured (self-service closed July 2026: Enterprise keys only)" : "not configured (AMADEUS_KEY / AMADEUS_SECRET)"],
       ["Backups", num(o.backups)], ["Version", o.version], ["Python", o.python],
     ];
     $("#server-config").innerHTML = kv.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
   }
+
+  // ───────────────────────────── RECOMMENDATIONS & PHOTOS card (Server view) ─────────────────────────────
+  async function loadGuides(clear) {
+    let d; try { d = await api("GET", "/api/guide/status" + (clear ? "?clear=1" : "")); } catch (e) {
+      $("#guide-summary").textContent = e.status === 404 ? "Not installed on this server" : "Unavailable"; return;
+    }
+    const on = d.providers.filter((p) => p.enabled).length;
+    $("#guide-summary").textContent = `${on} of ${d.providers.length} sources on`;
+    $("#guide-providers").innerHTML = d.providers.map((p) => `<li data-testid="guide-provider" data-id="${esc(p.id)}">
+      <div class="row gap-sm" style="justify-content:space-between"><b>${esc(p.name)}</b>${p.enabled ? chip("done", p.needsKey ? "configured" : "always on") : chip("plain", "not configured")}</div>
+      <small>${esc(p.gives)}${p.needsKey && !p.enabled ? `. Env: <code>${esc(p.needsKey)}</code>` : ""}</small></li>`).join("");
+    const by = d.cache.byProvider || {}, entries = Object.values(by).reduce((a, x) => a + x.entries, 0), fresh = Object.values(by).reduce((a, x) => a + x.fresh, 0);
+    const kv = [
+      ["Cache", `${num(fresh)} fresh of ${num(entries)} entries · kept ${d.ttlDays} days · ${(d.cache.bytes / 1048576).toFixed(1)} MB`],
+      ["Requests since start", num(d.requests)],
+      ["Recent errors", d.recentErrors.length ? d.recentErrors.slice(-3).map((e) => (typeof e === "string" ? e : JSON.stringify(e))).join(" · ") : "none"],
+    ];
+    $("#guide-stats").innerHTML = kv.map(([a2, b2]) => `<dt>${esc(a2)}</dt><dd>${esc(b2)}</dd>`).join("");
+    if (clear) toast("Guide cache cleared", "ok");
+  }
+  $("#guide-clear").addEventListener("click", () => loadGuides(true));
+
+  // ───────────────────────────── LIVE PRICES card (Server view) ─────────────────────────────
+  const L = { place: null, status: null };
+  async function loadLive() {
+    let d; try { d = await api("GET", "/api/admin/live"); } catch (e) { return; }
+    L.status = d;
+    const active = d.providers.find((p) => p.id === d.active);
+    $("#live-active").textContent = "Trips use: " + (active ? active.name : d.active);
+    $("#live-providers").innerHTML = d.providers.map((p) => `<li data-testid="live-provider" data-id="${esc(p.id)}">
+      <div class="row gap-sm" style="justify-content:space-between"><b>${esc(p.name)}</b>${p.configured ? chip("done", p.priced ? "configured" : "always on") : chip("plain", "not configured")}</div>
+      <small>${esc(p.detail)}${p.env.length ? ` Env: <code>${p.env.map(esc).join(", ")}</code>.` : ""}${p.signup && !p.configured ? ` <a href="${esc(p.signup)}" target="_blank" rel="noopener">Get a key ↗</a>` : ""}</small></li>`).join("");
+    const r = d.refresh;
+    const kv = [
+      ["Cache", `${num(d.cache.fresh)} fresh of ${num(d.cache.entries)} areas · ${num(d.cache.hits)} hits · kept ${d.ttlHours} h`],
+      ["Lookups this hour", `${num(d.lookupsLastHour)} of ${num(d.globalLimit)} (per user: ${num(d.userLimit)})`],
+      ["Scheduled refresh", r.enabled ? `every ${r.everyHours} h` : "off (HOTEL_LIVE_REFRESH_HOURS)"],
+      ["Upcoming stops", num(r.upcomingStops)],
+      ["Last refresh", r.running ? "running…" : r.lastRun ? `${ago(r.lastRun)}${r.message ? ": " + r.message : ""}` : "never"],
+    ];
+    $("#live-stats").innerHTML = kv.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
+    $("#live-refresh").disabled = !!r.running;
+    const sel = $("#live-prov"), cur = sel.value;
+    sel.innerHTML = `<option value="">Normal order</option>` + d.providers.map((p) => `<option value="${esc(p.id)}" ${p.configured ? "" : "disabled"}>${esc(p.name)}</option>`).join("");
+    sel.value = cur;
+  }
+  (() => {
+    const d0 = new Date(Date.now() + 30 * 86400000), d1 = new Date(Date.now() + 32 * 86400000);
+    $("#live-in").value = d0.toISOString().slice(0, 10); $("#live-out").value = d1.toISOString().slice(0, 10);
+  })();
+  bindResults($("#live-city-results"));
+  $("#live-city").addEventListener("input", debounce(async (e) => {
+    const q = e.target.value.trim(); L.place = null;
+    if (q.length < 2) { $("#live-city-results").innerHTML = ""; return; }
+    try {
+      renderResults($("#live-city-results"), await photon(q), (f) => {
+        const [lng, lat] = f.geometry.coordinates;
+        L.place = { lat, lng, name: f.properties.name || placeLabel(f.properties) };
+        $("#live-city").value = placeLabel(f.properties);
+      });
+    } catch (err) { fail(err); }
+  }, 300));
+  $("#live-test").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const out = $("#live-result");
+    if (!L.place) { out.innerHTML = `<p class="form-error">Pick a place from the list first.</p>`; return; }
+    const body = { lat: L.place.lat, lng: L.place.lng, q: L.place.name, radiusKm: 5, checkin: $("#live-in").value, checkout: $("#live-out").value,
+      adults: +$("#live-adults").value || 2, currency: ($("#live-cur").value || "USD").trim().toUpperCase(), provider: $("#live-prov").value || undefined,
+      fresh: $("#live-fresh").checked };
+    $("#live-go").disabled = true; out.innerHTML = `<p class="muted">Looking up…</p>`;
+    try {
+      const r = await api("POST", "/api/admin/live/test", body);
+      const money = (v) => (v == null ? "–" : `${nf.format(Math.round(v))} ${esc(r.currency)}`);
+      out.innerHTML = `<p data-testid="live-summary"><b>${num(r.count)} hotels</b> from ${esc(r.providerName)}${r.live ? "" : " (no prices)"} · ${r.cached ? `cached ${esc(ago(r.cachedAt))}` : "fresh"} · ${num(r.ms)} ms · ${r.nights} night${r.nights === 1 ? "" : "s"}</p>
+        ${r.errors.length ? `<p class="small muted">${r.errors.map((x) => `${esc(x.provider)}: ${esc(x.message)}`).join("<br>")}</p>` : ""}
+        ${r.hotels.length ? `<table><thead><tr><th></th><th>Hotel</th><th class="num">Per night</th><th class="num">Total</th></tr></thead><tbody>${r.hotels.slice(0, 25).map((h) => `
+          <tr><td>${h.images[0] ? `<img src="${esc(h.images[0])}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</td>
+          <td><b>${esc(h.name)}</b><br><small class="muted">${h.stars ? esc(h.stars) + "★ · " : ""}${h.rating ? esc(h.rating) + " rating" : ""}</small></td>
+          <td class="num">${money(h.perNight)}</td><td class="num">${money(h.total)}</td></tr>`).join("")}</tbody></table>` : ""}`;
+      loadLive();
+    } catch (err) { out.innerHTML = `<p class="form-error">${esc(err.message)}</p>`; }
+    finally { $("#live-go").disabled = false; }
+  });
+  $("#live-clear").addEventListener("click", async () => {
+    if (!(await dialog({ title: "Clear the live price cache?", html: "<p>The next lookups go to the providers again (they count against your quota). Hotels already saved in the database stay.</p>", ok: "Clear cache", danger: true }))) return;
+    try { const r = await api("DELETE", "/api/admin/live/cache"); toast(`Cleared ${r.deleted} cached areas`, "ok"); loadLive(); } catch (err) { fail(err); }
+  });
+  $("#live-refresh").addEventListener("click", async () => {
+    try { await api("POST", "/api/admin/live/refresh", {}); toast("Refreshing prices for upcoming trips", "ok"); setTimeout(loadLive, 800); } catch (err) { fail(err); }
+  });
 
   boot();
 })();

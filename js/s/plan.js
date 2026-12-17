@@ -18,7 +18,24 @@
   let host = null, root = null, lastPlanId = null, io = null, userScrolled = false, lastDayEmitted = null;
   const closedIdeas = new Set(); // Ideas lists are open unless the user folds them
   const pastOpen = new Set(); // trips whose "Earlier days" the user unfolded (during the trip, past days are folded)
-  const wikiImg = {}; // stop name → image url | "" (live fallback for stops without bundled photos)
+  const wikiImg = {}; // stop/place key → image url | "" (live photo for stops/items without bundled photos)
+  // Photos arrive asynchronously (App.geo.photo: server /api/photos when signed in, else Wikipedia); repaint once per burst.
+  const repaintSoon = U.debounce(() => { const p = App.store.active(); if (p && root) render(p); }, 250);
+  let photoJobs = 0; const photoQueue = [];
+  function lookupPhoto(key, q, near) {
+    if (wikiImg[key] !== undefined || !App.geo?.photo) return;
+    const cached = App.geo.photoCached?.(q, near);
+    if (cached !== undefined) { wikiImg[key] = cached?.url || ""; return; }
+    wikiImg[key] = "";
+    photoQueue.push([key, q, near]); pumpPhotos();
+  }
+  function pumpPhotos() {
+    while (photoJobs < 3 && photoQueue.length) {
+      const [key, q, near] = photoQueue.shift(); photoJobs++;
+      App.geo.photo(q, near).then((v) => { if (v?.url) { wikiImg[key] = v.url; repaintSoon(); } }).catch(() => {})
+        .finally(() => { photoJobs--; pumpPhotos(); });
+    }
+  }
 
   // ───────────── Helpers ─────────────
   const today = () => (App.today?.() || U.today());
@@ -41,10 +58,9 @@
     if (!stay) return null;
     const bundled = App.data.placeImage(stay.dataKey) || App.data.placeImage(stay.name) || App.data.guideFor(stay)?.places?.find((p) => p.image)?.image;
     if (bundled) return bundled;
-    if (wikiImg[stay.name] === undefined && stay.name && App.geo?.wiki) {
-      wikiImg[stay.name] = "";
-      App.geo.wiki(stay.name).then((w) => { if (w?.image) { wikiImg[stay.name] = w.image; const p = App.store.active(); if (p && root) render(p); } }).catch(() => {});
-    }
+    const live = App.geo?.guideCached?.(stay)?.image;
+    if (live) return live;
+    if (stay.name) lookupPhoto(stay.name, stay.name, { lat: stay.lat, lng: stay.lng });
     return wikiImg[stay.name] || null;
   }
   function eventImage(plan, e) {
@@ -55,7 +71,16 @@
     if (!st) return null;
     const t = norm(e.title), l = norm(e.location);
     const hit = guideIndex(st).find((g) => g.image && (norm(g.name) === t || norm(g.name) === l));
-    return hit?.image || null;
+    if (hit?.image) return hit.image;
+    const lv = (App.geo?.guideCached?.(st)?.places || []).find((g) => g.image && (norm(g.name) === t || norm(g.name) === l));
+    if (lv) return lv.image;
+    // Signed in to a server: look up a photo for real places (with coordinates); never in local mode (no per-item Wikipedia calls).
+    if (App.geo?.live?.() && e.lat != null && e.lng != null && e.kind !== "lodging" && (e.location || e.title)) {
+      const q = e.location || e.title, key = `ev:${q}@${(+e.lat).toFixed(3)},${(+e.lng).toFixed(3)}`;
+      lookupPhoto(key, q, { lat: e.lat, lng: e.lng, wiki: false });
+      return wikiImg[key] || null;
+    }
+    return null;
   }
   function costText(c, short) {
     if (!c || c.usd == null || isNaN(c.usd)) return "";
