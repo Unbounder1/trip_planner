@@ -41,6 +41,7 @@
         <a class="sh-logo" href="#/" aria-label="Tripboard home"><span class="sh-logo-ic">🧭</span> Tripboard</a>
         <div class="sh-top-r">
           <!-- One "New trip" entry only: the dashed card in the grid (or the hero button when there are no trips). -->
+          ${online ? `<button class="s-btn" data-act="join" data-testid="join-trip-btn" title="Join a friend's trip with a code">Join a trip</button>` : ""}
           <button class="s-btn sh-import sh-hide-sm" data-act="import" title="Import a trip file"><span aria-hidden="true">⤓</span><span class="sh-hide-sm">Import</span></button>
           <span class="sh-account"></span>
         </div>
@@ -78,6 +79,7 @@
       <div class="sh-hero-actions">
         <button class="s-btn primary lg" data-act="new" data-testid="new-trip">＋ New trip</button>
         <button class="s-btn lg" data-act="example" data-testid="explore-example">Explore an example trip</button>
+        ${App.auth?.user ? `<button class="s-btn lg" data-act="join" data-testid="join-trip">Join a trip with a code</button>` : ""}
       </div>
     </section>`;
   }
@@ -128,6 +130,7 @@
       const cardEl = e.target.closest("[data-testid=trip-card]");
       if (act === "new") return openNew();
       if (act === "import") return App.tripTools?.importFile?.();
+      if (act === "join") return joinWithCode();
       if (act === "example") return explore();
       if (act === "more" && cardEl) { e.stopPropagation(); return cardMenu(e.target.closest("[data-act]"), cardEl.dataset.id); }
       if (act === "versions" && cardEl) { e.stopPropagation(); return openVersions(cardEl.dataset.id); }
@@ -213,6 +216,14 @@
   const queue = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; rerender(); }); };
   ["plan:created", "plan:deleted", "plan:switched"].forEach((ev) => App.on(ev, queue));
 
+  /** "Join a trip": type the code a friend shared (e.g. K7P4-QXMD) → the normal invite landing. */
+  async function joinWithCode() {
+    const code = await App.ui.prompt("The code your friend shared", { title: "Join a trip", placeholder: "K7P4-QXMD" });
+    const clean = (code || "").replace(/[\s-]/g, "").toUpperCase();
+    if (!clean) return;
+    if (!/^[2-9A-HJ-NP-Z]{8}$/.test(clean)) { App.ui.toast("That doesn't look like a trip code. It has 8 letters and numbers, like K7P4-QXMD."); return; }
+    App.router.go("join", clean);
+  }
   function openNew() { App.sheets.open("new-trip"); }
 
   // ───────────── Places (offline-friendly) ─────────────

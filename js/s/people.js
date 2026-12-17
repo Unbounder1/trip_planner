@@ -41,7 +41,7 @@
     if (c?.err) return Promise.reject(new Error(c.err));         // "Try again" clears it
     const promise = App.sync.createInvite(planId, role).then((r) => {
       const url = linkOf(r); if (!url) throw new Error("The server didn't return a link.");
-      links[k] = { url }; return url;
+      links[k] = { url, code: r?.code || null }; return url;
     }).catch((e) => { links[k] = { err: e.message || "Couldn't make a link." }; throw e; })
       .finally(() => { if (App.sheets.current()?.id === "people") App.sheets.refresh(); });
     links[k] = { promise };
@@ -67,6 +67,7 @@
         <select data-act="role" aria-label="What invited people can do" data-testid="invite-role">${roleOptions(ui.linkRole)}</select>
       </div>
       <div class="pp-link"><input readonly data-testid="invite-link" value="${esc(c.url || "")}" placeholder="${c.err ? "No link yet" : "Making a link…"}" aria-label="Invite link"><button class="s-btn primary" data-testid="copy-link" data-act="copy">Copy</button></div>
+      ${c.code ? `<div class="pp-code"><span class="s-muted">Or share this code:</span> <b data-testid="join-code">${esc(c.code)}</b> <button class="s-btn sm" data-act="copy-code">Copy code</button><small class="s-muted">Friends tap <b>Join a trip</b> on their Home screen and type it in.</small></div>` : ""}
       <p class="s-muted pp-small" data-testid="invite-help">${esc(linkHelp(plan, ui.linkRole))}</p>
       ${c.err ? `<p class="pp-err">${esc(c.err)} <button class="s-btn sm" data-act="retry-link">Try again</button></p>` : ""}
     </section>`;
@@ -129,17 +130,18 @@
 
   function render(el, args, plan) {
     const G_ = G(), me = G_.meId(plan), org = G_.isOrganizer(plan), ms = G_.members(plan);
+    const meM = G_.member(plan, me);
     if (plan.variantOf) {
       // A version is private to its creator: no invites, roles or approval here, just who's on the main trip.
       const root = G_.rootOf(plan), others = G_.members(root && root !== plan ? root : plan).filter((m) => m.id !== me);
       el.innerHTML = `<div class="pp" data-testid="people-version">
         <p class="pp-note">This is your private version: only you can see it. To share ideas from it, use <b>Suggest these changes</b> on the version banner.</p>
+        <ul class="pp-list">${meM ? `<li class="pp-row" data-testid="person">${G_.avatar(meM, 36)}<span class="pp-name"><b>${esc(meM.name)}</b><small>You</small></span><span class="pp-role">Only you</span></li>` : ""}</ul>
         <h3 class="pp-h">On the main trip</h3>
         <ul class="pp-list">${others.map((m) => `<li class="pp-row" data-testid="person">${G_.avatar(m, 36)}<span class="pp-name"><b>${esc(m.name)}</b>${G_.unjoined?.(m) ? `<small>Not joined yet</small>` : ""}</span><span class="pp-role">${m.role === "organizer" ? "Organizer" : "Traveler"}</span></li>`).join("")}</ul></div>`;
       return;
     }
     const orgCount = ms.filter((m) => m.role === "organizer").length;
-    const meM = G_.member(plan, me);
     const approval = G_.approval(plan);
     let rows = ms.map((m) => {
       const isMe = m.id === me, role = m.role === "organizer" ? "Organizer" : "Traveler";
@@ -213,6 +215,11 @@
       try { ui.link = linkOf(await createInvite(pid, ui.linkRole)); if (!ui.link) throw new Error("The server didn't return a link."); }
       catch (err) { ui.err = err.message || "Couldn't create a link."; }
       ui.creating = false; refresh();
+    });
+    $("[data-act=copy-code]", el)?.addEventListener("click", async () => {
+      const code = $("[data-testid=join-code]", el)?.textContent || "";
+      try { await navigator.clipboard.writeText(code); } catch (e) { /* clipboard blocked: the code is visible */ }
+      App.ui.toast(`Code ${code} copied`);
     });
     $("[data-act=copy]", el)?.addEventListener("click", async () => {
       let url = $("[data-testid=invite-link]", el)?.value;

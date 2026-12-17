@@ -123,6 +123,26 @@ def b64url(b):
     return base64.urlsafe_b64encode(b).rstrip(b"=").decode("ascii")
 
 
+JOIN_CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"  # no 0/O/1/I to avoid typos
+
+
+def new_join_code(c):
+    """8 random characters (~40 bits), unique among invites. Lookups are rate-limited like other invite lookups."""
+    while True:
+        code = "".join(secrets.choice(JOIN_CODE_ALPHABET) for _ in range(8))
+        if not c.execute("SELECT 1 FROM invites WHERE code = ?", (code,)).fetchone():
+            return code
+
+
+def normalize_join_code(s):
+    s = re.sub(r"[\s-]", "", str(s or "")).upper()
+    return s if len(s) == 8 and all(ch in JOIN_CODE_ALPHABET for ch in s) else None
+
+
+def format_join_code(code):
+    return f"{code[:4]}-{code[4:]}" if code else None
+
+
 def sha256_hex(s):
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
 
@@ -435,6 +455,10 @@ class Store:
                 c.execute("ALTER TABLE users ADD COLUMN disabled INTEGER NOT NULL DEFAULT 0")
             if "last_seen_at" not in cols:
                 c.execute("ALTER TABLE users ADD COLUMN last_seen_at TEXT")
+            icols = {r[1] for r in c.execute("PRAGMA table_info(invites)")}
+            if "code" not in icols:  # short, typeable join code ("K7P4-QXMD") for each invite link
+                c.execute("ALTER TABLE invites ADD COLUMN code TEXT")
+                c.execute("CREATE UNIQUE INDEX IF NOT EXISTS invites_code ON invites(code)")
             c.commit()
         finally:
             c.close()
@@ -877,10 +901,14 @@ class App:
 
     def _active_invite(self, c, token):
         if not isinstance(token, str) or not token or len(token) > 200:
-            raise ApiError(404, "invite_not_found", "This invite link isn't valid. Ask for a new one.")
+            raise ApiError(404, "invite_not_found", "This invite link or code isn't valid. Check it, or ask for a new one.")
         inv = c.execute("SELECT * FROM invites WHERE token_hash = ?", (sha256_hex(token),)).fetchone()
+        if not inv:  # also accept the short join code, typed with or without the dash, any case
+            code = normalize_join_code(token)
+            if code:
+                inv = c.execute("SELECT * FROM invites WHERE code = ?", (code,)).fetchone()
         if not inv or not c.execute("SELECT 1 FROM plans WHERE id = ?", (inv["plan_id"],)).fetchone():
-            raise ApiError(404, "invite_not_found", "This invite link isn't valid. Ask for a new one.")
+            raise ApiError(404, "invite_not_found", "This invite link or code isn't valid. Check it, or ask for a new one.")
         if inv["revoked"]:
             raise ApiError(410, "invite_revoked", "This invite link was turned off. Ask for a new one.")
         if inv["expires_at"] and inv["expires_at"] <= time.time():
@@ -1188,11 +1216,12 @@ class App:
         with self.store.tx() as c:
             self.plan_access(c, pid, ctx.user["id"], "editor")
             iid = new_id("inv")
-            c.execute("INSERT INTO invites(token_hash, id, plan_id, role, created_by, created_at, expires_at, max_uses) VALUES (?,?,?,?,?,?,?,?)",
-                      (sha256_hex(token), iid, pid, role, ctx.user["id"], now_iso(), int(time.time() + days * 86400), max_uses))
+            code = new_join_code(c)
+            c.execute("INSERT INTO invites(token_hash, id, plan_id, role, created_by, created_at, expires_at, max_uses, code) VALUES (?,?,?,?,?,?,?,?,?)",
+                      (sha256_hex(token), iid, pid, role, ctx.user["id"], now_iso(), int(time.time() + days * 86400), max_uses, code))
             r = c.execute("SELECT * FROM invites WHERE id = ?", (iid,)).fetchone()
         out = self._invite_json(r, ctx.user["name"])
-        out.update(token=token, url="%s/#/join/%s" % (self.base_url(ctx), token))
+        out.update(token=token, url="%s/#/join/%s" % (self.base_url(ctx), token), code=format_join_code(r["code"]))
         return 201, out
 
     def list_invites(self, ctx, pid):
@@ -1220,8 +1249,18 @@ class App:
         return 200, {"ok": True}
 
     def invite_info(self, ctx, token):
+        # Failed lookups (wrong codes) are limited per IP so join codes can't be guessed by brute force.
+        key = "invite-miss:" + ctx.ip
+        wait = self.limiter.retry_after(key, 30, 600)
+        if wait:
+            raise ApiError(429, "rate_limited", "Too many wrong codes. Try again in a few minutes.", retryAfter=wait)
         with self.store.read() as c:
-            inv = self._active_invite(c, token)
+            try:
+                inv = self._active_invite(c, token)
+            except ApiError as e:
+                if e.status == 404:
+                    self.limiter.hit(key)
+                raise
             plan = c.execute("SELECT doc FROM plans WHERE id = ?", (inv["plan_id"],)).fetchone()
             doc = json.loads(plan["doc"])
             claimed = {r["member_id"] for r in c.execute("SELECT member_id FROM access WHERE plan_id = ?", (inv["plan_id"],))}

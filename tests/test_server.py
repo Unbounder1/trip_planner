@@ -204,3 +204,26 @@ def test_viewer_is_read_only(server, maya, new_page):
     # Maya's later edit still shows up for the viewer
     u.type_enter(tid(maya, "day").first.get_by_test_id("day-add-input"), "Tram 28", wait_suggestions=False)
     expect(item(mom, "Tram 28")).to_be_visible(timeout=LIVE)
+
+
+def test_join_with_a_code_from_home(server, maya, new_page):
+    """Share a short code instead of a link: the friend types it into 'Join a trip' on Home."""
+    u = User(maya)
+    create_trip(u, stops=[("Tokyo", 2)], start="2027-04-01")
+    maya.wait_for_timeout(1500)
+    u.click(tid(maya, "invite-btn"))
+    code_el = tid(maya, "join-code")
+    expect(code_el).to_have_text(re.compile(r"^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$"), timeout=10000)
+    code = code_el.inner_text().strip()
+    maya.keyboard.press("Escape")
+
+    sam = new_page("sam", mobile=True)
+    signup(sam, server, "Sam")
+    expect(tid(sam, "home")).to_be_visible(timeout=10000)
+    sam.keyboard.press("Escape")
+    sam.get_by_role("button", name=re.compile(r"join a trip", re.I)).first.click()
+    sam.get_by_role("textbox").last.fill(code.lower())       # any case, with the dash
+    sam.keyboard.press("Enter")
+    expect(sam.get_by_text(re.compile(r"invited you", re.I)).first).to_be_visible(timeout=10000)
+    tid(sam, "join-accept").click()
+    expect(tid(sam, "trip-name")).to_have_value(re.compile("Tokyo"), timeout=10000)

@@ -701,6 +701,26 @@ class PeopleInviteTests(ServerCase):
         # already member re-accepting is fine and doesn't count
         self.assertTrue(b.post("/api/invites/%s/accept" % self.invite(a, pid), {}).json["alreadyMember"])
 
+    def test_join_code_works_like_the_link(self):
+        a = self.user("Ann")
+        pid, _ = self.new_plan(a, pid="plan_code")
+        r = a.post("/api/plans/%s/invites" % pid, {"role": "editor"})
+        code = r.json["code"]
+        self.assertRegex(code, r"^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$")
+        # preview + accept by code: any case, with or without the dash
+        typed = code.replace("-", "").lower()
+        info = self.client().get("/api/invites/" + typed)
+        self.assertEqual((info.status, info.json["plan"]["name"]), (200, "China trip"))
+        b = self.user("Ben")
+        r = b.post("/api/invites/%s/accept" % typed, {})
+        self.assertEqual((r.status, r.json["planId"]), (200, pid))
+        self.assertEqual(b.get("/api/plans/" + pid).json["role"], "editor")
+        # wrong codes are 404, and many wrong guesses get rate-limited
+        bad = self.client()
+        self.assertEqual(bad.get("/api/invites/ABCD-EFGH").status, 404)
+        statuses = [bad.get("/api/invites/ZZZZ%04d" % i).status for i in range(40)]
+        self.assertIn(429, statuses)
+
     def test_viewer_members_are_flagged_and_upgrade_clears_it(self):
         a = self.user("Ann")
         pid, _ = self.new_plan(a, pid="plan_view")
