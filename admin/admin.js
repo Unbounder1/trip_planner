@@ -203,8 +203,18 @@
     const live = o.live || {}, g = o.guides || {};
     const set = (el, on, text) => { el.classList.toggle("on", on); el.classList.toggle("off", !on); el.lastElementChild.textContent = text; };
     set($("#status-live"), !!live.on, live.on ? `Live hotel prices: On (${live.active})` : "Live hotel prices: Off: set LITEAPI_KEY or SERPAPI_KEY and restart");
-    set($("#status-guides"), !!g.on, g.on ? `Guides & photos: On (${(g.sources || []).join(", ")})` : "Guides & photos: Off (GUIDES=0 or guide_providers.py missing)");
+    set($("#status-guides"), !!g.on, g.on ? `Guides: On (${(g.sources || []).join(", ")})` : "Guides: Off (GUIDES=0 or guide_providers.py missing)");
   }
+  // Clicking an item of the strip opens the Server tab at its card (Live prices / Guides), not at the top of the page.
+  $$(".status-item").forEach((a) => a.addEventListener("click", (e) => {
+    const card = $(a.dataset.card);
+    if (!card) return;
+    e.preventDefault();
+    const show = () => { card.scrollIntoView({ behavior: "smooth", block: "start" }); card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); };
+    if (S.view === "server" && !$("#view-server").hidden) return show();
+    window.addEventListener("hashchange", () => requestAnimationFrame(show), { once: true });
+    location.hash = "#server";
+  }));
 
   // ───────────────────────────── router ─────────────────────────────
   const views = {};
@@ -247,7 +257,10 @@
       H.providers = (await api("GET", "/api/admin/providers")).providers;
     } catch (e) { return fail(e); }
     const box = $("#providers");
-    box.innerHTML = H.providers.map((p) => `
+    // Amadeus closed to new users (July 2026): only shown to a server that already has its keys.
+    const shown = H.providers.filter((p) => p.id !== "amadeus" || p.available);
+    if (!shown.some((p) => p.id === H.provider)) H.provider = (shown[0] || {}).id || "osm";
+    box.innerHTML = shown.map((p) => `
       <label class="prov ${p.available ? "" : "off"}">
         <input type="radio" name="provider" value="${esc(p.id)}" ${p.id === H.provider ? "checked" : ""} ${p.available ? "" : "disabled"}>
         <b>${esc(p.name)}</b>
@@ -913,13 +926,13 @@
       ["Data directory", o.dataDir], ["Sign-ups", o.allowSignup ? "open" : "invite-only"], ["Admins", o.admins.join(", ") || "none"],
       ...((o.live && o.live.providers) || []).map((p) => [`Live prices: ${p.name}`, p.configured ? "configured" : `not configured (${p.env.join(", ")})`]),
       ["Overpass", `${o.overpassUrl} (${o.overpassDelay} s between requests)`],
-      ["Amadeus", (o.amadeus ? "configured" : "not configured") + " · closed to new users (self-service ended July 2026)"],
+      ...(o.amadeus ? [["Amadeus", "configured · closed to new users (self-service ended July 2026)"]] : []),
       ["Backups", num(o.backups)], ["Version", o.version], ["Python", o.python],
     ];
     $("#server-config").innerHTML = kv.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
   }
 
-  // ───────────────────────────── GUIDES & PHOTOS card (Server view) ─────────────────────────────
+  // ───────────────────────────── GUIDES card (Server view) ─────────────────────────────
   async function loadGuides(clear) {
     let d; try { d = await api("GET", "/api/guide/status" + (clear ? "?clear=1" : "")); } catch (e) {
       $("#guide-summary").textContent = e.status === 404 ? "Not installed on this server" : "Unavailable"; return;

@@ -16,7 +16,7 @@ def test_trip_menu_contents(desktop, user):
     open_example(desktop)
     user.click(tid(desktop, "trip-menu"))
     labels = " | ".join(desktop.get_by_role("menuitem").all_inner_texts())
-    for want in [r"copy|another version|different version", r"compare", r"before you go", r"print", r"calendar", r"copy as text|copy.*text",
+    for want in [r"private version|another version|different version", r"compare", r"before you go", r"print", r"calendar", r"copy as text|copy.*text",
                  r"export", r"delete"]:
         assert re.search(want, labels, re.I), f"⋯ menu is missing /{want}/: {labels}"
     # removed from the simple UI

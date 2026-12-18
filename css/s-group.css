@@ -176,8 +176,10 @@
 .co-bar { height: 8px; background: var(--bg-3); border-radius: 4px; overflow: hidden; }
 .co-bar i { display: block; height: 100%; border-radius: 4px; }
 .co-cat b { font-variant-numeric: tabular-nums; text-align: right; min-width: 70px; }
-.co-paid { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 8px; }
-.co-paid summary { cursor: pointer; font-weight: 600; padding: 10px 0; display: flex; align-items: center; gap: 8px; }
+.co-paid { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 14px; }
+.co-paid-btn { width: 100%; justify-content: flex-start; gap: 8px; font-weight: 600; }
+.co-paid-btn .co-chev { margin-left: auto; transition: transform .15s; }
+.co-paid.open .co-paid-btn .co-chev { transform: rotate(180deg); }
 .co-settle { padding: 6px 0 10px; font-size: 14px; }
 .co-settle h4 { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
 .co-settle li { display: flex; align-items: center; gap: 6px; padding: 6px 0; }

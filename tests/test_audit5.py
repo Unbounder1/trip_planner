@@ -137,7 +137,7 @@ def test_online_member_sends_version_changes_to_organizer(server, new_page):
     su = User(sam)
     root_id = plan_json(sam)["id"]
     su.click(tid(sam, "trip-menu"))
-    su.click(sam.get_by_role("menuitem", name=re.compile("another version", re.I)))
+    su.click(sam.get_by_role("menuitem", name=re.compile("private version", re.I)))
     expect(tid(sam, "version-private")).to_contain_text("Only you can see your version")
     su.click(tid(sam, "version-create"))
     sam.wait_for_function("(r) => App.store.active()?.variantOf === r", arg=root_id, timeout=10000)
@@ -311,7 +311,7 @@ def test_home_names_your_version_and_dialog_says_version(desktop, user):
     goto_home(desktop)
     create_trip(user, stops=[("Paris", 2)], people=2)
     user.click(tid(desktop, "trip-menu"))
-    user.click(desktop.get_by_role("menuitem", name=re.compile("another version", re.I)))
+    user.click(desktop.get_by_role("menuitem", name=re.compile("private version", re.I)))
     s = sheet(desktop)
     expect(s).to_contain_text("Make your own version")
     expect(s).not_to_contain_text(re.compile(r"\bcopy\b", re.I))

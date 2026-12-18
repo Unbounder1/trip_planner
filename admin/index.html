@@ -68,8 +68,8 @@
 
   <main class="main">
     <div class="status-strip" id="status-strip" role="status" aria-label="Live data status">
-      <a href="#server" class="status-item" data-testid="status-live" id="status-live"><span class="dot"></span><span>Live hotel prices: …</span></a>
-      <a href="#server" class="status-item" data-testid="status-guides" id="status-guides"><span class="dot"></span><span>Guides &amp; photos: …</span></a>
+      <a href="#server" class="status-item" data-testid="status-live" id="status-live" data-card="#live-panel"><span class="dot"></span><span>Live hotel prices: …</span></a>
+      <a href="#server" class="status-item" data-testid="status-guides" id="status-guides" data-card="#guide-panel"><span class="dot"></span><span>Guides: …</span></a>
     </div>
     <!-- HOTELS -->
     <section class="view" id="view-hotels" aria-labelledby="h-hotels" hidden>
@@ -261,7 +261,7 @@
         </div>
       </div>
       <div class="panel live-panel" id="guide-panel" aria-labelledby="h-guides">
-        <div class="panel-head"><h2 id="h-guides">Guides &amp; photos</h2><span class="muted small" id="guide-summary"></span></div>
+        <div class="panel-head"><h2 id="h-guides">Guides</h2><span class="muted small" id="guide-summary"></span></div>
         <p class="muted small">The trip app's Guide (things to do, food, tips) and photos for any city are gathered live from Wikivoyage, Wikipedia,
           Wikidata/Commons and OpenStreetMap, cached on the server, with optional keyed providers. See <code>docs/GUIDE_DATA.md</code>.</p>
         <ul class="live-provs" id="guide-providers"></ul>

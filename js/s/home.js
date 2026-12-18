@@ -53,6 +53,8 @@
           <button class="sh-card sh-new" data-act="new" data-testid="new-trip"><span class="sh-new-plus">＋</span><span class="sh-new-t">New trip</span><span class="sh-new-s">Pick places, dates and people. That's it.</span></button>
           ${list.map(card).join("")}
         </div>` : hero()}
+        <!-- Import lives on Home only (UX audit 9). The header button is hidden on phones, so they get a labelled one here. -->
+        <p class="sh-import-foot"><button class="s-btn sm" data-act="import" data-testid="import-sm">⤓ Import a trip file</button></p>
       </main>
     </div>`;
     if (online) { const b = App.sync?.accountButton?.(); if (b) $(".sh-account", el).appendChild(b); }

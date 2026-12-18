@@ -6,7 +6,7 @@
  *   U.money follows the active trip's currency, so every amount on screen uses the same symbol.
  *   With no price at all yet the header still shows a "Costs" pill, and the sheet explains where estimates come from.
  *   Sheet "costs": big total, per-person shares (with a one-line reason for differences), categories,
- *   estimates labelled "est.", and a collapsed "Who paid? / Settle up".
+ *   estimates labelled "est.", and a "Who paid? · Settle up" button that opens who paid for what and the transfers.
  *
  * One definition everywhere: travelers = trip members. Each cost line is split between the members it applies to
  * (hotels + extras: everyone; activities: everyone not "out"). A person's share = sum of their parts.
@@ -205,11 +205,18 @@
       ${m.missingHotels.length ? `<p class="co-note">No hotel price yet for ${esc(m.missingHotels.map((s) => s.name).join(", "))}.</p>` : ""}
       ${solo ? "" : `<h3 class="sg-h">Each person</h3><ul class="co-people">${people}</ul>`}
       <h3 class="sg-h">Where it goes</h3><ul class="co-cats">${cats}</ul>
-      ${solo ? "" : `<details class="co-paid" ${ui.paidOpen ? "open" : ""}><summary>Who paid? · Settle up${st.transfers.length ? ` <span class="sg-n">${st.transfers.length}</span>` : ""}</summary>
-        <div class="co-settle">${st.paid.length ? (st.transfers.length ? `<h4>To settle up</h4><ul>${st.transfers.map((t) => `<li data-testid="settle-transfer">${G_.avatar(G_.member(plan, t.from), 22)} <b>${nm(t.from)}</b> ${t.from === me ? "pay" : "pays"} <b>${nm(t.to)}</b> <b class="co-amt">${U.money(t.usd)}</b></li>`).join("")}</ul>` : `<p class="co-even">Everyone is even ✓</p>`) : `<p class="s-muted">Pick who paid for each thing below. We'll work out the fewest payments to even up.</p>`}</div>
-        <ul class="co-paid-list">${paidRows}</ul></details>`}
+      ${solo ? "" : `<section class="co-paid ${ui.paidOpen ? "open" : ""}">
+        <button type="button" class="s-btn co-paid-btn" data-testid="settle-toggle" aria-expanded="${!!ui.paidOpen}" aria-controls="co-paid-body"><span>Who paid? · Settle up</span>${st.transfers.length ? ` <span class="sg-n">${st.transfers.length}</span>` : ""}<span class="co-chev" aria-hidden="true">▾</span></button>
+        <div id="co-paid-body" ${ui.paidOpen ? "" : "hidden"}><div class="co-settle">${st.paid.length ? (st.transfers.length ? `<h4>To settle up</h4><ul>${st.transfers.map((t) => `<li data-testid="settle-transfer">${G_.avatar(G_.member(plan, t.from), 22)} <b>${nm(t.from)}</b> ${t.from === me ? "pay" : "pays"} <b>${nm(t.to)}</b> <b class="co-amt">${U.money(t.usd)}</b></li>`).join("")}</ul>` : `<p class="co-even">Everyone is even ✓</p>`) : `<p class="s-muted">Pick who paid for each thing below. We'll work out the fewest payments to even up.</p>`}</div>
+        <ul class="co-paid-list">${paidRows}</ul></div></section>`}
     </div>`;
-    $(".co-paid", el)?.addEventListener("toggle", (e) => { ui.paidOpen = e.currentTarget.open; });
+    // A real button (UX audit 9: the old <details> summary looked like a heading).
+    $("[data-testid=settle-toggle]", el)?.addEventListener("click", (e) => {
+      ui.paidOpen = !ui.paidOpen;
+      const btn = e.currentTarget, box = $(".co-paid", el);
+      btn.setAttribute("aria-expanded", String(ui.paidOpen)); box.classList.toggle("open", ui.paidOpen);
+      $("#co-paid-body", el).hidden = !ui.paidOpen;
+    });
     el.querySelectorAll("select[data-paid]").forEach((sel) => sel.addEventListener("change", () => {
       const [kind, id] = sel.dataset.paid.split(/:(.*)/s), v = sel.value || null;
       S.update(plan.id, (p) => {

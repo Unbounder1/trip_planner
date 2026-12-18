@@ -88,7 +88,7 @@ def test_s6_plan_b(desktop, user):
     """6. 'Make a copy to try something' → edit → 'Compare with main plan' → 'Use this version'."""
     open_example(desktop)
     user.click(tid(desktop, "trip-menu"))
-    user.click(menu_item(desktop, r"copy|try (a )?different|another version"))
+    user.click(menu_item(desktop, r"private version|try (a )?different|another version"))
     user.click(tid(desktop, "version-create"))  # audit 2: confirm sheet before forking
     desktop.wait_for_function("() => App.store.active()?.id !== 'china-2026'", timeout=4000)
     copy_id = plan_json(desktop)["id"]

@@ -129,11 +129,11 @@ def test_live_price_wording_and_book_after_choosing(live_server, new_page):  # n
     create_trip(u, stops=[("Tokyo", 3)], start="2027-04-01")
     open_hotel_sheet(page, "Tokyo")
     note = tid(page, "hotel-live-note")
-    expect(note).to_contain_text(re.compile(r"^Live prices for your dates · updated (just now|\d+ min ago)$"), timeout=10000)
+    expect(note).to_contain_text(re.compile(r"^Live prices for your dates · updated (just now|\d+ min ago) · taxes may differ on the booking site$"), timeout=10000)
     expect(note).not_to_contain_text("LiteAPI")
     expect(note).to_have_attribute("title", "Prices from LiteAPI")
     expect(sheet(page)).not_to_contain_text("LiteAPI")
-    expect(tid(page, "hotel-price-caption")).to_have_text("Price for your dates · taxes and fees may differ on the booking site")
+    expect(tid(page, "hotel-price-caption")).to_have_count(0)  # audit 9: one line, not two
 
     grand = tid(page, "hotel-option").filter(has_text="Live Test Grand")
     u.click(grand.get_by_test_id("hotel-choose"))
@@ -147,7 +147,7 @@ def test_live_price_wording_and_book_after_choosing(live_server, new_page):  # n
     chosen = tid(page, "hotel-chosen")
     expect(chosen).to_contain_text("Live Test Grand")
     expect(chosen.get_by_test_id("hotel-live-note")).to_contain_text(re.compile(r"Live price for your dates · updated"), timeout=10000)
-    expect(chosen.get_by_test_id("hotel-price-caption")).to_be_visible()
+    expect(chosen.get_by_test_id("hotel-live-note")).to_contain_text("taxes may differ on the booking site")
     expect(chosen.get_by_test_id("hotel-book")).to_have_attribute("href", href)
 
 

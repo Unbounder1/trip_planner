@@ -79,6 +79,6 @@ Map pane: pins of the stop/day in view (numbered in day order), route lines betw
 4. **Hotels** always pickable: bundled hotels, server hotels (`/api/hotels?bbox=`), or "Add your own" (name, place search, price/night).
    Choosing sets the stop's hotel; "Booked" is a separate toggle on that card. Card-perk jargon (The Edit, credits, Points Boost) hidden by default.
 5. **One add flow**: the inline "Add to <day>" box (place search + guide suggestions). Item sheet is the only editor. Default time = none.
-6. **Versions** ("Try another version") live inside a trip (⋯ menu + To decide), never as separate cards on Home.
+6. **Versions** ("Make a private version to try changes") live inside a trip (⋯ menu + To decide), never as separate cards on Home.
 7. **Phone**: no tabs; list with floating Map button; Today card first during the trip; "Directions" is the primary action on an activity.
 8. Shortcuts: only Esc and ⌘Z/⌘⇧Z.

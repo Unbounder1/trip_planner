@@ -297,3 +297,37 @@ input.si-sw:checked::after { transform: translateX(16px); }
 .si-view .si-ro .si-links { display: flex; gap: 6px; flex-wrap: wrap; }
 .si-going h4 { margin: 4px 0 8px; font-size: 13px; color: var(--muted); font-weight: 600; }
 .si-person.ro { cursor: default; }
+
+/* Leg sheet: From / To each on its own full-width line (long airport names fit), with the kind of place as an icon */
+.si-ends { display: grid; grid-template-columns: 1fr; gap: 0; }
+.si-end-wrap { display: flex; align-items: center; gap: 8px; }
+.si-end-wrap > .tb-input { flex: 1; min-width: 0; text-overflow: ellipsis; }
+.si-end-ic { width: 22px; text-align: center; flex: none; font-size: 16px; }
+
+/* Leg card: quick mode switch (✈ 🚄 🚌 🚗) and the compact "LIS → MAD" line */
+.sp-travel-ft { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-legmodes { display: inline-flex; gap: 2px; margin-top: 4px; align-self: flex-start; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 2px; }
+.sp-legmodes button { width: 32px; height: 28px; border: 0; border-radius: 8px; background: none; cursor: pointer; font-size: 15px; line-height: 1; padding: 0; opacity: .6; }
+.sp-legmodes button:hover { background: var(--bg-3); opacity: 1; }
+.sp-legmodes button.on { background: var(--blue-bg); opacity: 1; box-shadow: inset 0 0 0 1px var(--blue); }
+
+/* Hotel row: one-tap "Booked?" toggle beside the row */
+.sp-hotel-acts { display: contents; }
+.sp-hbook { flex: none; display: inline-flex; align-items: center; gap: 4px; border: 1px solid #f9d58c; background: #fef7e0; color: #8a5a00; font: 600 12.5px/1 var(--font); border-radius: 14px; padding: 7px 10px; cursor: pointer; white-space: nowrap; }
+.sp-hbook:hover { filter: brightness(.97); }
+.sp-hbook.on { border-color: #a8dab5; background: #e6f4ea; color: #137333; }
+.sp-hbook.ro { cursor: default; }
+.sp-hotel-t small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Today: every item with a place has a one-tap ➤ */
+.sp-go { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; text-decoration: none; color: var(--blue); background: var(--bg); border: 1px solid var(--line-2); font-size: 14px; }
+.sp-go:hover { background: var(--blue-bg); }
+
+@media (max-width: 600px) {
+  /* Hotel rows (Tonight's too): the name gets the row; Booked?/Book/Directions go on a second line */
+  .sp-hotel-wrap { flex-wrap: wrap; }
+  .sp-hotel-wrap > .sp-hotel { flex: 1 1 100%; }
+  .sp-hotel-wrap > .sp-hotel-acts { display: flex; gap: 6px; width: 100%; }
+  .sp-hotel-acts > * { flex: 1; text-align: center; justify-content: center; }
+  .sp-item .sp-go { grid-column: 4; grid-row: 1 / span 2; align-self: center; }
+}

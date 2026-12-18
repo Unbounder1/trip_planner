@@ -58,6 +58,52 @@
     wireProposals(el);
   }
 
+  // ───────────── From/To of a leg: airports for flights, stations for trains ─────────────
+  const norm = (x) => String(x || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const STATION_RX = /station|estaci|gare\b|bahnhof|stazione|hbf|railway|站/i;
+  const isStation = (r) => r && (r.station || /^(station|halt|train_station|stop_position)$/.test(r.type || "") || STATION_RX.test(r.name || ""));
+  /** Typeahead rows offered before the online search: for flights the bundled airports (by code, city or name),
+   *  for trains the stations found by `stationLookup`. */
+  function endOptions(mode, text, city) {
+    const t = norm(text); if (!t) return [];
+    if (mode === "flight") {
+      const T = t.toUpperCase(), hits = [];
+      (App.data.airports?.() || []).forEach((r) => {
+        const code = r[0], name = norm(r[1]), c = norm(r[2]);
+        const score = code === T ? 0 : c === t ? 1 : c.startsWith(t) ? 2 : name.startsWith(t) ? 3 : name.includes(t) || c.includes(t) ? 4 : -1;
+        if (score >= 0) hits.push({ r, score: score + (r[6] ? 0 : 0.5) + (city && r[4] != null ? Math.min(0.4, U.km([city.lng, city.lat], [r[5], r[4]]) / 5000) : 0) });
+      });
+      return hits.sort((a, b) => a.score - b.score).slice(0, 5).map(({ r }) => ({
+        name: `${r[1]} (${r[0]})`, label: `${r[0]} · ${[r[2], r[3]].filter(Boolean).join(", ")}`, lat: r[4], lng: r[5], icon: "✈", airport: r[0],
+      }));
+    }
+    if (mode === "train") return stationCache[t] || [];
+    return [];
+  }
+  /** Trains: look the typed name up as a station near the stop (Photon), then refresh the open list. */
+  const stationCache = {};
+  const stationLookup = U.debounce(async (input, city) => {
+    const q = input.value.trim(), t = norm(q);
+    if (q.length < 3 || stationCache[t]) return;
+    stationCache[t] = [];
+    try {
+      const res = await App.geo.search(/station/i.test(q) ? q : `${q} station`, { limit: 8, near: city?.lat != null ? { lng: city.lng, lat: city.lat, withinKm: 120 } : undefined });
+      stationCache[t] = res.filter(isStation).slice(0, 4).map((r) => ({ name: r.name, label: r.label, lat: r.lat, lng: r.lng, icon: "🚉", station: true }));
+    } catch (err) { delete stationCache[t]; return; }
+    if (stationCache[t].length && document.activeElement === input && norm(input.value) === t) input.dispatchEvent(new Event("input"));
+  }, 260);
+  /** The point saved for a picked row: an airport (a picked city becomes its nearest airport), a station, or the place. */
+  function endPoint(mode, r, city) {
+    const c = city ? { name: city.name, lat: city.lat, lng: city.lng } : undefined;
+    if (mode === "flight") {
+      const ap = r.airport ? App.geo.airport(r.airport) : App.geo.airport({ lat: r.lat, lng: r.lng });
+      if (ap) return { name: `${ap.name} (${ap.code})`, code: ap.code, lat: ap.lat, lng: ap.lng, kind: "airport", picked: true, city: c };
+    }
+    const pt = { name: r.name, lat: +(+r.lat).toFixed(5), lng: +(+r.lng).toFixed(5), city: c };
+    if (mode === "train" && isStation(r)) pt.kind = "station";
+    return pt;
+  }
+
   /** Links worth a button: one per URL (and per label), so a leg never shows two identical "Book ↗". */
   function uniqueLinks(links) {
     const seenU = new Set(), seenL = new Set();
@@ -132,8 +178,7 @@
       </div>
 
       ${travel ? `<div class="tb-field"><span>How</span><div class="si-modes" role="group">${[...MODES, ...(e.mode && !MODES.includes(e.mode) && MODE_WORD[e.mode] ? [e.mode] : [])].map((m) => `<button type="button" class="${e.mode === m ? "on" : ""}" data-mode="${m}" data-testid="item-mode" aria-pressed="${e.mode === m}"><span aria-hidden="true">${U.MODE_ICON[m]}</span> ${MODE_WORD[m]}</button>`).join("")}</div></div>
-        <div class="tb-row"><label class="tb-field"><span>From</span><input class="tb-input" data-testid="item-from" value="${esc(e.from?.name || "")}"></label>
-        <label class="tb-field"><span>To</span><input class="tb-input" data-testid="item-to" value="${esc(e.to?.name || "")}"></label></div>`
+        <div class="si-ends">${["from", "to"].map((k) => `<div class="tb-field"><span>${k === "from" ? "From" : "To"}</span><div class="si-place-wrap si-end-wrap" data-kind="${esc(e[k]?.kind || "")}"><span class="si-end-ic" aria-hidden="true">${e[k]?.kind === "airport" ? "✈" : e[k]?.kind === "station" ? "🚉" : "📍"}</span><input class="tb-input" data-testid="item-${k}" aria-label="${k === "from" ? "From" : "To"}" value="${esc(e[k]?.name || "")}" title="${esc(e[k]?.name || "")}" placeholder="${e.mode === "flight" ? "Airport, city or code" : e.mode === "train" ? "Station or city" : "Place"}"></div></div>`).join("")}</div>`
       : `<div class="tb-field"><span>Place</span><div class="si-place-wrap"><input class="tb-input" data-testid="item-place" aria-label="Place" value="${esc(e.location || "")}" placeholder="Search a place${st ? ` in ${esc(st.name)}` : ""}"></div>
           ${e.lat != null ? `<small class="s-muted">📍 On the map</small>` : e.location ? `<small class="s-muted">Pick a search result to put it on the map</small>` : ""}</div>`}
 
@@ -217,19 +262,45 @@
         save(v ? { location: v } : { location: "", lat: null, lng: null }, "set place");
       });
     }
-    $$("[data-testid=item-mode]", el).forEach((b) => b.addEventListener("click", () => {
-      const m = b.dataset.mode;
-      // Airports/stations were found for the old mode: name the leg by its cities (the store re-snaps the ends).
-      const city = (x) => x?.city?.name || x?.name, live = P().events.find((x) => x.id === e.id) || e;
-      save({ mode: m, title: city(live.from) && city(live.to) ? `${MODE_WORD[m] || m} · ${city(live.from)} → ${city(live.to)}` : live.title }, "change mode");
-    }));
-    ["from", "to"].forEach((k) => q("item-" + k)?.addEventListener("change", (ev) => {
-      const v = ev.target.value.trim(), cur = e[k] || {};
-      if (v === (cur.name || "")) return;
-      // A typed name replaces a found airport/station: back at its city, so "PVG" or "Pudong (PVG)" can snap again.
-      const at = cur.kind && cur.city ? cur.city : cur;
-      save({ [k]: v ? { name: v, lat: at.lat ?? null, lng: at.lng ?? null, ...(cur.city ? { city: cur.city } : {}) } : null });
-    }));
+    // The store snaps the ends to airports/stations for the new mode and rewrites an app-written title and the
+    // booking links (js/places.js); a title the user typed stays.
+    $$("[data-testid=item-mode]", el).forEach((b) => b.addEventListener("click", () => { if (b.dataset.mode !== e.mode) save({ mode: b.dataset.mode }, "change mode"); }));
+    if (travel) wireEnds();
+    function wireEnds() {
+      const picked = {};
+      // The stop an end belongs to (its city): kept on the point so a later mode change can go back to it.
+      const cityFor = (k) => {
+        const cur = e[k];
+        if (cur?.city) return cur.city;
+        if (cur && !cur.kind && cur.lat != null) return { name: cur.name, lat: cur.lat, lng: cur.lng };
+        const s = k === "to" ? Q.stay(plan, e.stayId) : [...plan.stays].filter((x) => x.checkout && e.date && x.checkout <= e.date).pop();
+        return s?.lat != null ? { name: s.name, lat: s.lat, lng: s.lng } : null;
+      };
+      const setEnd = (k, pt) => {
+        const live = P().events.find((x) => x.id === e.id) || e, patch = { [k]: pt };
+        // Directions follow the departure point when they were derived from it
+        if (k === "from" && pt?.lat != null && (live.lat == null || (live.from && Math.abs(live.lat - live.from.lat) < 0.005 && Math.abs(live.lng - live.from.lng) < 0.005))) Object.assign(patch, { lat: pt.lat, lng: pt.lng, location: pt.name });
+        save(patch, "set place");
+      };
+      ["from", "to"].forEach((k) => {
+        const input = q("item-" + k); if (!input) return;
+        const city = cityFor(k);
+        App.ui.placeSearch(input, {
+          near: city?.lat != null ? { lng: city.lng, lat: city.lat, withinKm: 80 } : undefined,
+          local: () => endOptions(e.mode, input.value, city),
+          // Picked = done with this field: leave it, so the sheet shows the new end (icon, Directions) at once.
+          onPick: (r) => { const pt = endPoint(e.mode, r, city); input.value = pt.name; picked[k] = pt.name; setEnd(k, pt); setTimeout(() => input.blur(), 0); },
+        });
+        if (e.mode === "train") input.addEventListener("input", () => stationLookup(input, city));
+        input.addEventListener("change", () => {
+          const v = input.value.trim(), cur = e[k] || {};
+          if (v === (cur.name || "") || v === picked[k]) return;
+          // A typed name replaces a found airport/station: back at its city, so "PVG" or "Pudong (PVG)" can snap again.
+          const at = cur.kind && cur.city ? cur.city : cur;
+          save({ [k]: v ? { name: v, lat: at.lat ?? null, lng: at.lng ?? null, ...(cur.city ? { city: cur.city } : {}) } : null });
+        });
+      });
+    }
 
     const cost = q("item-cost");
     const saveCost = (perPerson) => {

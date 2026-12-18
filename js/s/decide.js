@@ -76,8 +76,8 @@
 
   /** One natural sentence, the same words as the cards in the trip ("Sam suggests changing Lisbon's dates to Apr 2–5",
    *  "Sam suggests adding Fado night · Fri 9pm"); "You suggest …" for your own. HTML-escaped. */
-  function naturalText(plan, s, author, me) {
-    const full = App.plan?.util?.sentence?.(plan, s);
+  function naturalText(plan, s, author, me, opts) {
+    const full = App.plan?.util?.sentence?.(plan, s, opts);
     if (!full) return null;
     const name = author?.name || "Someone";
     let t = full;
@@ -86,8 +86,9 @@
     return esc(t);
   }
 
-  /** Plain sentence + before/after rows for one suggestion. */
-  function sentence(plan, s) {
+  /** Plain sentence + before/after rows for one suggestion. `inDay`: the day is shown next to it (the To decide card's
+   *  "Sat, Dec 19 · Lisbon" line), so the sentence leaves the day name out (UX audit 9: "· Sat" above "Sat, Dec 19"). */
+  function sentence(plan, s, { inDay = false } = {}) {
     const G_ = G(), d = s.data || {}, b = s.before || {};
     const author = G_.member(plan, s.authorId), who = firstName(author);
     const me = G_.meId(plan) === s.authorId;
@@ -97,7 +98,7 @@
     let text = "", where = null, date = null;
     switch (s.type) {
       case "add_event":
-        text = `${subj} adding <b>${esc(d.title || "an activity")}</b>${d.date ? ` · ${esc(whenText(d))}` : ""}`;
+        text = `${subj} adding <b>${esc(d.title || "an activity")}</b>${d.date && !(inDay && !d.start) ? ` · ${esc(inDay ? U.fmtTime(d.start) : whenText(d))}` : ""}`;
         if (d.location && d.location !== d.title) rows.push({ label: "Place", from: null, to: d.location });
         if (d.cost?.usd) rows.push({ label: "Cost", from: null, to: U.money(d.cost.usd) + (d.cost.perPerson ? " each" : " total") });
         date = d.date; where = stayName(d.stayId);
@@ -159,7 +160,7 @@
         text = `${subj} a change`;
     }
     // Same words as the suggestion cards in the trip, when the plan module provides them.
-    text = naturalText(plan, s, author, me) || text;
+    text = naturalText(plan, s, author, me, { inDay }) || text;
     return { author, text, rows, date, where };
   }
 
@@ -168,7 +169,7 @@
 
   function card(plan, s, solo) {
     const G_ = G(), me = G_.meId(plan), ro = !!App.readOnly?.(plan), org = !ro && G_.isOrganizer(plan);
-    const info = sentence(plan, s), a = info.author;
+    const info = sentence(plan, s, { inDay: true }), a = info.author;
     const votes = s.votes || {}, mine = votes[me];
     const up = Object.keys(votes).filter((k) => votes[k] > 0), down = Object.keys(votes).filter((k) => votes[k] < 0);
     const names = (ids) => ids.map((id) => (id === me ? "You" : esc(firstName(G_.member(plan, id))))).join(", ");
@@ -235,7 +236,8 @@
       html += `<div class="sg-done" data-testid="decide-empty"><div class="sg-done-emoji">🎉</div><h3>All caught up</h3><p class="s-muted">${solo ? "Nothing waiting. When friends join, their suggestions show up here." : "Nothing is waiting for a decision."}</p></div>`;
     } else {
       if (!open.length && past.length) html += `<div class="sg-done sm" data-testid="decide-empty"><h3>Nothing to decide for the days ahead</h3></div>`;
-      if (need.length) html += `<h3 class="sg-h">${org ? "Needs your decision" : "Needs your vote"} <span class="sg-n">${need.length}</span></h3>${need.map((s) => card(plan, s, solo)).join("")}`;
+      // No count here: the sheet's title ("To decide · 2") already says how many (UX audit 9).
+      if (need.length) html += `<h3 class="sg-h" data-testid="decide-need-h">${org ? "Needs your decision" : "Needs your vote"}</h3>${need.map((s) => card(plan, s, solo)).join("")}`;
       // Mine right after what needs me: where each stands is what an author opens this for.
       if (yours.length) html += yoursHTML(plan, yours, solo);
       if (rest.length) html += `<h3 class="sg-h">${need.length ? "Waiting for others" : "You've voted on everything"} <span class="sg-n muted">${rest.length}</span></h3><p class="s-muted sg-sub">${esc(organizerNames(plan))} will accept or skip these.</p>${rest.map((s) => card(plan, s, solo)).join("")}`;
@@ -348,7 +350,7 @@
     isVersion,
     root: (plan) => G().rootOf(plan),
     family: (plan) => G().family(plan),
-    /** "Try another version": copy the trip (as a version of its main trip), switch to it. */
+    /** "Make a private version to try changes": copy the trip (as a version of its main trip), switch to it. */
     create(planId) {
       const src = S.get(planId); if (!src) return null;
       const v = G().createVariant(planId);
@@ -491,7 +493,7 @@
     const G_ = G(), root = G_.rootOf(plan), fam = G_.family(plan);
     if (fam.length < 2) {
       const can = !App.readOnly?.(plan);
-      el.innerHTML = `<div class="sg-done"><div class="sg-done-emoji">🔀</div><h3>Only one version</h3><p class="s-muted">${can ? "Want to try a different route or schedule without changing the trip? Make your own version and compare." : "People on the trip can make their own version to try changes."}</p>${can ? `<button class="s-btn primary" data-act="new">Try another version</button>` : ""}</div>`;
+      el.innerHTML = `<div class="sg-done"><div class="sg-done-emoji">🔀</div><h3>Only one version</h3><p class="s-muted">${can ? "Want to try a different route or schedule without changing the trip? Make your own version and compare." : "People on the trip can make their own version to try changes."}</p>${can ? `<button class="s-btn primary" data-act="new">Make a private version to try changes</button>` : ""}</div>`;
       $("[data-act=new]", el)?.addEventListener("click", () => App.sheets.open("version-new"));
       return;
     }

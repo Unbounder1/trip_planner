@@ -1,7 +1,7 @@
 /* Tripboard (simple): the trip ⋯ menu and its sheets.
  *
- *   App.tripMenu.add(...) items: Rename & dates*, Try another version (everyone but viewers: a private copy), Compare versions,
- *                                Before you go, Print, Add to calendar, Copy as text, Export file, Import trip,
+ *   App.tripMenu.add(...) items: Rename & dates*, Make a private version to try changes (everyone but viewers: a private copy), Compare versions,
+ *                                Before you go, Print, Add to calendar, Copy as text, Export file (Import is on Home only),
  *                                Delete trip* | Leave trip (online, not owner)   (* organizers only; travelers suggest changes instead)
  *   Sheets: "trip-settings" (name, start date, currency, delete), "version-new" (confirm a copy), "essentials" (checklist,
  *           phrases, emergency numbers)
@@ -253,6 +253,9 @@
   }
 
   // ───────────── Versions ─────────────
+  /** Says what it does (UX audit 9: "Try another version" didn't): a version only you see ("version", never "copy": audit 5), to try changes in, which you
+   *  can compare with the trip and send as suggestions (docs/PROJECT_CONTEXT.md: Versions). */
+  const VERSION_LABEL = "Make a private version to try changes";
   /** Never forks in one tap: a short confirm sheet first. */
   function tryVersion() { App.sheets.open("version-new"); }
   function createVersion(plan) {
@@ -263,7 +266,7 @@
     App.ui.toast(`You're now in “${v.name}”. The main trip is unchanged.`, { action: { label: "Back to main trip", fn: () => App.router.go("trip", App.group.rootOf(v).id) } });
   }
   App.sheets.register("version-new", {
-    title: "Try another version", width: 420, live: false,
+    title: VERSION_LABEL, width: 420, live: false,
     render(el, args, plan) {
       if (!plan) { el.innerHTML = ""; return; }
       const n = App.group.family(plan).length;
@@ -291,14 +294,13 @@
   const print = () => { App.sheets.close(); App.ui.closePopover?.(); setTimeout(() => window.print(), 50); };
   const M = App.tripMenu;
   M.add({ id: "settings", icon: "✏️", label: "Rename & dates", order: 10, when: isOrg, onClick: () => App.sheets.open("trip-settings") });
-  M.add({ id: "version", icon: "🔀", label: "Try another version", order: 20, when: (plan) => !!plan && !ro(plan), onClick: tryVersion });
+  M.add({ id: "version", icon: "🔀", label: VERSION_LABEL, order: 20, when: (plan) => !!plan && !ro(plan), onClick: tryVersion });
   M.add({ id: "compare", icon: "⚖️", label: "Compare versions", order: 22, when: (plan) => App.group.family(plan).length > 1, onClick: () => App.sheets.open("compare") });
   M.add({ id: "essentials", icon: "🧾", label: "Before you go", order: 30, when: (plan) => !!App.data.essentials && (plan?.stays || []).some((s) => s.dataKey), onClick: () => App.sheets.open("essentials") });
   M.add({ id: "print", icon: "🖨", label: "Print", order: 40, onClick: print });
   M.add({ id: "ics", icon: "📅", label: "Add to calendar", order: 50, onClick: downloadIcs });
   M.add({ id: "text", icon: "📋", label: "Copy as text", order: 60, onClick: copyText });
   M.add({ id: "export", icon: "⤒", label: "Export file", order: 70, onClick: exportFile });
-  M.add({ id: "import", icon: "⤓", label: "Import trip", order: 80, when: (plan) => !App.readOnly?.(plan), onClick: importFile });
   M.add({ id: "delete", icon: "🗑", label: "Delete trip", order: 99, danger: true, when: canDelete, onClick: deleteTrip });
   M.add({ id: "leave", icon: "🚪", label: "Leave trip", order: 99, danger: true, when: canLeave, onClick: deleteTrip });
 

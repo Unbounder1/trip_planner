@@ -50,6 +50,21 @@
   const inTrip = (plan, stay, p) => !!tripStatus(plan, stay, p);
   function placeImg(p) { return p.image || App.data.placeImage(p.name) || null; }
   const priceText = (p) => (p.priceUsd === 0 ? "Free" : p.priceUsd != null ? `~${U.money(p.priceUsd)}` : "");
+  /** The intro's paragraphs without repeats (UX audit 9: two sources both saying "Lisbon is the capital of Portugal",
+   *  glued as "Tagus.Lisbon"): a sentence is dropped when its words are mostly the subtitle's or an earlier sentence's. */
+  const STOP = new Set("a an and the of in on at to is are was were it its this that with for by from as or be has have".split(" "));
+  const words = (t) => new Set(String(t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !STOP.has(w)));
+  /** Most of sentence `a`'s words are already in `b`. */
+  const repeats = (a, b) => { if (a.size < 3 || !b.size) return false; let n = 0; a.forEach((w) => b.has(w) && n++); return n / a.size >= 0.65; };
+  function introParas(summary, tagline) {
+    const seen = tagline ? [words(tagline)] : [];
+    return String(summary || "").split(/\n\s*\n/).map((p) => {
+      // "…the Tagus.Lisbon is…": a missing space between sentences
+      const sents = p.trim().replace(/([a-z\u00e0-\u00ff)][.!?])(?=[A-Z])/g, "$1 ").split(/(?<=[.!?])\s+(?=[A-Z0-9"“(])/);
+      const keep = sents.filter((t) => { const w = words(t), dup = seen.some((x) => repeats(w, x)); seen.push(w); return !dup; });
+      return keep.join(" ").trim();
+    }).filter(Boolean);
+  }
   const firstSentence = (s) => { s = String(s || "").trim(); const m = s.match(/^(.{20,160}?[.!?])(\s|$)/); return m ? m[1] : s.length > 150 ? s.slice(0, 147) + "…" : s; };
 
   // ───────────── add ─────────────
@@ -111,13 +126,13 @@
     const hero = bundledHero || g.image || (g.places || []).map(placeImg).find(Boolean);
     const heroCredit = !bundledHero && g.image ? g.imageCredit : null;
     const know = [...(g.live && g.gettingAround ? [`Getting around: ${firstSentence(g.gettingAround)}`] : []), ...(g.mustKnow || [])];
-    const paras = String(g.summary || "").split(/\n\s*\n/).filter(Boolean);
+    const paras = introParas(g.summary, g.tagline);
     const places = (g.places || []).filter((p) => p.category !== "transit");
     const food = g.food || [];
     el.innerHTML = `<div class="gd">
       ${heroHtml(hero, stay, g.tagline)}
       ${heroCredit ? `<p class="gd-credit gd-photo-credit" data-testid="guide-photo-credit">${creditHtml(heroCredit)}</p>` : ""}
-      <div class="gd-summary ${ui.more ? "open" : ""}">${paras.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+      <div class="gd-summary ${ui.more ? "open" : ""}" data-testid="guide-intro">${paras.map((p) => `<p>${esc(p)}</p>`).join(" ")}</div>
       ${paras.join("").length > 180 ? `<button class="gd-more" data-act="more">${ui.more ? "Less" : "More"}</button>` : ""}
       ${weatherLine(g.weather)}
       ${places.length ? `<h3 class="gd-h">Places <small>${places.length}</small></h3><div class="gd-grid">${places.map((p, i) => card(p, { status: tripStatus(plan, stay, p), i, color: stay.color })).join("")}</div>` : ""}

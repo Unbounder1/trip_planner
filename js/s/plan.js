@@ -126,13 +126,8 @@
       return a.i - b.i;
     }).map((x) => x.r);
   }
-  /** Booking/search links for a leg that has none of its own. */
-  function travelLinks(mode, a, b, date) {
-    const A = encodeURIComponent(a.name), B = encodeURIComponent(b.name), on = date ? ` on ${date}` : "";
-    if (mode === "flight") return [{ label: "Google Flights", url: `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from ${a.name} to ${b.name}${on}`)}` }, { label: "Rome2rio", url: `https://www.rome2rio.com/map/${A}/${B}` }];
-    if (mode === "train" || mode === "bus" || mode === "ferry") return [{ label: "Rome2rio", url: `https://www.rome2rio.com/map/${A}/${B}` }, { label: "Trip.com", url: `https://www.trip.com/trains/?from=${A}&to=${B}${date ? `&date=${date}` : ""}` }];
-    return [{ label: "Google Maps", url: `https://www.google.com/maps/dir/?api=1&origin=${A}&destination=${B}` }];
-  }
+  /** Booking/search links for a leg, by its mode (js/places.js; the store keeps a leg's links in step with it). */
+  const travelLinks = (mode, a, b, date) => App.places.legLinks(mode, a, b, date);
   /** The site a link goes to ("Trip.com"), from its URL. */
   function siteOf(url) {
     try { const h = new URL(url).hostname.replace(/^www\./, ""); const parts = h.split("."); const d = parts.slice(-2).join("."); return d.charAt(0).toUpperCase() + d.slice(1); } catch (e) { return ""; }
@@ -332,7 +327,9 @@
     const evs = Q.eventsOn(plan, t).filter((e) => e.kind !== "note");
     const now = new Date().getHours() * 60 + new Date().getMinutes();
     const timed = evs.filter((e) => e.start).sort((a, b) => U.toMin(a.start) - U.toMin(b.start));
-    return [...timed.filter((e) => !real || (U.toMin(e.end || e.start) ?? 0) >= now), ...evs.filter((e) => !e.start)][0] || null;
+    const list = [...timed.filter((e) => !real || (U.toMin(e.end || e.start) ?? 0) >= now), ...evs.filter((e) => !e.start)];
+    // "Next" is where you go next: the first of them with a place (one tap to Directions); the rest stay listed.
+    return list.find((e) => directionsUrl(e)) || list[0] || null;
   }
   /** During the trip (or "Preview Day 1"): today's day itself sits at the top, marked Today: its things (with
    *  Directions on the next one), its add box and tonight's hotel. It is the real day, not a copy: the stop below
@@ -351,7 +348,7 @@
     children.push({
       key: "day:" + t, wrap: `<div class="sp-day" data-testid="day" data-date="${t}"></div>`,
       children: [{ key: "h", html: dayHeadHTML(plan, { ...d, today: !pv && d.today }, M, { top: true }) },
-        { key: "items", html: dayItemsHTML(plan, d, M, { next, legs, stay: ts || st }) },
+        { key: "items", html: dayItemsHTML(plan, d, M, { next, legs, stay: ts || st, today: true }) },
         ...(ro ? [] : [{ key: "add", html: addHTML(t) }])],
     });
     if (ts) children.push({ key: "tonight", html: `<div class="sp-tonight" data-testid="tonight"><small class="sp-tonight-l">Tonight</small>${hotelRowHTML(plan, ts, { tonight: true })}</div>` });
@@ -389,6 +386,17 @@
       <span>✓</span><b>Earlier days</b><span class="sp-earlier-n">(${n})</span><small>${open ? "Hide" : `Day 1–${n}`}</small><span class="sp-chev">${open ? "▾" : "▸"}</span></button>`;
   }
 
+  const LEG_MODES = ["flight", "train", "bus", "car"];
+  const MODE_WORD = { train: "Train", flight: "Flight", car: "Car", bus: "Bus", ferry: "Ferry", metro: "Metro", walk: "Walk" };
+  /** The card's second line: compact ends ("LIS → MAD", "Chengdu East → Zhangjiajie West"), or nothing when the title
+   *  already says them. */
+  function endsLine(head, a, b) {
+    const h = head.toLowerCase();
+    if (a.code && b.code) return h.includes(a.code.toLowerCase()) && h.includes(b.code.toLowerCase()) ? "" : `${a.code} → ${b.code}`;
+    const short = (pt) => String(pt.name || "").replace(/\s+(?:(?:railway|rail|train)\s+)?station$/i, "").replace(/\s\([A-Z]{3}\)$/, "").trim();
+    const x = short(a), y = short(b);
+    return x && y && h.includes(x.toLowerCase()) && h.includes(y.toLowerCase()) ? "" : `${x} → ${y}`;
+  }
   function travelHTML(plan, e, M, { next = false, stay = null } = {}) {
     const from = e.from?.name || "", to = e.to?.name || Q.stay(plan, e.stayId)?.name || "";
     const booked = e.status === "booked";
@@ -399,13 +407,15 @@
     const removing = sugs.find((s) => s.type === "remove_event");
     const badges = badgesHTML(plan, e, { booked: false });
     const head = e.title && !/^untitled$/i.test(e.title) ? e.title : from && to ? `${from} → ${to}` : "Travel";
+    const ro = App.readOnly?.(plan);
     return `<div class="sp-travel ${removing ? "gp-removing" : ""}" data-testid="travel-card" data-id="${esc(e.id)}">
       <div class="sp-travel-in" data-testid="item" data-id="${esc(e.id)}" data-act="open-item" tabindex="0">
       <span class="sp-travel-ic">${U.eventIcon(e)}</span>
       <span class="sp-travel-b">
         ${next ? `<small class="sp-next-l" data-testid="next-label">Next</small>` : ""}<b>${esc(head)}</b>
-        ${from && to && !(head.includes(from) && head.includes(to)) ? `<small class="sp-travel-ft">${esc(from)} → ${esc(to)}</small>` : ""}
+        ${from && to ? ((ft) => (ft ? `<small class="sp-travel-ft" data-testid="travel-ends" title="${esc(from)} → ${esc(to)}">${esc(ft)}</small>` : ""))(endsLine(head, e.from || { name: from }, e.to || { name: to })) : ""}
         <small>${esc(e.date ? U.fmtDay(e.date) : "No date")} · ${timeTxt ? esc(timeTxt) : booked ? "Booked" : `<span class="sp-unbooked">Not booked yet</span>`}${e.cost ? ` · ${esc(costText(e.cost, true))}` : ""}</small>
+        ${ro || removing ? "" : `<span class="sp-legmodes" role="group" aria-label="How">${LEG_MODES.map((m) => `<button type="button" class="${e.mode === m ? "on" : ""}" data-act="leg-mode" data-id="${esc(e.id)}" data-mode="${m}" data-testid="leg-mode" aria-pressed="${e.mode === m}" title="${MODE_WORD[m]}" aria-label="${MODE_WORD[m]}">${U.MODE_ICON[m]}</button>`).join("")}</span>`}
       </span>
         ${badges.length ? `<span class="sp-badges">${badges.join("")}</span>` : ""}
       </span>
@@ -422,12 +432,17 @@
     }
     const thumb = h.images?.[0] || h.image;
     const dir = tonight ? directionsUrl({ lat: h.lat, lng: h.lng, location: h.address || h.name }, s) : null;
+    // Not booked yet: "Booked?" beside the row, one tap (Undo in the toast). Booked: the row itself says so (un-marking
+    // lives in the hotel sheet). View-only links just see the state.
+    const toggle = booked || App.readOnly?.(plan) ? ""
+      : `<button class="sp-hbook" data-act="hotel-booked" data-stay="${esc(s.id)}" data-testid="hotel-booked-toggle" aria-pressed="false" title="Tap once you've booked it">Booked?</button>`;
     return `<div class="sp-hotel-wrap"><button class="sp-hotel chosen" data-act="hotel" data-stay="${esc(s.id)}" data-testid="hotel-row">
         ${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="sp-hotel-ic">🛏</span>`}
-        <span class="sp-hotel-t"><b>${esc(h.name)}</b><small>${tonight && (h.address || h.area) ? esc(h.address || h.area) : hotelPrice(h, s, plan)}</small></span>
-        ${booked ? `<span class="tb-chip green">Booked ✓</span>` : `<span class="tb-chip amber">Not booked</span>`}</button>
+        <span class="sp-hotel-t"><b data-testid="hotel-row-name">${esc(h.name)}</b><small data-testid="hotel-row-sub">${tonight && (h.address || h.area) ? esc(h.address || h.area) : hotelPrice(h, s, plan)}</small></span>
+        ${booked ? `<span class="tb-chip green" data-testid="hotel-booked-state">Booked ✓</span>` : App.readOnly?.(plan) ? `<span class="tb-chip amber">Not booked</span>` : ""}</button>
+      <span class="sp-hotel-acts">${toggle}
       ${booked ? "" : `<a class="sp-book" data-act="link" data-testid="hotel-book" href="${esc(hotelBookUrl(h, s, plan))}" target="_blank" rel="noopener" title="Book ${esc(h.name)}">Book ↗</a>`}
-      ${dir ? `<a class="sp-book" data-act="link" data-testid="tonight-directions" href="${esc(dir)}" target="_blank" rel="noopener">Directions</a>` : ""}</div>`;
+      ${dir ? `<a class="sp-book" data-act="link" data-testid="tonight-directions" href="${esc(dir)}" target="_blank" rel="noopener" title="Directions to ${esc(h.name)}">➤ Directions</a>` : ""}</span></div>`;
   }
 
   function stopHeadHTML(plan, s, g, M, { noHotel = false } = {}) {
@@ -476,31 +491,34 @@
     return badges;
   }
 
-  function itemHTML(plan, e, M, { grouped = false, next = false, stay = null } = {}) {
+  function itemHTML(plan, e, M, { grouped = false, next = false, stay = null, today = false } = {}) {
     const sugs = M.targets[e.id] || [];
     const removing = sugs.find((s) => s.type === "remove_event");
     const remAuthor = removing && G.member(plan, removing.authorId);
     const img = eventImage(plan, e);
     const badges = badgesHTML(plan, e);
     const place = e.location && norm(e.location) !== norm(e.title) ? e.location : "";
+    // Today: every thing with a place gets a one-tap ➤ (the next one has the big Directions button)
+    const go = today && !next ? directionsUrl(e, stay) : null;
     return `<div class="sp-item ${removing ? "gp-removing" : ""} ${next ? "is-next" : ""} k-${esc(e.kind)}" data-testid="item" data-id="${esc(e.id)}" data-act="open-item" tabindex="0">
       <span class="sp-time">${e.start ? `${esc(U.fmtTime(e.start))}${e.end ? `<small>${esc(U.fmtTime(e.end))}</small>` : ""}` : grouped ? "" : `<span class="any">Any time</span>`}</span>
       <span class="sp-ic">${U.eventIcon(e)}</span>
       <span class="sp-body">${next ? `<small class="sp-next-l" data-testid="next-label">Next</small>` : ""}<b>${esc(e.title)}</b>${place ? `<small>${esc(place)}</small>` : ""}${badges.length ? `<span class="sp-badges">${badges.join("")}</span>` : ""}</span>
       ${remAuthor ? `<span class="sp-rem-av" title="${esc(remAuthor.name)} suggests removing this">${G.avatar(remAuthor, 20)}</span>` : ""}
       ${e.cost ? `<span class="sp-cost">${esc(costText(e.cost, true))}</span>` : ""}
-      ${img && !next ? `<img class="sp-thumb" src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+      ${img && !next && !go ? `<img class="sp-thumb" src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+      ${go ? `<a class="sp-go" data-act="link" data-testid="item-go" href="${esc(go)}" target="_blank" rel="noopener" title="Directions to ${esc(e.title)}" aria-label="Directions to ${esc(e.title)}">➤</a>` : ""}
       ${next ? nextActHTML(plan, e, stay) : ""}
     </div>${sugs.map((s) => proposalHTML(plan, s)).join("")}`;
   }
 
   /** opts (today's day only): next = the next thing (gets Directions), legs = travel between stops that day. */
-  function dayItemsHTML(plan, d, M, { next = null, legs = [], stay = null } = {}) {
+  function dayItemsHTML(plan, d, M, { next = null, legs = [], stay = null, today = false } = {}) {
     const legHTML = legs.map((e) => travelHTML(plan, e, M, { next: next?.id === e.id, stay })).join("");
     if (!d.rows.length) return `<div class="sp-items">${legHTML || `<p class="sp-day-empty">Nothing planned yet.</p>`}</div>`;
     // Untimed activities come first (sortRows); when the day also has timed ones they sit under one small "Any time" label.
     const untimed = d.rows.filter((r) => !r.ev?.start).length, grouped = untimed > 0 && untimed < d.rows.length;
-    const row = (r) => (r.kind === "ghost" ? proposalHTML(plan, r.s, { open: true, inDay: true }) : itemHTML(plan, r.ev, M, { grouped: grouped && !r.ev?.start, next: !!next && next.id === r.ev.id, stay }));
+    const row = (r) => (r.kind === "ghost" ? proposalHTML(plan, r.s, { open: true, inDay: true }) : itemHTML(plan, r.ev, M, { grouped: grouped && !r.ev?.start, next: !!next && next.id === r.ev.id, stay, today }));
     return `<div class="sp-items">${legHTML}${grouped ? `<p class="sp-any-h" data-testid="any-time-label">Any time</p>${d.rows.slice(0, untimed).map(row).join("")}<div class="sp-any-end" aria-hidden="true"></div>${d.rows.slice(untimed).map(row).join("")}` : d.rows.map(row).join("")}</div>`;
   }
   const addHTML = (iso, d) => iso
@@ -866,7 +884,7 @@
     const act = el.dataset.act, plan = App.store.active();
     if (act === "link") return; // let the browser open it
     // View only: nothing here may change the trip (the editing controls aren't drawn; this is the backstop).
-    if (App.readOnly?.(plan) && ["vote", "accept", "decline", "add-stop", "stop-edit", "nights", "set-dates", "stop-menu", "idea-move", "day-menu", "hotel", "add-place"].includes(act)) return;
+    if (App.readOnly?.(plan) && ["vote", "accept", "decline", "add-stop", "stop-edit", "nights", "set-dates", "stop-menu", "idea-move", "day-menu", "hotel", "add-place", "leg-mode", "hotel-booked"].includes(act)) return;
     if (["vote", "accept", "decline"].includes(act)) { e.stopPropagation(); proposalAction(act, el); return; }
     switch (act) {
       case "open-item": App.sheets.open("item", { id: el.dataset.id }); App.emit("select:item", { id: el.dataset.id, source: "plan" }); break;
@@ -893,6 +911,26 @@
       case "set-dates": App.sheets.open("trip-settings"); break;
       case "stop-menu": e.stopPropagation(); stopMenu(el, el.dataset.stay); break;
       case "idea-move": ideaMove(el, el.dataset.id); break;
+      case "leg-mode": {
+        // One tap: the ends move to airports/stations, an app-written title and the booking links follow (js/places.js)
+        const ev = plan.events.find((x) => x.id === el.dataset.id), m = el.dataset.mode;
+        if (!ev || ev.mode === m) break;
+        App.store.updateEvent(plan.id, ev.id, { mode: m }, "change mode");
+        if (!G.suggestMode(plan.id)) App.undoToast(`${MODE_WORD[m]}: ${App.store.active().events.find((x) => x.id === ev.id)?.title || ev.title}`);
+        App.emit("select:item", { id: ev.id, source: "plan" });
+        break;
+      }
+      case "hotel-booked": {
+        const st = Q.stay(plan, el.dataset.stay); if (!st?.hotel) break;
+        const was = !!(st.hotel.booked || st.hotelBooked || st.booked || st.hotel.status === "booked");
+        App.store.update(plan.id, (p) => {
+          const s = p.stays.find((x) => x.id === st.id); if (!s?.hotel) return;
+          s.hotel.booked = !was;
+          if (was) { delete s.hotelBooked; delete s.booked; if (s.hotel.status === "booked") delete s.hotel.status; }
+        }, was ? "mark hotel not booked" : "mark hotel booked");
+        App.undoToast(was ? `${st.hotel.name}: not booked` : `${st.hotel.name}: booked ✓`);
+        break;
+      }
     }
   }
   function onKey(e) {

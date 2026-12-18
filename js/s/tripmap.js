@@ -90,9 +90,30 @@
     Q.intercity(plan).forEach((e) => [e.from, e.to].forEach((p) => {
       if (!has(p) || (p.kind !== "airport" && p.kind !== "station")) return;
       const k = `${(+p.lat).toFixed(3)},${(+p.lng).toFixed(3)}`;
-      if (!seen.has(k)) seen.set(k, pt([p.lng, p.lat], { id: e.id, kind: p.kind, name: p.name, code: p.code || "" }));
+      const off = portOff[k] || [0, 0];
+      if (!seen.has(k)) seen.set(k, pt([p.lng, p.lat], { id: e.id, kind: p.kind, name: p.name, code: p.code || "", key: k, off, toff: [off[0] / 11, off[1] / 11 + 1.2] }));
     }));
     return fc([...seen.values()]);
+  }
+  /** Badges that would sit under a stop pin on screen are nudged just outside it (px, set after each move). */
+  let portOff = {};
+  function nudgePorts() {
+    if (!ready || !map || hm) return;
+    const pins = stays().map((s) => map.project([s.lng, s.lat]));
+    const next = {};
+    portsData().features.forEach((f) => {
+      const k = f.properties.key, q = map.project(f.geometry.coordinates);
+      let best = null;
+      pins.forEach((p) => { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < 30 && (!best || d < best.d)) best = { p, d }; });
+      if (!best) return;
+      // Away from the pin's center (up and to the right when they coincide), to 30 px from it
+      let dx = q.x - best.p.x, dy = q.y - best.p.y, n = Math.hypot(dx, dy);
+      if (n < 1) { dx = 0.75; dy = -0.66; n = 1; }
+      next[k] = [Math.round((dx / n) * 30 - dx), Math.round((dy / n) * 30 - dy)];
+    });
+    if (JSON.stringify(next) === JSON.stringify(portOff)) return;
+    portOff = next;
+    map.getSource("ports")?.setData(portsData());
   }
   function actsData() {
     if (!plan) return fc([]);
@@ -215,10 +236,10 @@
     // Airports / stations at the legs' ends
     map.addLayer({ id: "ports", type: "symbol", source: "ports", minzoom: 3.5, layout: {
       "icon-image": ["case", ["==", ["get", "kind"], "airport"], "tm-airport", "tm-station"], "icon-allow-overlap": true,
-      "icon-size": ["interpolate", ["linear"], ["zoom"], 4, 0.75, 10, 1],
+      "icon-size": ["interpolate", ["linear"], ["zoom"], 4, 0.75, 10, 1], "icon-offset": ["get", "off"],
     } });
     map.addLayer({ id: "ports-label", type: "symbol", source: "ports", minzoom: 10, layout: {
-      "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-offset": [0, 1.2], "text-anchor": "top", "text-optional": true, "text-max-width": 10,
+      "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-offset": ["get", "toff"], "text-anchor": "top", "text-optional": true, "text-max-width": 10,
     }, paint: { "text-color": "#3c4043", "text-halo-color": "#fff", "text-halo-width": 1.8 } });
     // Day path
     map.addLayer({ id: "daypath", type: "line", source: "daypath", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ["get", "color"], "line-width": 3, "line-opacity": 0.55, "line-dasharray": [1, 1.6] } });
@@ -330,6 +351,7 @@
     map.on("moveend", () => { if (hm && userMove && hotelCb) hotelCb(bounds()); userMove = false; });
     map.on("zoom", () => host?.classList.toggle("tm-close", map.getZoom() >= 10.5));
     map.on("moveend", declutter);
+    map.on("moveend", nudgePorts);
     ["dragstart", "zoomstart"].forEach((ev) => map.on(ev, (e) => { if (e.originalEvent) autoView = false; }));
   }
 
@@ -405,6 +427,7 @@
     Object.entries(d).forEach(([k, v]) => { map.getSource(k).setData(v); counts[k] = v.features.length; });
     buildStopMarkers();
     buildSugMarkers();
+    nudgePorts();
     setHover(hoverId);
     host?.classList.toggle("tm-hasday", !!day);
   }
@@ -468,6 +491,19 @@
     if (coords.length) { fitted = true; fitCoords(coords, { maxZoom: 13.5 }); }
   }
   const whenReady = (fn) => { if (ready) fn(); else pendingFocus = fn; };
+  /** A leg (intercity travel): show both of its ends. onlyIfHidden: leave the camera alone when both are on screen. */
+  function fitLeg(id, { onlyIfHidden = false } = {}) {
+    const e = plan?.events.find((x) => x.id === id);
+    if (!map || hm || !e?.intercity || !has(e.from) || !has(e.to)) return false;
+    const a = [e.from.lng, e.from.lat], b = unwrap(a, [e.to.lng, e.to.lat]);
+    if (onlyIfHidden) { const bb = map.getBounds(); if (bb.contains(a) && bb.contains(b)) return true; }
+    autoView = false; fitted = true;
+    fitCoords([a, b], { maxZoom: 12 });
+    return true;
+  }
+  const isLeg = (id) => !!plan?.events.some((x) => x.id === id && x.intercity && has(x.from) && has(x.to));
+  let legHover = null;
+  const hoverLeg = U.debounce(() => { if (legHover && legHover === hoverId && ready) fitLeg(legHover, { onlyIfHidden: true }); }, 380);
 
   // ───────────── hotel mode ─────────────
   const bounds = () => { const b = map.getBounds(); return { w: b.getWest(), s: b.getSouth(), e: b.getEast(), n: b.getNorth() }; };
@@ -584,6 +620,15 @@
     },
     /** For tests: the route lines and airport/station badges as GeoJSON. */
     sources: () => ({ routes: routesData(), ports: portsData() }),
+    /** For tests: airport/station badges and stop pins on the page (badge positions include their nudge). */
+    portsOnScreen() {
+      if (!ready) return { ports: [], stops: [] };
+      const r = map.getCanvas().getBoundingClientRect();
+      const ports = portsData().features.map((f) => { const p = map.project(f.geometry.coordinates), o = f.properties.off || [0, 0]; return { name: f.properties.name, x: r.left + p.x + o[0], y: r.top + p.y + o[1] }; });
+      const stops = stopMarkers.map((m) => { const b = m.getElement().querySelector(".tm-stop-pin").getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width }; });
+      return { ports, stops, bounds: map.getBounds().toArray() };
+    },
+    fitLeg: (id) => whenReady(() => fitLeg(id)),
     /** For tests: what's on the map right now. */
     debug: () => ({ ready, day, autoView, hoverId, stops: stopMarkers.length, sugs: sugMarkers.length, zoom: map?.getZoom(), center: map?.getCenter(), moving: !!map?.isMoving?.(),
       dayPins: day ? dayItems(day).length : 0, ...counts,
@@ -595,6 +640,8 @@
   };
 
   App.on("select:day", ({ iso } = {}) => { if (!plan) return; App.tripmap.focus({ day: iso || null }); });
-  App.on("hover:item", (d) => setHover(d?.id || null));
+  App.on("hover:item", (d) => { setHover(d?.id || null); legHover = d?.id && isLeg(d.id) ? d.id : null; if (legHover) hoverLeg(); });
+  // Opening a leg (its card, its quick mode switch) shows both ends: where you leave from and where you land.
+  App.on("select:item", (d) => { if (plan && d?.id && isLeg(d.id)) whenReady(() => fitLeg(d.id)); });
   App.on("select:stay", (d) => { if (!plan || !d?.id || d.fromMap) return; whenReady(() => fitStay(d.id)); });
 })();

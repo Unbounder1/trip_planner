@@ -115,21 +115,14 @@ def test_d5_comment_on_proposal(desktop, user):
 
 
 def test_d2_approval_setting_in_people_sheet(desktop, user):
-    """D2: People sheet has the one approval switch ("Travelers' changes need my approval"); default = on."""
+    """D2: the approval switch ("Travelers' changes need my approval", default on) is an online setting; in local mode
+    (audit 9) the People sheet just lists the travelers costs split between, with no switch or role dropdowns.
+    The switch online: tests/test_audit9_words.py::test_people_sheet_online_approval_switch."""
     open_example(desktop)
     user.click(tid(desktop, "invite-btn"))
     s = sheet(desktop)
-    setting = tid(desktop, "approval-setting")
-    expect(setting).to_be_visible()
-    expect(setting).to_contain_text(re.compile(r"approv", re.I)) if setting.evaluate("e => e.tagName") != "SELECT" else None
     assert (plan_json(desktop).get("approval") or "organizers") == "organizers"
-    # switch approval off (audit 2: one switch "Travelers' changes need my approval", on by default)
-    sw = setting.get_by_role("switch")
-    expect(sw).to_be_checked()
-    user.click(setting)
-    desktop.wait_for_function("() => App.store.active().approval === 'everyone'", timeout=3000)
-    # people listed with roles
-    expect(s).to_contain_text("Organizer")
+    expect(tid(desktop, "approval-setting")).to_have_count(0)
     for name in ["Alex", "Bea", "Chen", "Dana", "Eli"]:
         expect(s).to_contain_text(name)
 
@@ -200,7 +193,7 @@ def test_d8_make_copy_and_compare(desktop, user):
     """D8: ⋯ → 'Make a copy to try something' → change → Compare → 'Use this version'."""
     open_example(desktop)
     user.click(tid(desktop, "trip-menu"))
-    user.click(menu_item(desktop, r"copy|try (a )?different|another version"))
+    user.click(menu_item(desktop, r"private version|try (a )?different|another version"))
     user.click(tid(desktop, "version-create"))  # audit 2: a short confirm sheet, never a one-tap fork
     expect(tid(desktop, "trip")).to_be_visible()
     desktop.wait_for_function("() => App.store.active()?.id !== 'china-2026'", timeout=4000)

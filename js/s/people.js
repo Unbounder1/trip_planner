@@ -28,7 +28,8 @@
     return plan && G().approval(plan) === "everyone" ? "Traveler (edits & votes)" : "Traveler (suggests & votes)";
   }
   const roleOptions = (cur, plan) => ["editor", "viewer"].map((v) => `<option value="${v}" ${cur === v ? "selected" : ""}>${roleLabel(v, plan)}</option>`).join("");
-  /** One line under the link. What approval means is said once, by the approval switch (or sentence) below. */
+  /** One line under "Create link" (servers without reusable invites). With the ready link (normal online case) there is
+   *  no such line: the role dropdown says what invited people can do and the approval switch says the rest (UX audit 9). */
   function linkHelp(plan, role) {
     if (role === "viewer") return "People who open it can see the trip, but not change it or vote.";
     return "People who open it can suggest changes and vote.";
@@ -75,7 +76,6 @@
       ${c.code ? `<div class="pp-code"><span><span class="s-muted">Or share this code:</span> <b data-testid="join-code">${esc(c.code)}</b></span>
         <button class="s-btn sm" data-act="copy-code">Copy code</button>
         <small class="s-muted">Friends tap <b>Join a trip</b> on their Home screen and type it in.</small></div>` : ""}
-      <p class="s-muted pp-small" data-testid="invite-help">${esc(linkHelp(plan, ui.linkRole))}</p>
       ${c.err ? `<p class="pp-err">${esc(c.err)} <button class="s-btn sm" data-act="retry-link">Try again</button></p>` : ""}
     </section>`;
   }
@@ -150,12 +150,20 @@
     }
     const orgCount = ms.filter((m) => m.role === "organizer").length;
     const approval = G_.approval(plan);
+    // Local mode (no server): nobody can join a device-only trip, so roles, "Not joined yet" and approval mean nothing;
+    // the list is just the names costs are split between (UX audit 9).
+    const local = !online();
     let rows = ms.map((m) => {
       const isMe = m.id === me, role = roleLabel(m.role === "organizer" ? "organizer" : "editor", plan);
       const lastOrg = m.role === "organizer" && orgCount <= 1;
+      // "You" under a name that already says "You"/"Me" would read "You / You".
+      const youTag = isMe && !/^(you|me)$/i.test(String(m.name || "").trim()) ? `<small>You</small>` : "";
+      if (local) {
+        return `<li class="pp-row" data-testid="person" data-member="${esc(m.id)}">${G_.avatar(m, 36)}<span class="pp-name"><b>${esc(m.name)}</b>${youTag}</span>${org && !isMe ? `<button class="s-icon" data-remove="${esc(m.id)}" aria-label="Remove ${esc(m.name)}" title="Remove from trip" ${lastOrg ? "disabled" : ""}>✕</button>` : ""}</li>`;
+      }
       const controls = org && !isMe ? `<select data-role="${esc(m.id)}" aria-label="${esc(m.name)}'s role"><option value="organizer" ${m.role === "organizer" ? "selected" : ""}>${roleLabel("organizer", plan)}</option><option value="member" ${m.role !== "organizer" ? "selected" : ""}>${roleLabel("editor", plan)}</option></select>
         <button class="s-icon" data-remove="${esc(m.id)}" aria-label="Remove ${esc(m.name)}" title="Remove from trip" ${lastOrg ? "disabled" : ""}>✕</button>` : `<span class="pp-role">${role}</span>`;
-      return `<li class="pp-row" data-testid="person" data-member="${esc(m.id)}">${G_.avatar(m, 36)}<span class="pp-name"><b>${esc(m.name)}</b>${isMe ? `<small>You</small>` : G_.unjoined(m) ? `<small>Not joined yet</small>` : ""}</span>${controls}</li>`;
+      return `<li class="pp-row" data-testid="person" data-member="${esc(m.id)}">${G_.avatar(m, 36)}<span class="pp-name"><b>${esc(m.name)}</b>${isMe ? youTag : G_.unjoined(m) ? `<small>Not joined yet</small>` : ""}</span>${controls}</li>`;
     }).join("");
     let count = ms.length;
     const srv = online() && !!App.sync?.people;
@@ -168,15 +176,15 @@
     el.innerHTML = `<div class="pp">
       ${inviteBlock(plan)}
       <section><h3 class="sg-h">On this trip <span class="sg-n muted">${count}</span></h3><ul class="pp-list">${rows}</ul></section>
-      ${(ms.length > 1 || online()) && org ? `<section class="pp-approval">
+      ${local ? "" : org ? `<section class="pp-approval">
         <label class="pp-switch ${approval === "organizers" ? "on" : ""}" data-testid="approval-setting">
           <span class="pp-switch-t"><b>Travelers' changes need my approval</b>
             <small>${approval === "organizers" ? "On: travelers' changes arrive as suggestions you accept or skip. Votes and “I'm out” are always direct." : "Off: travelers change the trip directly."}</small></span>
           <input type="checkbox" role="switch" name="approval" aria-label="Travelers' changes need approval" ${approval === "organizers" ? "checked" : ""}><span class="sw" aria-hidden="true"></span>
         </label></section>`
-      : ms.length > 1 || online() ? `<section class="pp-approval"><p class="s-muted pp-approval-ro" data-testid="approval-note">${approval === "organizers"
+      : `<section class="pp-approval"><p class="s-muted pp-approval-ro" data-testid="approval-note">${approval === "organizers"
         ? `Travelers' changes go to ${esc(orgNames(plan))} for approval. Votes and “I'm out” are always direct.`
-        : "Approval is off: travelers change the trip directly."}</p></section>` : ""}
+        : "Approval is off: travelers change the trip directly."}</p></section>`}
       ${srv ? `<p class="s-muted pp-small">Your name, emoji and color: tap your avatar at the top right → Profile.</p>` : ""}
       ${meM && !srv ? `<section><h3 class="sg-h">Your profile</h3>
         <form class="pp-me" data-testid="profile">

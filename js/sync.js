@@ -272,7 +272,14 @@
       netOk();
       const newId = r.plan.id;
       let doc = r.plan;
-      if (m.seq !== seq0) doc = { ...U.clone(S.get(id) || r.plan), id: newId, members: r.plan.members };   // keep edits made meanwhile
+      if (m.seq !== seq0) {
+        // Keep edits made while the upload was in flight, including people added meanwhile: take the server's view of
+        // members it knows (account links, roles) and keep local-only members, instead of replacing the whole list.
+        const local = U.clone(S.get(id) || r.plan), srv = new Map((r.plan.members || []).map((x) => [x.id, x]));
+        const members = (local.members || []).map((x) => (srv.has(x.id) ? { ...x, ...srv.get(x.id) } : x));
+        (r.plan.members || []).forEach((x) => { if (!members.some((y) => y.id === x.id)) members.push(x); });
+        doc = { ...local, id: newId, members };
+      }
       if (newId !== id) moveId(id, newId);
       const nm = meta(newId);
       Object.assign(nm, { onServer: true, v: r.version, role: "owner", dirty: m.seq !== seq0 });

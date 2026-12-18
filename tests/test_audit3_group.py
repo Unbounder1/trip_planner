@@ -43,7 +43,7 @@ def test_traveler_makes_a_private_version_and_stays_themselves(desktop, user):
     me_as(desktop, "Bea")  # setup: I'm a traveler
     root_before = desktop.evaluate("() => JSON.stringify(App.store.get('china-2026'))")
     user.click(tid(desktop, "trip-menu"))
-    user.click(menu_item(desktop, r"another version"))
+    user.click(menu_item(desktop, r"private version"))
     s = sheet(desktop)
     expect(s).to_contain_text("Make your own version to try changes without touching the main trip?")
     expect(tid(desktop, "version-private")).to_contain_text("Only you can see your version")
@@ -86,7 +86,7 @@ def test_deleting_my_version_is_calm_and_has_no_false_error(desktop, user):
     open_example(desktop)
     me_as(desktop, "Bea")
     user.click(tid(desktop, "trip-menu"))
-    user.click(menu_item(desktop, r"another version"))
+    user.click(menu_item(desktop, r"private version"))
     user.click(tid(desktop, "version-create"))
     desktop.wait_for_function("() => App.store.active()?.variantOf === 'china-2026'", timeout=4000)
     vid = plan_json(desktop)["id"]
@@ -200,9 +200,9 @@ def test_online_member_version_is_private_and_keeps_identity(server, new_page):
     expect(maya.get_by_test_id("plan").get_by_test_id("proposal").filter(has_text="Fado night")).to_be_visible(timeout=8000)
     root_id = plan_json(sam)["id"]
     labels = _menu_labels(sam, su)
-    assert re.search(r"another version", labels), labels
+    assert re.search(r"private version", labels), labels
     su.click(tid(sam, "trip-menu"))
-    su.click(menu_item(sam, r"another version"))
+    su.click(menu_item(sam, r"private version"))
     expect(tid(sam, "version-private")).to_be_visible()
     shot(sam, "version_confirm_mobile")
     su.click(tid(sam, "version-create"))

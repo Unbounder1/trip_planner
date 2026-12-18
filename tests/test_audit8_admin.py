@@ -3,9 +3,9 @@
 - /admin on a fresh server (ADMIN_EMAILS set, no account yet, sign-ups invite-only) offers "Create your admin account"
   right on the sign-in card; a wrong password for a non-admin says how admins are set.
 - Every admin page has a status strip: "Live hotel prices: On (LiteAPI)" / "Off: set LITEAPI_KEY or SERPAPI_KEY and
-  restart" and "Guides & photos: On (...)".
-- The Server tab's Configuration card lists the live price providers and marks Amadeus as closed to new users; the
-  hotel stats say "with a stored USD price"; the guide card is called "Guides & photos".
+  restart" and "Guides: On (...)" (audit 9: "Guides", the app's word).
+- The Server tab's Configuration card lists the live price providers; Amadeus (closed to new users) only shows when it is
+  already configured (audit 9); the hotel stats say "with a stored USD price"; the guide card is called "Guides".
 - /api/me has isAdmin (the trip app uses it for an "Admin" link).
 Each test runs its own Tripboard server (no real network: Overpass points at a dead local port, on-demand OSM is off).
 """
@@ -105,8 +105,8 @@ def test_fresh_server_create_admin_account_and_status_strip(new_page):
         guides = page.get_by_test_id("status-guides")
         expect(live).to_have_text("Live hotel prices: Off: set LITEAPI_KEY or SERPAPI_KEY and restart")
         expect(live).to_have_class(re.compile(r"\boff\b"))
-        expect(guides).to_have_text(re.compile(r"^Guides & photos: On \(Wikivoyage, Wikipedia, OpenStreetMap"))
-        expect(page.locator("#providers")).to_contain_text("Amadeus (closed to new users)")
+        expect(guides).to_have_text(re.compile(r"^Guides: On \(Wikivoyage, Wikipedia, OpenStreetMap"))
+        expect(page.locator("#providers")).not_to_contain_text("Amadeus")  # audit 9: hidden unless configured
 
         # ... and on every other page; it links to the Server tab
         for view in ("jobs", "scripts", "users"):
@@ -120,10 +120,10 @@ def test_fresh_server_create_admin_account_and_status_strip(new_page):
         expect(cfg).to_contain_text("Live prices: LiteAPI")
         expect(cfg).to_contain_text("not configured (LITEAPI_KEY)")
         expect(cfg).to_contain_text("Live prices: Google Hotels (SerpApi)")
-        expect(cfg).to_contain_text("closed to new users")
+        expect(cfg).not_to_contain_text("Amadeus")
         expect(page.locator("#server-kpis")).to_contain_text("with a stored USD price")
         expect(page.get_by_test_id("hotel-price-stats")).to_contain_text("From live price lookups")
-        expect(page.locator("#h-guides")).to_have_text("Guides & photos")
+        expect(page.locator("#h-guides")).to_have_text("Guides")
 
         me = page.request.get(base + "/api/me").json()["user"]
         assert me["isAdmin"] is True

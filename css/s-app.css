@@ -162,3 +162,7 @@ body.s-resizing .s-sheet { transition: none; }
 .sh-join-err { color: var(--red); font-size: 13px; margin: 8px 0 0; }
 .sh-join .tb-input { text-transform: uppercase; letter-spacing: .06em; }
 .sh-join .tb-input::placeholder { text-transform: none; letter-spacing: normal; }
+
+/* Home: "Import a trip file" for phones (the header's Import is desktop only; the trip ⋯ menu has none) */
+.sh-import-foot { display: none; margin: 18px 0 8px; text-align: center; }
+@media (max-width: 600px) { .sh-import-foot { display: block; } }

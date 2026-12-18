@@ -224,3 +224,17 @@
   .s-trip:not(.map-open) .s-map-pane .maplibregl-ctrl { display: none !important; }
   .tm-host .maplibregl-ctrl-attrib.maplibregl-compact { min-height: 24px; }
 }
+
+/* Hotel "Add your own hotel": price per night or total for the stay (UX audit 9) */
+.ht-add-price { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500; }
+.ht-add-price .ht-money { flex-wrap: wrap; }
+.ht-add-per { height: 42px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg); font: inherit; font-size: 13px; padding: 0 8px; max-width: 100%; }
+.ht-live > span:last-child { min-width: 0; }
+
+/* Stop pins (where you sleep) are rounded squares with a dark ring, so they never read as the day's numbered
+   activity pins (circles), on the phone especially. A small tail points at the stop. */
+.tm-stop-pin { border-radius: 10px; box-shadow: 0 0 0 1.5px rgba(32,33,36,.55), 0 2px 6px rgba(0,0,0,.35); position: relative; }
+.tm-stop-pin::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 8px; height: 8px; background: var(--c); border-right: 3px solid #fff; border-bottom: 3px solid #fff; transform: translateX(-50%) rotate(45deg); border-bottom-right-radius: 2px; z-index: -1; }
+.tm-close .tm-stop-pin { border-radius: 7px; }
+.tm-close .tm-stop-pin::after { display: none; }
+.tm-stop-name { top: 40px; }

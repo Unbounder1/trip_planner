@@ -6,11 +6,11 @@
  *   - chosen hotel on top (photo, price per night per room, "Total for 2 rooms · 2 nights: $720", Booked toggle,
  *     booking links, Change)
  *   - options: bundled research (App.data.hotelsFor) + server hotels near the stop (online only): first live prices for
- *     the stop's dates (/api/hotels/live, "Live prices for your dates · updated N min ago", provider in a tooltip, plus
- *     "Price for your dates · taxes and fees may differ on the booking site"), with /api/hotels?bbox= in parallel;
+ *     the stop's dates (/api/hotels/live, "Live prices for your dates · updated N min ago · taxes may differ on the booking site", one line,
+ *     provider in a tooltip), with /api/hotels?bbox= in parallel;
  *     merged and deduped by name (a live price replaces an older bundled one); two controls only: sort (Price / Rating / Closest) and max price per night
  *   - no list for the city: no sort/filter, just "Search on Booking.com" / "Google Hotels" (dates + guests filled in)
- *     and "＋ Add the hotel you booked": ONE field with place search (picking a place fills the name) + optional price
+ *     and "＋ Add your own hotel": ONE field with place search (picking a place fills the name) + optional price
  * Prices: `pn` = per room per night, `total` = per room for the whole stay (what js/budget.js expects).
  * Totals come from App.costs.hotelStay so this sheet and the Costs sheet always agree.
  * "Booked" is stored as stay.hotel.booked (cleared when another hotel is chosen).
@@ -111,7 +111,7 @@
       done();
     });
   }
-  /** "Live prices for your dates · updated 5 min ago" + what the price means. The provider's name is only a tooltip
+  /** "Live prices for your dates · updated 5 min ago · taxes may differ on the booking site". The provider's name is only a tooltip
    *  (travelers don't know what "LiteAPI" is). `one`: the chosen hotel's own price. */
   function liveNote(stay, { one = false } = {}) {
     const m = live[stay.id]?.meta;
@@ -119,8 +119,8 @@
     const t = Date.parse(m.cachedAt || ""), mins = isFinite(t) ? Math.max(0, Math.round((Date.now() - t) / 60000)) : null;
     const when = mins == null ? "" : mins < 1 ? " · updated just now" : mins < 120 ? ` · updated ${mins} min ago` : ` · updated ${Math.round(mins / 60)} h ago`;
     const who = m.providerName || m.provider;
-    return `<div class="ht-live-box"><p class="ht-live" data-testid="hotel-live-note"${who ? ` title="${esc(`Prices from ${who}`)}"` : ""}><span class="ht-live-dot" aria-hidden="true"></span>${one ? "Live price" : "Live prices"} for your dates${esc(when)}</p>
-      <p class="ht-live-cap" data-testid="hotel-price-caption">Price for your dates · taxes and fees may differ on the booking site</p></div>`;
+    // One line (UX audit 9): what it is, how fresh, and that the booking site may add taxes.
+    return `<div class="ht-live-box"><p class="ht-live" data-testid="hotel-live-note"${who ? ` title="${esc(`Prices from ${who}`)}"` : ""}><span class="ht-live-dot" aria-hidden="true"></span><span>${one ? "Live price" : "Live prices"} for your dates${esc(when)} · taxes may differ on the booking site</span></p></div>`;
   }
   /** Is the chosen hotel's price one of the live prices we just got? */
   function chosenIsLive(stay, h) {
@@ -260,16 +260,31 @@
         </div>
       </div></article>`;
   }
-  /** One field: type the hotel's name, pick it from the place search (fills name + map location), optional price. */
-  function addForm(plan, { cancel = true, title = "＋ Add the hotel you booked" } = {}) {
+  /** One field: type the hotel's name, pick it from the place search (fills name + map location), optional price,
+   *  either per night (per room) or the total for the stay from the booking confirmation (converted: total ÷ nights ÷
+   *  rooms, since `pn` is per room per night). One name for the form everywhere: "Add your own hotel". */
+  const ADD_TITLE = "Add your own hotel";
+  function addForm(plan, stay, { cancel = true } = {}) {
     // The trip's currency, never a dollar-scale example ("120" means nothing in a yen trip).
     const sym = App.costs?.symbol?.(plan) || "$", cur = (plan?.currency || "USD").toUpperCase();
+    const n = Q.nights(stay) || 0, r = roomsOf(plan);
+    const stayLabel = `total for the stay (${[plural(n, "night"), r > 1 ? plural(r, "room") : ""].filter(Boolean).join(", ")})`;
     return `<form class="ht-add" data-testid="hotel-add-form">
-      <h4>${esc(title)}</h4>
+      <h4>${ADD_TITLE}</h4>
       <label><span>Hotel</span><div class="ht-ps"><input class="tb-input" name="place" required placeholder="Type the hotel's name and pick it" data-testid="hotel-add-place" aria-label="Hotel name"></div></label>
-      <label><span>Price per night <small class="s-muted">(optional, per room, ${esc(cur)})</small></span><div class="ht-money"><span data-testid="hotel-add-currency">${esc(sym)}</span><input class="tb-input" name="pn" inputmode="decimal" placeholder="per night" data-testid="hotel-add-price" aria-label="Price per night per room in ${esc(cur)}"></div></label>
+      <div class="ht-add-price"><span class="ht-add-lbl">Price <small class="s-muted">(optional, ${esc(cur)})</small></span>
+        <div class="ht-money"><span data-testid="hotel-add-currency">${esc(sym)}</span><input class="tb-input" name="pn" inputmode="decimal" placeholder="per night" data-testid="hotel-add-price" aria-label="Price in ${esc(cur)}">
+        <select name="per" class="ht-add-per" data-testid="hotel-add-per" aria-label="What the price covers"><option value="night">per night, per room</option>${n ? `<option value="stay">${esc(stayLabel)}</option>` : ""}</select></div></div>
       <div class="ht-add-actions">${cancel ? `<button type="button" class="s-btn" data-act="add-cancel">Cancel</button>` : ""}<button type="submit" class="s-btn primary" data-testid="hotel-add-save">Use this hotel</button></div>
     </form>`;
+  }
+  /** The add form's price as per room per night (null when empty). */
+  function addFormPn(form, plan, stay) {
+    const v = parseFloat(String($("[name=pn]", form).value).replace(/[^0-9.]/g, ""));
+    if (isNaN(v)) return null;
+    const n = Q.nights(stay) || 0, r = roomsOf(plan);
+    if ($("[name=per]", form)?.value === "stay" && n) return Math.round((v / n / r) * 100) / 100;
+    return v;
   }
   function roomsHTML(plan, canEdit) {
     const r = roomsOf(plan), t = travelersOf(plan);
@@ -319,7 +334,7 @@
           <span>Find one on a booking site (your dates and ${plural(travelersOf(plan), "guest")} are filled in), then add it here.</span>
           <div class="ht-links">${searchLinks(stay, plan).map(([l, u, t]) => `<a class="s-btn sm" href="${esc(u)}" target="_blank" rel="noopener" data-testid="${t}">${esc(l)} ↗</a>`).join("")}</div>
         </div>
-        ${addForm(plan, { cancel: false })}
+        ${addForm(plan, stay, { cancel: false })}
       ` : ""}
       ${showList && !empty ? `
         <div class="ht-controls">
@@ -327,7 +342,7 @@
           <select class="ht-max" aria-label="Max price per night" data-testid="hotel-max">${MAX_OPTS.map(([v, l]) => `<option value="${v}" ${ui.max === v ? "selected" : ""}>${v ? l.replace("$", App.costs?.symbol?.(plan) || "$") : l}</option>`).join("")}</select>
           ${App.tripmap?.showHotels ? `<label class="ht-follow"><input type="checkbox" data-testid="hotel-follow-map" ${ui.follow ? "checked" : ""}> Search as I move the map</label>` : ""}
         </div>
-        ${ui.adding ? addForm(plan, { title: "Add your own hotel" }) : `<button class="ht-addbtn" data-act="add" data-testid="hotel-add-own">＋ Add your own hotel</button>`}
+        ${ui.adding ? addForm(plan, stay) : `<button class="ht-addbtn" data-act="add" data-testid="hotel-add-own">＋ ${ADD_TITLE}</button>`}
         ${liveNote(stay)}
         <p class="ht-count" data-testid="hotel-count">${area ? `${plural(list.length, "hotel")} in this area · <button class="ht-linkbtn" data-act="show-all" data-testid="hotel-show-all">Show all</button>` : filtered.length === total ? `${total} hotels` : `${filtered.length} of ${total} hotels`}${loading ? " · looking for more nearby…" : ""}</p>
         <div class="ht-list">${shown.map((h) => optionRow(h, stay, plan, chosen?.name)).join("")}</div>
@@ -385,13 +400,14 @@
       // Only places in the stop's area (no "Yeatman Road, Canada" for a hotel in Porto).
       App.ui.placeSearch(placeInput, { near: has(stay) ? { lng: stay.lng, lat: stay.lat, withinKm: 40 } : undefined, onPick: (p) => { place = p; $("[name=pn]", form)?.focus(); } });
       placeInput.addEventListener("input", () => { place = null; });
+      $("[name=per]", form)?.addEventListener("change", (e) => { $("[name=pn]", form).placeholder = e.target.value === "stay" ? "total" : "per night"; });
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const name = placeInput.value.trim();
         if (!name) { placeInput.focus(); return; }
         if (place && place.name !== name) place = null;
-        const pn = parseFloat(String($("[name=pn]", form).value).replace(/[^0-9.]/g, ""));
-        const h = normHotel({ name, pn: isNaN(pn) ? null : pn, lat: place?.lat ?? null, lng: place?.lng ?? null, area: place?.label || null }, stay, "own");
+        const pn = addFormPn(form, plan, stay);
+        const h = normHotel({ name, pn, lat: place?.lat ?? null, lng: place?.lng ?? null, area: place?.label || null }, stay, "own");
         ui.adding = false;
         choose(plan, stay, h);
       });

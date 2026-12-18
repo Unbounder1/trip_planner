@@ -135,6 +135,7 @@ def _new_page(browser, errors: ErrorLog, label: str, **ctx_kw):
     context.add_init_script(INSTRUMENT_JS)
     page = context.new_page()
     page.set_default_timeout(8000)
+    page.set_default_navigation_timeout(20000)  # loading under a busy full run can exceed 8 s; UI waits stay strict
     errors.attach(page, label)
     return context, page
 

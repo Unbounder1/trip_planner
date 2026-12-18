@@ -73,7 +73,7 @@ def test_join_by_code_is_immediate_and_says_the_role(server, new_page):
     code_box = tid(s, "join-code").bounding_box()
     copy_box = s.get_by_role("button", name="Copy code").bounding_box()
     assert copy_box["y"] >= code_box["y"] + code_box["height"] - 1, (code_box, copy_box)
-    expect(tid(s, "invite-help")).not_to_contain_text(re.compile(r"approv", re.I))
+    expect(tid(s, "invite-help")).to_have_count(0)  # audit 9: no sentence repeating the approval switch
     expect(tid(s, "approval-setting")).to_contain_text("Travelers' changes need my approval")
     link = tid(s, "invite-link").input_value()
     # 8. One role vocabulary: the invite dropdown says the same words as the member list
@@ -140,7 +140,11 @@ def test_join_by_code_with_a_real_choice_keeps_the_landing(server, new_page):
     u = User(maya)
     create_trip(u, stops=[("Porto", 2)], start="2027-06-01")
     maya.evaluate("() => App.group.addMember(App.store.active().id, { name: 'Bea' })")
-    _saved(maya)
+    # wait until the SERVER has Bea (status can read 'saved' before the debounced save even starts)
+    maya.wait_for_function("""async () => { const id = App.store.active().id;
+        const r = await fetch('/api/plans/' + id, { credentials: 'same-origin' }); if (!r.ok) return false;
+        const j = await r.json(); const doc = j.doc || j.plan || j;
+        return (doc.members || []).some(m => m.name === 'Bea'); }""", timeout=10000, polling=300)
     code = _join_code(maya, u)
     maya.keyboard.press("Escape")
 
