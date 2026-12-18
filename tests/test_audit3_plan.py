@@ -99,7 +99,9 @@ def test_viewer_reads_activity_card_and_sees_stop_headers(server, maya, new_page
     expect(tid(s, "item-view-cost")).to_contain_text(re.compile(r"[$€]25 per person"))
     expect(tid(s, "item-view-notes")).to_contain_text("Martim Moniz")
     expect(tid(s, "item-directions")).to_have_attribute("href", re.compile(r"google\.com/maps"))
-    expect(tid(s, "item-view-going")).to_contain_text("Maya")
+    # Audit 11: an online trip has no placeholder seats, so Maya is its only traveler: no "Who's going" list
+    # (it shows from two travelers on; the viewer Lee is not one).
+    expect(tid(s, "item-view-going")).to_have_count(0)
     lee.wait_for_timeout(400)  # sheet slide-in
     shot(lee, "viewer_item_390")
     lee.keyboard.press("Escape")

@@ -134,19 +134,31 @@
 
   // ───────────── Suggestions ─────────────
   /** Decisions on my suggestions that I've already been told about ("Maya accepted your suggestion"), kept per trip
-   *  and member in localStorage on their own key, merged on write so two open tabs can't undo each other. */
+   *  and member in localStorage on their own key (a fast cache, merged on write so two open tabs can't undo each
+   *  other) and, on a server trip, on my member in the shared trip (member.seenDecisions, the latest 200), so each
+   *  decision is announced once per account, not once per browser (UX audit 11). */
   const seenKey = (plan, me) => `tb.sugSeen.v2:${plan.id}:${me}`;
   G.seenDecisions = (plan, me = G.meId(plan)) => {
     if (!plan || !me) return new Set();
     let ids = [];
     try { ids = JSON.parse(localStorage.getItem(seenKey(plan, me)) || "[]"); } catch (e) { /* bad data: start over */ }
     const old = (S.prefs().sugSeen || {})[plan.id] || [];        // before v2: one list per trip in the store prefs
-    return new Set([...(Array.isArray(ids) ? ids : []), ...old]);
+    const synced = G.member(plan, me)?.seenDecisions;
+    return new Set([...(Array.isArray(ids) ? ids : []), ...old, ...(Array.isArray(synced) ? synced : [])]);
   };
   G.markDecisionsSeen = (plan, ids, me = G.meId(plan)) => {
     if (!plan || !me || !ids?.length) return;
     const all = [...new Set([...G.seenDecisions(plan, me), ...ids])].slice(-300);
     try { localStorage.setItem(seenKey(plan, me), JSON.stringify(all)); } catch (e) { /* storage full: worst case the toast shows again */ }
+    // The account's copy travels with the trip (sync pushes it like any edit). Not undoable: it isn't a trip change.
+    const m = G.member(plan, me);
+    if (!G.online() || !App.auth?.user || !m || m.viewer || App.sync?.role?.(plan.id) === "viewer") return;
+    const have = new Set(Array.isArray(m.seenDecisions) ? m.seenDecisions : []);
+    if (ids.every((id) => have.has(id))) return;
+    setTimeout(() => S.update(plan.id, (p) => {
+      const x = (p.members || []).find((y) => y.id === me); if (!x) return;
+      x.seenDecisions = [...new Set([...(Array.isArray(x.seenDecisions) ? x.seenDecisions : []), ...ids])].slice(-200);
+    }, "seen", { undoable: false }), 0);
   };
   /** My suggestions someone else accepted or declined that I haven't been told about yet. */
   G.unseenDecisions = (plan, me = G.meId(plan)) => {

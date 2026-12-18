@@ -282,6 +282,11 @@
       const v = fmt(Math.round(mine.total));
       return { mine: true, html: phoneMQ.matches ? `<small class="s-pill-you">You:</small> ${v}` : `${v} <small>your share</small>`, aria: `Your share: ${v}. Open costs` };
     }
+    const planned = +plan.expectedPeople || 0;
+    if (!ro && people.length < planned) {            // friends haven't joined yet: split by the group you planned for
+      const v = fmt(Math.round(m.total / planned));
+      return { html: `${v} <small class="s-pill-pp">per person · ${planned} planned</small>`, aria: `${v} per person for ${planned} planned travelers. Open costs` };
+    }
     if (!ro && people.length <= 1) {                  // just you: the whole trip is your cost
       const t = fmt(Math.round(m.total));
       return { html: `${t} <small class="s-pill-pp">total</small>`, aria: `Trip total: ${t}. Open costs` };
@@ -347,7 +352,7 @@
       <a class="s-back" href="#/" data-testid="back-home" aria-label="All trips">‹ <span>Trips</span></a>
       <div class="s-title">
         <input class="s-name" data-testid="trip-name" value="${esc(plan.name)}" aria-label="Trip name" maxlength="80" ${ro ? "readonly" : ""}>
-        <div class="s-dates">${plan.startDate ? esc(U.fmtRange(plan.startDate, plan.endDate)) : "Dates not set"} · ${people.length} ${people.length === 1 ? "traveler" : "travelers"}</div>
+        <div class="s-dates">${plan.startDate ? esc(U.fmtRange(plan.startDate, plan.endDate)) : "Dates not set"} · ${(+plan.expectedPeople || 0) > people.length ? `${+plan.expectedPeople} travelers · ${people.length} joined` : `${people.length} ${people.length === 1 ? "traveler" : "travelers"}`}</div>
       </div>
       <div class="s-head-actions">
         ${online ? `<span class="s-sync" data-testid="sync"></span>` : ""}

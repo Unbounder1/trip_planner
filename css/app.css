@@ -91,7 +91,7 @@ kbd { font: 11.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; background:
 
 /* ───────── Toast ───────── */
 #tb-toasts { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2000; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
-.tb-toast { display: flex; align-items: center; gap: 16px; background: #323232; color: #fff; padding: 10px 16px; border-radius: 6px; box-shadow: var(--shadow-2); opacity: 0; transform: translateY(12px); transition: all .2s var(--ease); pointer-events: auto; max-width: 92vw; }
+.tb-toast { display: flex; align-items: center; gap: 16px; background: #323232; color: #fff; padding: 10px 16px; border-radius: 6px; box-shadow: var(--shadow-2); opacity: 0; transform: translateY(12px); transition: all .2s var(--ease); pointer-events: auto; max-width: var(--tmax, 92vw); }
 .tb-toast.in { opacity: 1; transform: none; }
 .tb-toast button { border: 0; background: none; color: #8ab4f8; font-weight: 600; cursor: pointer; padding: 4px; }
 

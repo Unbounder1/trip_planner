@@ -129,7 +129,8 @@
     return !!(l?.meta?.live && Array.isArray(l.list) && h?.pn != null && l.list.some((x) => norm(x.name) === norm(h.name)));
   }
 
-  const travelersOf = (plan) => Math.max(1, G()?.members?.(plan)?.length || plan.people || 2);
+  // A new online trip counts the people it was planned for until they have joined (plan.expectedPeople).
+  const travelersOf = (plan) => Math.max(1, G()?.members?.(plan)?.length || plan.people || 2, +plan.expectedPeople || 0);
   /** Rooms the group books (one definition, shared with Costs): one per two travelers, following the group as people
    *  join or leave, until someone sets the number in the hotel sheet (plan.roomsSet). A plan.rooms stored at creation
    *  is only the default of that moment, so it is not used on its own. */
@@ -214,7 +215,7 @@
     const kill = () => { clearTimeout(timer); t.classList.remove("in"); t.removeAttribute("data-testid"); setTimeout(() => t.remove(), 200); };
     $("[data-testid=toast-undo]", t).addEventListener("click", () => { App.store.undo(); kill(); });
     $("[data-testid=toast-book]", t).addEventListener("click", () => setTimeout(kill, 300));
-    host.appendChild(t); requestAnimationFrame(() => t.classList.add("in"));
+    host.appendChild(t); App.ui.placeToasts?.(host); requestAnimationFrame(() => t.classList.add("in"));
     [...host.querySelectorAll(".tb-toast:not(.gone)")].slice(0, -2).forEach((o) => o.remove());
     timer = setTimeout(kill, 9000);
     t.addEventListener("mouseenter", () => clearTimeout(timer));

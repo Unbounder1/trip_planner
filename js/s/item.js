@@ -105,6 +105,15 @@
     return pt;
   }
 
+  /** "➤ Directions to LIS" / "to Lisboa - Oriente" for a leg whose directions lead to its airport or station (the
+   *  departure end the leg's place follows); plain "➤ Directions" otherwise. */
+  function directionsLabel(e) {
+    const pt = e?.kind === "travel" ? [e.from, e.to].find((p) => (p?.kind === "airport" || p?.kind === "station") && p.lat != null
+      && Math.abs((e.lat ?? e.from?.lat) - p.lat) < 0.005 && Math.abs((e.lng ?? e.from?.lng) - p.lng) < 0.005) : null;
+    const name = pt ? (pt.kind === "airport" && pt.code ? pt.code : String(pt.name || "").replace(/\s+(?:(?:railway|rail|train)\s+)?station$/i, "").trim()) : "";
+    return name ? `➤ Directions to ${esc(name)}` : "➤ Directions";
+  }
+
   /** Links worth a button: one per URL (and per label), so a leg never shows two identical "Book ↗". */
   function uniqueLinks(links) {
     const seenU = new Set(), seenL = new Set();
@@ -131,7 +140,7 @@
     el.innerHTML = `<div class="si si-view" data-testid="item-sheet" data-readonly="1">
       <h3 class="si-ghost-title" data-testid="item-view-title">${itemIcon(e)} ${esc(e.title)}</h3>
       <p class="si-when" data-testid="item-view-when">${esc(when)}${e.status === "booked" ? ` <span class="tb-chip green">Booked</span>` : ""}</p>
-      ${dir ? `<a class="s-btn primary si-wide" data-testid="item-directions" href="${esc(dir)}" target="_blank" rel="noopener">➤ Directions</a>`
+      ${dir ? `<a class="s-btn primary si-wide" data-testid="item-directions" href="${esc(dir)}" target="_blank" rel="noopener">${directionsLabel(e)}</a>`
         : !travel && PU().mapSearchUrl(e, st) ? `<a class="s-btn si-wide" data-testid="item-directions" href="${esc(PU().mapSearchUrl(e, st))}" target="_blank" rel="noopener">🔎 Search “${esc(e.title)}” on the map</a>` : ""}
       <dl class="si-ro">
         ${place ? `<dt>${travel ? "Route" : "Place"}</dt><dd data-testid="item-view-place">${esc(place)}</dd>` : ""}
@@ -166,7 +175,7 @@
       ${pending.length ? `<div class="si-pending">${pending.map((s) => PU().proposalHTML(plan, s)).join("")}</div>` : ""}
       <div class="si-title-row"><span class="si-ic">${itemIcon(e)}</span><textarea class="si-title" data-testid="item-title" rows="1" aria-label="Title">${esc(e.title)}</textarea></div>
       <div class="si-actions">
-        ${dir ? `<a class="s-btn primary" data-testid="item-directions" href="${esc(dir)}" target="_blank" rel="noopener">➤ Directions</a>` : `<button class="s-btn" data-testid="item-add-place" title="Directions need a place">📍 Add place</button>`}
+        ${dir ? `<a class="s-btn primary" data-testid="item-directions" href="${esc(dir)}" target="_blank" rel="noopener">${directionsLabel(e)}</a>` : `<button class="s-btn" data-testid="item-add-place" title="Directions need a place">📍 Add place</button>`}
         <label class="si-switch" data-testid="item-booked-wrap"><input type="checkbox" class="si-sw" data-testid="item-booked" ${booked ? "checked" : ""}><span class="si-sw-l">${booked ? "Booked" : "Not booked"}</span></label>
       </div>
       ${e.optional ? `<div class="si-optional">This is a backup option. <button class="sp-link" data-testid="item-make-plan">Make it part of the plan</button></div>` : ""}
@@ -289,6 +298,8 @@
         App.ui.placeSearch(input, {
           near: city?.lat != null ? { lng: city.lng, lat: city.lat, withinKm: 80 } : undefined,
           local: () => endOptions(e.mode, input.value, city),
+          // The list shows what a pick will save: 🚉 for a row saved as a station (same rule as endPoint).
+          iconFor: (r) => (e.mode === "train" && isStation(r) ? "🚉" : null),
           // Picked = done with this field: leave it, so the sheet shows the new end (icon, Directions) at once.
           onPick: (r) => { const pt = endPoint(e.mode, r, city); input.value = pt.name; picked[k] = pt.name; setEnd(k, pt); setTimeout(() => input.blur(), 0); },
         });

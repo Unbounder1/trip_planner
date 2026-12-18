@@ -365,6 +365,9 @@
     const me = { id: "m_me", name: user?.name || "You", color: user?.color || C[0], emoji: user?.emoji || null, role: "organizer" };
     if (user?.id) me.userId = user.id;
     const out = [me];
+    // Signed in (UX audit 11): no "Traveler 2 · not joined yet" seats; friends join with the invite, the People sheet
+    // says how many haven't yet (plan.expectedPeople), and costs split between the people actually on the trip.
+    if (user?.id) return out;
     const rest = C.filter((c) => c !== me.color);
     for (let i = 2; i <= n; i++) out.push({ id: U.uid("m"), name: `Traveler ${i}`, color: rest[(i - 2) % rest.length], emoji: null, role: "member", placeholder: true });
     return out;
@@ -392,7 +395,7 @@
     const names = stops.map((s) => s.name);
     const b = build({ stops, start });
     const currency = currencyFor(stops[0]?.country) || "USD";
-    const plan = S.create({ name: autoName(names), emoji: "🧳", startDate: b.startDate, endDate: b.endDate, people, rooms: Math.max(1, Math.ceil(people / 2)), members: makeMembers(people), currency });
+    const plan = S.create({ name: autoName(names), emoji: "🧳", startDate: b.startDate, endDate: b.endDate, people, rooms: Math.max(1, Math.ceil(people / 2)), members: makeMembers(people), currency, ...(App.auth?.user?.id && people > 1 ? { expectedPeople: people } : {}) });
     S.update(plan.id, (p) => {
       p.stays = b.stays; p.events = b.events;
       p.startDate = b.startDate; p.endDate = b.endDate;

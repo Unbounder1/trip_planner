@@ -46,6 +46,35 @@
   };
 
   // ───────────── Toast ─────────────
+  // Desktop (UX audit 11): a toast must never cover what the person is working on. It goes to the bottom of the pane
+  // they are NOT using (the map when they act in the plan, the plan when they act in a sheet over the map), and moves
+  // up if it would still overlap the control they last clicked or focused. Phones keep the centered bottom toast.
+  let lastTouched = null;
+  document.addEventListener("pointerdown", (e) => { lastTouched = e.target; }, true);
+  document.addEventListener("focusin", (e) => { lastTouched = e.target; }, true);
+  const visibleRect = (el) => { if (!el || !el.isConnected || !el.getClientRects().length) return null; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? r : null; };
+  function placeToasts(host) {
+    host.style.left = host.style.bottom = ""; host.style.removeProperty("--tmax");
+    if (innerWidth <= 900) return;
+    const touched = lastTouched?.isConnected ? lastTouched : document.activeElement !== document.body ? document.activeElement : null;
+    const sheet = visibleRect($(".s-sheet-wrap.in .s-sheet")), map = visibleRect($(".s-map-pane")), plan = visibleRect($(".s-plan-pane"));
+    // A pane's part not covered by an open sheet, as [left, right]
+    const free = (r) => {
+      if (!r) return null;
+      let a = r.left, b = r.right;
+      if (sheet && sheet.left < b && sheet.right > a) { if (sheet.left - a >= b - sheet.right) b = sheet.left; else a = sheet.right; }
+      return b - a >= 320 ? { a, b } : null;
+    };
+    const busy = touched?.closest?.(".s-sheet, .s-plan-pane, .s-map-pane");
+    const regions = [[map, $(".s-map-pane")], [plan, $(".s-plan-pane")]].filter(([r, el]) => el !== busy).map(([r]) => free(r)).filter(Boolean);
+    const reg = regions[0];
+    if (reg) { host.style.left = `${(reg.a + reg.b) / 2}px`; host.style.setProperty("--tmax", `${reg.b - reg.a - 48}px`); }
+    // Still over the control in use (e.g. no free pane)? Lift it above that control.
+    const tr = touched && visibleRect(touched.closest?.("button, a, input, select, textarea, label, [role=button]") || touched);
+    const hr = host.getBoundingClientRect();
+    if (tr && hr.height && tr.left < hr.right && tr.right > hr.left && tr.top < hr.bottom + 8 && tr.bottom > hr.top - 8) host.style.bottom = `${Math.max(24, innerHeight - tr.top + 12)}px`;
+  }
+  ui.placeToasts = placeToasts;
   ui.toast = function (msg, { action, ms = 3200 } = {}) {
     const same = [...document.querySelectorAll("#tb-toasts .tb-toast")].find((t) => t.firstElementChild?.textContent === msg);
     if (same) same.remove();
@@ -53,7 +82,7 @@
     const t = U.h(`<div class="tb-toast" data-testid="toast"><span>${esc(msg)}</span>${action ? `<button data-testid="toast-action">${esc(action.label)}</button>` : ""}</div>`);
     const kill = () => { t.classList.remove("in"); t.classList.add("gone"); t.removeAttribute("data-testid"); setTimeout(() => t.remove(), 200); };
     if (action) $("button", t).onclick = () => { action.fn(); kill(); };
-    host.appendChild(t); requestAnimationFrame(() => t.classList.add("in"));
+    host.appendChild(t); placeToasts(host); requestAnimationFrame(() => t.classList.add("in"));
     // Never more than 2 on screen: the newest replaces the oldest (quick consecutive adds don't pile up).
     [...host.querySelectorAll(".tb-toast:not(.gone)")].slice(0, -2).forEach((o) => o.remove());
     setTimeout(kill, action ? ms + 2500 : ms);
@@ -116,7 +145,8 @@
   };
 
   // ───────────── Place search typeahead ─────────────
-  ui.placeSearch = function (input, { onPick, near, local } = {}) {
+  /** iconFor(row): the row's icon when it has none of its own (default 📍), e.g. 🚉 for stations in a train leg. */
+  ui.placeSearch = function (input, { onPick, near, local, iconFor } = {}) {
     const list = U.h(`<div class="tb-typeahead" role="listbox"></div>`);
     input.parentElement.style.position = "relative"; input.parentElement.appendChild(list);
     input.setAttribute("autocomplete", "off");
@@ -125,7 +155,7 @@
     let items = [], idx = 0, seq = 0, quiet = false;
     const render = () => {
       if (quiet || document.activeElement !== input) items = [];
-      list.innerHTML = items.map((p, i) => `<div class="opt ${i === idx ? "on" : ""}" data-i="${i}" role="option"><span class="ic">${p.icon || "📍"}</span><span><b>${esc(p.name)}</b><small>${esc(p.label || "")}</small></span></div>`).join("");
+      list.innerHTML = items.map((p, i) => `<div class="opt ${i === idx ? "on" : ""}" data-i="${i}" role="option"><span class="ic">${p.icon || iconFor?.(p) || "📍"}</span><span><b>${esc(p.name)}</b><small>${esc(p.label || "")}</small></span></div>`).join("");
       list.classList.toggle("open", items.length > 0);
       $$(".opt", list).forEach((o) => (o.onmousedown = (e) => { e.preventDefault(); if (e.button === 0 || e.button == null) pick(items[+o.dataset.i]); }));
     };

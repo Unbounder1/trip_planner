@@ -140,6 +140,14 @@
     </section>`;
   }
 
+  /** Online, a new trip planned for more people than have joined (UX audit 11: one line instead of placeholder
+   *  "Traveler 2 · not joined yet" rows): "2 travelers planned · 1 hasn't joined yet. Share the invite link." */
+  function waitingLine(plan) {
+    const want = +plan.expectedPeople || 0, have = G().members(plan).length, n = want - have;
+    if (!online() || App.sync?.anon || n <= 0 || App.sync?.role?.(plan.id) === "viewer") return "";
+    return `<p class="s-muted pp-small" data-testid="people-waiting">${want} travelers planned · ${n === 1 ? "1 hasn't" : `${n} haven't`} joined yet. ${G().isOrganizer(plan) ? "Share the invite link above." : ""}</p>`;
+  }
+
   function render(el, args, plan) {
     const G_ = G(), me = G_.meId(plan), org = G_.isOrganizer(plan), ms = G_.members(plan);
     const meM = G_.member(plan, me);
@@ -180,7 +188,7 @@
 
     el.innerHTML = `<div class="pp">
       ${inviteBlock(plan)}
-      <section><h3 class="sg-h">On this trip <span class="sg-n muted">${count}</span></h3><ul class="pp-list">${rows}</ul></section>
+      <section><h3 class="sg-h">On this trip <span class="sg-n muted">${count}</span></h3><ul class="pp-list">${rows}</ul>${waitingLine(plan)}</section>
       ${local ? "" : org ? `<section class="pp-approval">
         <label class="pp-switch ${approval === "organizers" ? "on" : ""}" data-testid="approval-setting">
           <span class="pp-switch-t"><b>Travelers' changes need my approval</b>

@@ -138,8 +138,9 @@ def test_people_sheet_online_approval_switch(server, new_page):
     expect(sw).to_contain_text("Travelers' changes need my approval")
     expect(sw.get_by_role("switch")).to_be_checked()
     expect(sw).to_contain_text("suggestions you accept or skip")
-    # 9: online, unjoined seats say so
-    expect(s.get_by_test_id("person").filter(has_text="Traveler 2")).to_contain_text("Not joined yet", timeout=8000)
+    # 9: online, people who haven't joined yet are said in one line (audit 11: no placeholder "Traveler 2" rows)
+    expect(tid(s, "people-waiting")).to_contain_text("2 travelers planned · 1 hasn't joined yet", timeout=8000)
+    expect(s.get_by_test_id("person").filter(has_text="Traveler 2")).to_have_count(0)
     u.click(sw)
     maya.wait_for_function("() => App.store.active().approval === 'everyone'", timeout=3000)
     expect(tid(maya, "approval-setting")).to_contain_text("Off: travelers change the trip directly")
