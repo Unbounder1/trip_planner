@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 .venv/
 data-server/
+
+# private server settings (API keys)
+*.env
+.env*
