@@ -121,6 +121,17 @@ Only the `simple` product is on GitHub (clean snapshot). Other branches exist in
   rebuild with `python3 scripts/build_airports.py`) + `js/places.js`: flight ends snap to the airport named by an IATA
   code ("(SZX)", "SZX → HRB") or else the nearest large airport, on every store update and once on load for old plans;
   train ends that a leg names as a station ("Guangzhou South") are looked up online (Photon) and stored in the plan.
+  **Owner's choice (Dec 2026): "show both"**: the city/stop pin stays at the city (where people sleep), each airport
+  gets its own ✈ pin labelled with its code (SZX) from region zoom, and a dotted line in the stop's colour joins the
+  city pin to its airport (`portlinks` layer in `js/s/tripmap.js`).
+- **Join by code:** every invite also has an 8-character code (K7P4-QXMD, no 0/O/1/I); Home → "Join a trip" → type it.
+  It joins straight away when there's no real seat choice; wrong codes are rate-limited per IP; the People sheet reuses
+  the open invite so the code doesn't change between visits.
+- **Live data instead of hand-made JSON:** hotels via LiteAPI (default) / SerpApi Google Hotels with an OSM fallback
+  (`docs/HOTEL_DATA.md`); guides and photos for any city from Wikivoyage/Wikipedia/Wikidata/OSM with optional keyed
+  providers (`docs/GUIDE_DATA.md`). Keys only in the server environment. Admin → Server shows what's on.
+- **New online trips have no placeholder travelers:** the trip stores `expectedPeople`; header "3 travelers · 2 haven't
+  joined", costs split "each · 3 travelers" until everyone joins; rooms follow the planned group (`App.roomsFor`).
 
 ## 5. How quality was established
 
@@ -130,6 +141,12 @@ Only the `simple` product is on GitHub (clean snapshot). Other branches exist in
 - **Seven cold first-time-user walkthroughs** (`UX_AUDIT*.md`) by agents that never saw the code, each driving a real
   browser as organizer / invited friend on a phone / traveler mid-trip / view-only family. Scores: 7 → 7 → 7.5 → 8.5 →
   8.5 → 8.5 → 8; every round's real problems were fixed with tests added. Read the latest audits before changing UX.
+- **Rounds 8–14 (Dec 2026)** after live data, join codes and airports: 7.5 → 8.5 → 9 → 9.5 → 9 → 9.5 → 9.7. Round 14's
+  verdict: every core flow is at its theoretical minimum (vote 1, accept 1, join by code 2, suggest 2, trip with a
+  flight 5, hotel choose+book+mark 4, leg booked 1, today's directions 1 tap) and nothing confusing or duplicated; the
+  owner accepted this as done. Per-round fixes are pinned by `tests/test_audit8_*.py` … `tests/test_audit13.py`.
+- Full suite now ~290 tests, ~14 min; run it with `--timeout=180` (pytest-timeout) so a dead browser fails one test
+  instead of hanging the run. Server tests: 97 (`server/test_*.py`).
 - Known test-harness gotchas: the test server must log to a file (an unread pipe stalls it); per-IP sign-up limits
   require distinct `X-Forwarded-For` per browser context; full suite takes ~7 min; avoid running two suites at once.
 
