@@ -759,6 +759,7 @@ class PeopleInviteTests(ServerCase):
 
     def test_joiner_gets_an_emoji_nobody_on_the_trip_has(self):
         a = self.user("Ann")
+        self.assertEqual(a.patch("/api/me", {"emoji": "🦊"}).status, 200)   # not Bea's 🐼 (sign-up emojis are random)
         pid, _ = self.new_plan(a, pid="plan_emoji")   # Bea (unjoined) has 🐼
         tok = self.invite(a, pid)
         sam = self.user("Sam")
@@ -772,9 +773,12 @@ class PeopleInviteTests(ServerCase):
         self.assertEqual(len(emojis), len(set(emojis)))
         # a free account emoji is kept
         tia = self.user("Tia")
-        self.assertEqual(tia.patch("/api/me", {"emoji": "🦉"}).status, 200)
+        # accounts get a random emoji at sign-up, so pick one nobody on the trip has right now
+        taken = {m.get("emoji") for m in a.get("/api/plans/" + pid).json["plan"]["members"]}
+        free = next(e for e in tb.EMOJI if e not in taken)
+        self.assertEqual(tia.patch("/api/me", {"emoji": free}).status, 200)
         mid = tia.post("/api/invites/%s/accept" % tok, {}).json["memberId"]
-        self.assertEqual([m for m in a.get("/api/plans/" + pid).json["plan"]["members"] if m["id"] == mid][0]["emoji"], "🦉")
+        self.assertEqual([m for m in a.get("/api/plans/" + pid).json["plan"]["members"] if m["id"] == mid][0]["emoji"], free)
 
     def test_viewer_members_are_flagged_and_upgrade_clears_it(self):
         a = self.user("Ann")
