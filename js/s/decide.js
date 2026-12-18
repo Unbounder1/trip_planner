@@ -50,10 +50,12 @@
     all[planId] = [...new Set([...(all[planId] || []), sid])].slice(-200);
     S.setPref(hiddenKey, all);
   }
-  function count(plan) {
-    if (!plan) return 0;
-    return G().open(plan).filter((s) => needsMe(plan, s) && !isPast(plan, s)).length;
+  /** The open suggestions the "To decide" pill counts (they need me and their day isn't over). */
+  function pending(plan) {
+    if (!plan) return [];
+    return G().open(plan).filter((s) => needsMe(plan, s) && !isPast(plan, s));
   }
+  const count = (plan) => pending(plan).length;
   /** My suggestions the author should hear about: still waiting (travelers), or decided by someone else in the last
    *  14 days. Newest first. Organizers' own open ones are in "Needs your decision" instead. */
   const RECENT_MS = 14 * 86400000;
@@ -67,9 +69,7 @@
   /** How many of my suggestions were decided since I last opened the trip (Home: "1 update"). */
   function updates(plan) {
     if (!plan || App.readOnly?.(plan)) return 0;
-    const me = G().meId(plan); if (!me) return 0;
-    const seen = new Set((S.prefs().sugSeen || {})[plan.id] || []);
-    return (plan.suggestions || []).filter((s) => s.authorId === me && (s.status === "accepted" || s.status === "declined") && s.resolvedBy && s.resolvedBy !== me && !seen.has(s.id)).length;
+    return G().unseenDecisions(plan).length;
   }
 
   const whenText = (x) => (x?.date ? U.fmtDay(x.date) + (x.start ? " · " + U.fmtTimeRange(x.start, x.end) : "") : "No day yet");
@@ -580,5 +580,5 @@
 
   App.sheets.register("compare", { title: "Compare versions", width: 760, render: renderCompare });
 
-  App.decide = { count, needsMe, sentence, isPast, organizerLabel, mine, updates };
+  App.decide = { count, pending, needsMe, sentence, isPast, organizerLabel, mine, updates };
 })();

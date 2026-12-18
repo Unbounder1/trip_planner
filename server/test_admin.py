@@ -481,5 +481,96 @@ class ScriptUserTests(AdminCase):
         self.assertGreater(o["dbBytes"], 0)
 
 
+class AdminSetupAndStatusTests(AdminCase):
+    """Usability audit 8, issue 6: create the admin account from /admin, isAdmin on /api/me, live-status summary."""
+
+    def test_is_admin_on_me(self):
+        self.assertIs(self.admin.get("/api/me").json["user"]["isAdmin"], True)
+        self.assertIs(self.joe.get("/api/me").json["user"]["isAdmin"], False)
+        r = Client(self.port).post("/api/auth/login", {"email": ADMIN, "password": "correct horse"})
+        self.assertIs(r.json["user"]["isAdmin"], True)
+        r = Client(self.port).post("/api/auth/login", {"email": "joe@example.com", "password": "correct horse"})
+        self.assertIs(r.json["user"]["isAdmin"], False)
+
+    def test_admin_setup_signup(self):
+        boss = "boss@example.com"
+        self.cfg.admin_emails.add(boss)
+        try:
+            self.assertTrue(Client(self.port).get("/api/health").json["adminSetup"])
+            # Not an admin email: refused with a clear message, no account made
+            r = Client(self.port).post("/api/auth/signup", {"name": "Eve", "email": "eve@example.com", "password": "correct horse",
+                                                            "adminSetup": True})
+            self.assertEqual(r.status, 403)
+            self.assertEqual(r.json["code"], "not_admin_email")
+            self.assertIn("ADMIN_EMAILS", r.json["error"])
+            self.assertEqual(Client(self.port).post("/api/auth/login", {"email": "eve@example.com", "password": "correct horse"}).status, 401)
+            # Admin email works even while sign-ups are invite-only
+            self.assertEqual(self.admin.patch("/api/admin/settings", {"allowSignup": False}).status, 200)
+            c = Client(self.port)
+            r = c.post("/api/auth/signup", {"name": "Boss", "email": boss.upper(), "password": "correct horse", "adminSetup": True})
+            self.assertEqual(r.status, 201, r.json)
+            me = c.get("/api/me").json["user"]
+            self.assertTrue(me["admin"])
+            self.assertTrue(me["isAdmin"])
+            self.assertEqual(c.get("/api/admin/overview").status, 200)
+            self.assertFalse(Client(self.port).get("/api/health").json["adminSetup"])
+            # Once the account exists it can't be made again
+            r = Client(self.port).post("/api/auth/signup", {"name": "B2", "email": boss, "password": "correct horse", "adminSetup": True})
+            self.assertEqual(r.status, 409)
+            # A normal sign-up is still closed
+            r = Client(self.port).post("/api/auth/signup", {"name": "Y", "email": "y@example.com", "password": "correct horse"})
+            self.assertEqual(r.status, 403)
+        finally:
+            self.admin.patch("/api/admin/settings", {"allowSignup": True})
+            self.cfg.admin_emails.discard(boss)
+
+    def test_overview_live_and_guides_summary(self):
+        saved = {k: os.environ.pop(k, None) for k in ("LITEAPI_KEY", "SERPAPI_KEY", "HOTEL_LIVE_PROVIDERS")}
+        try:
+            o = self.admin.get("/api/admin/overview").json
+            self.assertFalse(o["live"]["on"])
+            self.assertIsNone(o["live"]["active"])
+            ids = {p["id"]: p for p in o["live"]["providers"]}
+            self.assertEqual(set(ids), {"liteapi", "serpapi"})
+            self.assertEqual(ids["liteapi"]["env"], ["LITEAPI_KEY"])
+            self.assertFalse(ids["serpapi"]["configured"])
+            self.assertIn("guides", o)
+            self.assertEqual(o["hotelsLive"], 0)
+            os.environ["LITEAPI_KEY"] = "secret-test-key"
+            o = self.admin.get("/api/admin/overview").json
+            self.assertTrue(o["live"]["on"])
+            self.assertEqual(o["live"]["active"], "LiteAPI")
+            self.assertNotIn("secret-test-key", json.dumps(o))
+        finally:
+            for k, v in saved.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+        st = self.admin.get("/api/admin/hotels/stats").json
+        self.assertIn("live", st)
+        self.assertIn("withPrice", st)
+        am = [p for p in self.admin.get("/api/admin/providers").json["providers"] if p["id"] == "amadeus"][0]
+        self.assertIn("closed to new users", am["name"])
+
+    def test_guides_summary_sources(self):
+        class FakeGuides:
+            @staticmethod
+            def providers():
+                return [{"id": "wikipedia", "name": "Wikipedia", "enabled": True}, {"id": "wikivoyage", "name": "Wikivoyage", "enabled": True},
+                        {"id": "wikidata", "name": "Wikidata + Commons", "enabled": True},
+                        {"id": "overpass", "name": "OpenStreetMap (Overpass)", "enabled": True},
+                        {"id": "google", "name": "Google Places (New)", "enabled": False}]
+        old = getattr(self.app, "guides", None)
+        try:
+            self.app.guides = FakeGuides()
+            g = self.admin.get("/api/admin/overview").json["guides"]
+            self.assertEqual(g, {"on": True, "sources": ["Wikivoyage", "Wikipedia", "OpenStreetMap"]})
+            self.app.guides = None
+            self.assertEqual(self.admin.get("/api/admin/overview").json["guides"], {"on": False, "sources": []})
+        finally:
+            self.app.guides = old
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

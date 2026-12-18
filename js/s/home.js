@@ -41,7 +41,8 @@
         <a class="sh-logo" href="#/" aria-label="Tripboard home"><span class="sh-logo-ic">🧭</span> Tripboard</a>
         <div class="sh-top-r">
           <!-- One "New trip" entry only: the dashed card in the grid (or the hero button when there are no trips). -->
-          ${online ? `<button class="s-btn" data-act="join" data-testid="join-trip-btn" title="Join a friend's trip with a code">Join a trip</button>` : ""}
+          <!-- One "Join a trip" too: here when you have trips, in the hero when you don't (never both). -->
+          ${online && list.length ? `<button class="s-btn" data-act="join" data-testid="join-trip-btn" title="Join a friend's trip with a code">Join a trip</button>` : ""}
           <button class="s-btn sh-import sh-hide-sm" data-act="import" title="Import a trip file"><span aria-hidden="true">⤓</span><span class="sh-hide-sm">Import</span></button>
           <span class="sh-account"></span>
         </div>
@@ -216,13 +217,32 @@
   const queue = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; rerender(); }); };
   ["plan:created", "plan:deleted", "plan:switched"].forEach((ev) => App.on(ev, queue));
 
-  /** "Join a trip": type the code a friend shared (e.g. K7P4-QXMD) → the normal invite landing. */
-  async function joinWithCode() {
-    const code = await App.ui.prompt("The code your friend shared", { title: "Join a trip", placeholder: "K7P4-QXMD" });
-    const clean = (code || "").replace(/[\s-]/g, "").toUpperCase();
-    if (!clean) return;
-    if (!/^[2-9A-HJ-NP-Z]{8}$/.test(clean)) { App.ui.toast("That doesn't look like a trip code. It has 8 letters and numbers, like K7P4-QXMD."); return; }
-    App.router.go("join", clean);
+  /** "Join a trip": type the code a friend shared. With nothing to choose, you're in right away ("You joined … as …");
+   *  only when the trip has people to pick from does the invite landing ("Which one is you?") show. */
+  function joinWithCode() {
+    let busy = false;
+    const m = App.ui.modal({
+      title: "Join a trip", width: 420, className: "sh-join",
+      body: `<label class="tb-field"><span>The code your friend shared</span><input class="tb-input" data-testid="join-code-input" placeholder="8-character code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" autofocus></label>
+        <p class="sh-join-err" role="alert" data-testid="join-code-error" hidden></p>`,
+      actions: [{ label: "Cancel" }, { label: "Join", kind: "primary", onClick: () => { go(); return false; } }],
+    });
+    const inp = $("input", m.body), err = $(".sh-join-err", m.body), btn = $(".tb-modal-foot .primary", m.el);
+    const say = (t) => { err.textContent = t || ""; err.hidden = !t; };
+    inp.addEventListener("input", () => say(""));
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } });
+    async function go() {
+      if (busy) return;
+      const clean = inp.value.replace(/[\s-]/g, "").toUpperCase();
+      if (!clean) { say("Type the code first."); inp.focus(); return; }
+      if (!/^[2-9A-HJ-NP-Z]{8}$/.test(clean)) { say("Trip codes have 8 letters and numbers. Check it and try again."); inp.focus(); return; }
+      if (!App.sync?.joinByCode) { m.close(); App.router.go("join", clean); return; }
+      busy = true; btn.disabled = true; btn.textContent = "Joining…";
+      const r = await App.sync.joinByCode(clean).catch((e) => ({ error: e.message }));
+      busy = false; btn.disabled = false; btn.textContent = "Join";
+      if (r?.error) { say(r.error); inp.focus(); return; }
+      m.close();
+    }
   }
   function openNew() { App.sheets.open("new-trip"); }
 

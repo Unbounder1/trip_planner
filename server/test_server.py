@@ -721,6 +721,61 @@ class PeopleInviteTests(ServerCase):
         statuses = [bad.get("/api/invites/ZZZZ%04d" % i).status for i in range(40)]
         self.assertIn(429, statuses)
 
+    def test_reuse_returns_the_open_invite(self):
+        """People sheet asks with reuse: the organizer sees the same link + code on every visit (UX audit 8)."""
+        a = self.user("Ann")
+        pid, _ = self.new_plan(a, pid="plan_reuse")
+        first = a.post("/api/plans/%s/invites" % pid, {"role": "editor", "reuse": True})
+        self.assertEqual(first.status, 201, first.json)   # nothing to reuse yet: a new one
+        again = a.post("/api/plans/%s/invites" % pid, {"role": "editor", "reuse": True})
+        self.assertEqual(again.status, 200, again.json)
+        self.assertTrue(again.json["reused"])
+        self.assertEqual((again.json["id"], again.json["code"]), (first.json["id"], first.json["code"]))
+        self.assertNotIn("token", again.json)
+        raw = first.json["code"].replace("-", "")
+        self.assertEqual(again.json["url"], "http://127.0.0.1:%d/#/join/%s" % (self.port, raw))
+        # the link built from the code works like the original link
+        self.assertEqual(self.client("10.77.0.1").get("/api/invites/" + raw).json["plan"]["name"], "China trip")
+        # per role: a view-only invite is a different one, and reused too
+        v1 = a.post("/api/plans/%s/invites" % pid, {"role": "viewer", "reuse": True}).json
+        v2 = a.post("/api/plans/%s/invites" % pid, {"role": "viewer", "reuse": True}).json
+        self.assertNotEqual(v1["id"], first.json["id"])
+        self.assertEqual(v1["id"], v2["id"])
+        # a traveler gets the organizer's open invite instead of minting their own
+        b = self.user("Bea")
+        b.post("/api/invites/%s/accept" % raw, {"memberId": "m_bea"})
+        self.assertEqual(b.post("/api/plans/%s/invites" % pid, {"role": "editor", "reuse": True}).json["id"], first.json["id"])
+        # without reuse, or with a use limit, a new invite is made as before
+        self.assertEqual(a.post("/api/plans/%s/invites" % pid, {"role": "editor"}).status, 201)
+        self.assertEqual(a.post("/api/plans/%s/invites" % pid, {"role": "editor", "reuse": True, "maxUses": 1}).status, 201)
+        # revoked or nearly expired invites aren't handed out again
+        newest = a.post("/api/plans/%s/invites" % pid, {"role": "editor", "reuse": True}).json
+        self.assertEqual(a.delete("/api/invites/" + newest["id"]).status, 200)
+        with self.db() as c:
+            c.execute("UPDATE invites SET expires_at = ? WHERE plan_id = ? AND role = 'editor'", (int(time.time()) + 3600, pid))
+        fresh = a.post("/api/plans/%s/invites" % pid, {"role": "editor", "reuse": True})
+        self.assertEqual(fresh.status, 201)
+        self.assertNotEqual(fresh.json["id"], newest["id"])
+
+    def test_joiner_gets_an_emoji_nobody_on_the_trip_has(self):
+        a = self.user("Ann")
+        pid, _ = self.new_plan(a, pid="plan_emoji")   # Bea (unjoined) has 🐼
+        tok = self.invite(a, pid)
+        sam = self.user("Sam")
+        self.assertEqual(sam.patch("/api/me", {"emoji": "🐼"}).status, 200)
+        mid = sam.post("/api/invites/%s/accept" % tok, {}).json["memberId"]
+        members = a.get("/api/plans/" + pid).json["plan"]["members"]
+        mine = [m for m in members if m["id"] == mid][0]
+        self.assertTrue(mine["emoji"])
+        self.assertNotEqual(mine["emoji"], "🐼")
+        emojis = [m["emoji"] for m in members if m.get("emoji")]
+        self.assertEqual(len(emojis), len(set(emojis)))
+        # a free account emoji is kept
+        tia = self.user("Tia")
+        self.assertEqual(tia.patch("/api/me", {"emoji": "🦉"}).status, 200)
+        mid = tia.post("/api/invites/%s/accept" % tok, {}).json["memberId"]
+        self.assertEqual([m for m in a.get("/api/plans/" + pid).json["plan"]["members"] if m["id"] == mid][0]["emoji"], "🦉")
+
     def test_viewer_members_are_flagged_and_upgrade_clears_it(self):
         a = self.user("Ann")
         pid, _ = self.new_plan(a, pid="plan_view")

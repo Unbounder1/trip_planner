@@ -65,11 +65,21 @@
   };
   G.nameChip = (m) => (m ? `<span class="gp-name" style="--c:${m.color}">${G.avatar(m, 18)}<b>${esc(m.name)}</b></span>` : `<span class="gp-name">Someone</span>`);
 
+  /** An emoji nobody on this trip has yet (from `pool`, default G.EMOJI); null when all are taken. Two people with
+   *  the same emoji looked identical in avatar stacks (UX audit 8). `exceptId`: ignore that member's own emoji. */
+  G.freeEmoji = (plan, pool = EMOJI, exceptId = null) => {
+    const used = new Set(G.allMembers(plan).filter((m) => m.id !== exceptId).map((m) => m.emoji).filter(Boolean));
+    return pool.find((e) => !used.has(e)) || null;
+  };
+  /** True when another member of the trip already uses this emoji. */
+  G.emojiTaken = (plan, emoji, exceptId = null) => !!emoji && G.allMembers(plan).some((m) => m.id !== exceptId && m.emoji === emoji);
+
   G.addMember = (planId, { name, color, emoji, role = "member" } = {}) => {
     let created;
     S.update(planId, (p) => {
       p.members = p.members || [];
       const used = new Set(p.members.map((m) => m.color));
+      if (emoji && G.emojiTaken(p, emoji)) emoji = G.freeEmoji(p);
       created = { id: U.uid("m"), name: (name || "Guest").trim(), color: color || COLORS.find((c) => !used.has(c)) || COLORS[p.members.length % COLORS.length], emoji: emoji ?? null, role };
       p.members.push(created);
       logInto(p, created.id, `joined the group`, "👋");
@@ -123,6 +133,27 @@
   G.setSuggestMode = (planId, on) => { const all = { ...(S.prefs()["group.suggest"] || {}) }; all[planId] = !!on; S.setPref("group.suggest", all); App.emit("group:mode", { planId, on: !!on }); };
 
   // ───────────── Suggestions ─────────────
+  /** Decisions on my suggestions that I've already been told about ("Maya accepted your suggestion"), kept per trip
+   *  and member in localStorage on their own key, merged on write so two open tabs can't undo each other. */
+  const seenKey = (plan, me) => `tb.sugSeen.v2:${plan.id}:${me}`;
+  G.seenDecisions = (plan, me = G.meId(plan)) => {
+    if (!plan || !me) return new Set();
+    let ids = [];
+    try { ids = JSON.parse(localStorage.getItem(seenKey(plan, me)) || "[]"); } catch (e) { /* bad data: start over */ }
+    const old = (S.prefs().sugSeen || {})[plan.id] || [];        // before v2: one list per trip in the store prefs
+    return new Set([...(Array.isArray(ids) ? ids : []), ...old]);
+  };
+  G.markDecisionsSeen = (plan, ids, me = G.meId(plan)) => {
+    if (!plan || !me || !ids?.length) return;
+    const all = [...new Set([...G.seenDecisions(plan, me), ...ids])].slice(-300);
+    try { localStorage.setItem(seenKey(plan, me), JSON.stringify(all)); } catch (e) { /* storage full: worst case the toast shows again */ }
+  };
+  /** My suggestions someone else accepted or declined that I haven't been told about yet. */
+  G.unseenDecisions = (plan, me = G.meId(plan)) => {
+    if (!plan || !me) return [];
+    const seen = G.seenDecisions(plan, me);
+    return (plan.suggestions || []).filter((s) => s.authorId === me && (s.status === "accepted" || s.status === "declined") && s.resolvedBy && s.resolvedBy !== me && !seen.has(s.id));
+  };
   G.suggestions = (plan, { status } = {}) => (plan?.suggestions || []).filter((s) => !status || (Array.isArray(status) ? status.includes(status) : s.status === status));
   G.open = (plan) => G.suggestions(plan, { status: "open" });
   G.forTarget = (plan, targetId) => G.open(plan).filter((s) => s.targetId === targetId);

@@ -139,6 +139,7 @@
         const r = await joinScreen(token, user);
         if (r.view && !user) { const ok = await startAnon(r.view); if (ok) return ok; continue; }
         user = r.user || user; joined = r.planId || null;
+        if (joined && r.joined !== false) noticeFor = joined;     // "You joined … You're a traveler: …" once the trip is open
         if (simple()) App.router.replace(joined ? "trip" : "", joined); else App.router.replace("map");
       } else if (!user && simple() && localStorage.getItem(ANON_KEY)) {
         const ok = await startAnon(localStorage.getItem(ANON_KEY), { resume: true });   // reload while viewing without an account
@@ -222,6 +223,7 @@
     if (netDown) return;
     afterConnect();
     nameMySeat();
+    if (noticeFor) { const id = noticeFor; noticeFor = null; setTimeout(() => announceJoin(id), 300); }
   });
   function afterConnect() {
     Object.keys(M.plans).forEach((id) => { const m = M.plans[id]; if (!S.get(id)) return; if (!m.onServer) createOnServer(id); else if (m.dirty) push(id); });
@@ -784,7 +786,7 @@
         const el = put(`<div class="sy-card sy-narrow"><div class="sy-invite-head"><div class="sy-plan-emoji">${esc(inv.plan?.emoji || "🧳")}</div>
           <p class="sy-kicker">You're already part of</p><h2>${esc(inv.plan?.name || "this trip")}</h2><p class="tb-muted">${esc(U.fmtRange(inv.plan?.startDate, inv.plan?.endDate))}</p></div>
           <button class="tb-btn primary sy-wide" data-open data-testid="join-accept">Open the trip</button></div>`);
-        $("[data-open]", el).onclick = () => resolve({ user, planId: inv.planId });
+        $("[data-open]", el).onclick = () => resolve({ user, planId: inv.planId, joined: false });
         $("[data-open]", el).focus();
         return;
       }
@@ -830,7 +832,7 @@
         try {
           const r = await api("POST", `/api/invites/${enc(token)}/accept`, picked && picked !== "new" ? { memberId: picked } : spare ? { memberId: spare.id } : {});
           if (r.memberId && spare && r.memberId === spare.id) renameSeat = { planId: r.planId, memberId: r.memberId };
-          resolve({ user: u, planId: r.planId });
+          resolve({ user: u, planId: r.planId, joined: !r.alreadyMember });
         } catch (e) {
           if (e.code === "member_claimed" || e.code === "member_not_found") { App.ui?.toast?.(e.message); joinScreen(token, u, { host }).then(resolve); return; }
           throw e;
@@ -866,14 +868,73 @@
     });
   }
   const autoSeat = (m) => /^Traveler \d+$/i.test((m?.name || "").trim());
+  let noticeFor = null;                                        // trip joined through the boot-time invite landing
   let renameSeat = null;                                       // { planId, memberId } taken from an auto seat on join
   /** After joining into an auto seat ("Traveler 2"), put the account's name on it. */
   function nameMySeat() {
     const r = renameSeat; renameSeat = null;
     const u = App.auth.user, p = r && S.get(r.planId), m = p && G().member(p, r.memberId);
     if (!u || !m || !autoSeat(m) || M.plans[r.planId]?.role === "viewer") return;
-    G().updateMember(r.planId, m.id, { name: u.name || m.name, ...(u.emoji ? { emoji: u.emoji } : {}), ...(u.color ? { color: u.color } : {}), placeholder: false });
+    const emoji = u.emoji && !G().emojiTaken(p, u.emoji, m.id) ? u.emoji : m.emoji || G().freeEmoji(p, G().EMOJI, m.id);
+    G().updateMember(r.planId, m.id, { name: u.name || m.name, ...(emoji ? { emoji } : {}), ...(u.color ? { color: u.color } : {}), placeholder: false });
   }
+
+  /** Right after joining, say once what this person can do, in plain words. */
+  function joinNotice(planId) {
+    const p = S.get(planId); if (!p) return "";
+    const me = G().me(p), name = me?.name ? ` as ${me.name}` : "";
+    const role = M.plans[planId]?.role === "viewer" ? "viewer" : G().isOrganizer(p) ? "organizer" : "editor";
+    const orgs = G().members(p).filter((m) => m.role === "organizer" && m.id !== me?.id).map((m) => m.name.split(" ")[0]);
+    const org = orgs.length ? orgs.slice(0, 2).join(" or ") : "the organizer";
+    const what = role === "viewer" ? "You can view this trip."
+      : role === "organizer" ? "You're an organizer: you can change anything."
+      : G().approval(p) === "organizers" ? `You're a traveler: your changes go to ${org} for approval.`
+      : "You're a traveler: you can change the trip and vote.";
+    return `You joined “${p.name}”${name}. ${what}`;
+  }
+  function announceJoin(planId) {
+    const msg = joinNotice(planId);
+    if (msg) setTimeout(() => App.ui?.toast?.(msg, { ms: 9000 }), 0);
+  }
+  sync.joinNotice = joinNotice;
+
+  /** The seat to take without asking: undefined when there's a real choice (show the landing), null = join as new. */
+  function obviousSeat(inv, user) {
+    if (inv.role === "viewer") return null;
+    const free = (inv.members || []).filter((m) => !m.claimed), named = free.filter((m) => !autoSeat(m));
+    const mine = user ? named.filter((m) => sameName(m.name, user.name)) : [];
+    if (mine.length === 1) return mine[0].id;
+    if (named.length) return undefined;
+    return free.find(autoSeat)?.id || null;
+  }
+
+  /** Home → "Join a trip" → code: join straight away when there's nothing to choose (no "Which one is you?").
+   *  Resolves { error } to show next to the code, or { ok }. */
+  sync.joinByCode = async function (code) {
+    let inv;
+    try { inv = await api("GET", `/api/invites/${enc(code)}`); }
+    catch (e) { return { error: e.status === 404 ? "No trip has that code. Check it, or ask your friend for a new one." : e.message }; }
+    const user = App.auth.user;
+    if (inv.alreadyMember && inv.planId) {
+      if (!S.get(inv.planId)) await reconcile();
+      if (S.get(inv.planId)) { openTrip(inv.planId); App.ui.toast(`You're already on “${S.get(inv.planId).name}”`); }
+      return { ok: true };
+    }
+    const seat = obviousSeat(inv, user);
+    if (seat === undefined) { App.router.go("join", code); return { ok: true, landing: true }; }
+    let r;
+    try { r = await api("POST", `/api/invites/${enc(code)}/accept`, seat ? { memberId: seat } : {}); }
+    catch (e) {
+      if (e.code === "member_claimed" || e.code === "member_not_found") { App.router.go("join", code); return { ok: true, landing: true }; }
+      return { error: e.message };
+    }
+    const spare = (inv.members || []).find((m) => m.id === seat && autoSeat(m));
+    if (spare && r.memberId === spare.id) renameSeat = { planId: r.planId, memberId: r.memberId };
+    await reconcile();
+    if (!S.get(r.planId)) return { error: "Joined, but couldn't open the trip yet. Pull to refresh in a moment." };
+    nameMySeat(); openTrip(r.planId); announceJoin(r.planId);
+    return { ok: true };
+  };
   const sameName = (a, b) => { const f = (s) => (s || "").trim().split(/\s+/)[0].toLowerCase(); return !!f(a) && f(a) === f(b); };
   const listNames = (ns) => (ns.length <= 2 ? ns.join(" and ") : `${ns.slice(0, 2).join(", ")} and ${ns.length - 2} more`);
 
@@ -887,7 +948,7 @@
       ov.close();
       if (!r.planId) { if (simple()) goHome(); return; }
       await reconcile();
-      if (S.get(r.planId)) { nameMySeat(); openTrip(r.planId); App.ui.toast(`You joined “${S.get(r.planId).name}”`); }
+      if (S.get(r.planId)) { nameMySeat(); openTrip(r.planId); if (r.joined !== false) announceJoin(r.planId); }
       else if (simple()) goHome();
     });
   });
@@ -920,7 +981,7 @@
     if (flash && flash.until > Date.now() && st === "saved") {
       const m = G().member(p, flash.memberId);
       cls = "remote"; html = `${G().avatar(m, 16)}<span>${esc(m?.name || "Someone")} made changes</span>`; title = "Just now";
-    } else if (st === "saved" && p && M.plans[p.id]?.role === "viewer") { cls = "viewer"; html = `👁 <span>Can only view</span>`; title = "You can only view this trip"; }
+    } else if (st === "saved" && p && M.plans[p.id]?.role === "viewer") { cls = "viewer"; html = `👁 <span>Viewer (can only view)</span>`; title = "You can only view this trip"; }
     else ({ html, title } = {
       saved: { html: `<span>Saved</span> ✓`, title: "Everything is saved and shared with your group" },
       saving: { html: `<span class="sy-spin"></span><span>Saving…</span>`, title: "Saving your changes" },
@@ -967,6 +1028,7 @@
       }
       items.push({ divider: true });
     }
+    if (u?.isAdmin || u?.admin) items.push({ icon: "⚙", label: "Admin console", sub: "Hotel data, live prices, users", onClick: () => { location.href = "/admin/"; } });
     items.push({ icon: "↪", label: "Sign out", onClick: () => sync.signOut() });
     App.ui.menu(anchor, items);
   }
@@ -1023,10 +1085,11 @@
 
   // ───────────────────────────── Share dialog: invite links + people with access ─────────────────────────────
   sync.people = async (planId) => (await api("GET", `/api/plans/${enc(planId)}/people`)).people || [];
-  sync.createInvite = async (planId, role = "editor") => {
+  /** `reuse`: hand back this trip's open invite for that role (same link + code every time) when there is one. */
+  sync.createInvite = async (planId, role = "editor", { reuse = false } = {}) => {
     if (!M.plans[planId]?.onServer) await waitOnServer(planId);
-    const r = await api("POST", `/api/plans/${enc(planId)}/invites`, { role });
-    return { ...r, url: r.url || `${location.origin}${location.pathname}#/join/${r.token}` };
+    const r = await api("POST", `/api/plans/${enc(planId)}/invites`, reuse ? { role, reuse: true } : { role });
+    return { ...r, url: r.url || `${location.origin}${location.pathname}#/join/${r.token || String(r.code || "").replace(/-/g, "")}` };
   };
   /** Owner: change someone's access ("editor" | "viewer") or revoke it (null). */
   sync.setAccess = async (planId, userId, role) => {
@@ -1049,7 +1112,7 @@
     const body = U.h(`<div class="sy-share">
       ${canInvite ? `<section><h3>Invite with a link</h3>
         <p class="tb-muted tb-small">Anyone with the link can join. They'll pick their name from the group or join as someone new.</p>
-        <div class="sy-link-row"><select class="tb-select" aria-label="What invited people can do"><option value="editor">Can suggest &amp; vote</option><option value="viewer">Can only view</option></select><button class="tb-btn primary" data-create>Create link</button></div>
+        <div class="sy-link-row"><select class="tb-select" aria-label="What invited people can do"><option value="editor">Traveler (suggests &amp; votes)</option><option value="viewer">Viewer (can only view)</option></select><button class="tb-btn primary" data-create>Create link</button></div>
         <div class="sy-newlink" hidden><input class="tb-input" readonly aria-label="Invite link"><button class="tb-btn" data-copy>Copy</button></div>
         <p class="sy-newlink-note tb-muted tb-small" hidden></p></section>` : ""}
       <section><h3>People with access</h3><div class="sy-people"><div class="tb-skeleton" style="height:44px"></div></div></section>
@@ -1082,10 +1145,10 @@
       let people;
       try { people = await sync.people(planId); } catch (e) { box.innerHTML = `<p class="tb-muted">${esc(e.message)}</p>`; return; }
       const me = App.auth.user?.id;
-      const ROLE = { owner: "Organizer", editor: "Can suggest & vote", viewer: "Can only view" };
+      const ROLE = { owner: "Organizer", editor: "Traveler (suggests & votes)", viewer: "Viewer (can only view)" };
       box.innerHTML = people.map((x) => `<div class="sy-person">${G().avatar({ name: x.name, emoji: x.emoji, color: x.color || "#5f6368" }, 32)}
         <span class="sy-person-txt"><b>${esc(x.name)}${x.userId === me ? ` <span class="tb-muted">(you)</span>` : ""}</b><small>${esc(x.email || "")}</small></span>
-        ${isOwner && x.role !== "owner" ? `<select class="tb-select sy-role-sel" data-uid="${esc(x.userId)}" aria-label="Access for ${esc(x.name)}"><option value="editor" ${x.role === "editor" ? "selected" : ""}>Can suggest &amp; vote</option><option value="viewer" ${x.role === "viewer" ? "selected" : ""}>Can only view</option><option value="remove">Remove access…</option></select>`
+        ${isOwner && x.role !== "owner" ? `<select class="tb-select sy-role-sel" data-uid="${esc(x.userId)}" aria-label="Access for ${esc(x.name)}"><option value="editor" ${x.role === "editor" ? "selected" : ""}>Traveler (suggests &amp; votes)</option><option value="viewer" ${x.role === "viewer" ? "selected" : ""}>Viewer (can only view)</option><option value="remove">Remove access…</option></select>`
           : `<span class="tb-chip ${x.role === "owner" ? "blue" : ""}">${ROLE[x.role] || esc(x.role)}</span>`}</div>`).join("")
         + (G().members(p).some((x) => !x.userId) ? `<p class="tb-muted tb-small sy-pending">Not joined yet: ${esc(listNames(G().members(p).filter((x) => !x.userId).map((x) => x.name)))}. Send them a link.</p>` : "");
       $$(".sy-role-sel", box).forEach((s) => (s.onchange = async () => {
@@ -1105,7 +1168,7 @@
       let list;
       try { const r = await api("GET", `/api/plans/${enc(planId)}/invites`); list = (r.invites || []).filter((i) => i.active !== false && !i.revoked); } catch (e) { return; }
       sec.hidden = !list.length;
-      box.innerHTML = list.map((i) => `<div class="sy-linkitem"><span class="sy-link-ic">🔗</span><span class="sy-person-txt"><b>${i.role === "viewer" ? "Can only view" : "Can suggest &amp; vote"}</b>
+      box.innerHTML = list.map((i) => `<div class="sy-linkitem"><span class="sy-link-ic">🔗</span><span class="sy-person-txt"><b>${i.role === "viewer" ? "Viewer (can only view)" : "Traveler (suggests &amp; votes)"}</b>
         <small>${[i.createdBy?.name || i.created_by_name ? `by ${esc(i.createdBy?.name || i.created_by_name)}` : "", i.uses != null ? `used ${i.uses}${i.maxUses || i.max_uses ? ` of ${i.maxUses || i.max_uses}` : ""} time${i.uses === 1 ? "" : "s"}` : "", i.expiresAt || i.expires_at ? `until ${fmtWhen(i.expiresAt || i.expires_at)}` : ""].filter(Boolean).join(" · ")}</small></span>
         <button class="tb-btn sm" data-revoke="${esc(i.token || i.id)}">Turn off</button></div>`).join("");
       $$("[data-revoke]", box).forEach((b) => (b.onclick = async () => {

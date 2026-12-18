@@ -88,6 +88,16 @@
 .ht-booked input:focus-visible + .sw { outline: 2px solid var(--focus); outline-offset: 2px; }
 .ht-booked.on { color: var(--green); }
 .ht-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.ht-links { align-items: center; }
+.ht-alt { font-size: 13px; color: var(--blue); text-decoration: none; padding: 6px 4px; }
+.ht-alt:hover { text-decoration: underline; }
+.ht-yours a { margin-left: 8px; color: var(--blue); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.ht-yours a:hover { text-decoration: underline; }
+.ht-live-box { display: flex; flex-direction: column; gap: 2px; }
+.ht-live { cursor: default; }
+.ht-live-cap { margin: 0 0 0 13px; font-size: 11.5px; color: var(--muted); }
+.ht-toast a { color: #8ab4f8; font-weight: 600; text-decoration: none; padding: 4px; white-space: nowrap; }
+.ht-toast a:hover { text-decoration: underline; }
 .ht-chosen-foot { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 10px; }
 
 .ht-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; position: sticky; top: -16px; background: var(--bg); padding: 8px 0; z-index: 2; }
@@ -178,6 +188,8 @@
 .gd-card-foot small { color: var(--muted); font-size: 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gd-card-foot .s-btn { flex: none; height: 34px; }
 .gd-in { color: var(--green); font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+.gd-sug { color: #b06000; font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+.gd-add .gd-caret { font-size: 10px; margin-left: 2px; opacity: .75; }
 .gd-know, .gd-sources { border-top: 1px solid var(--line); padding-top: 10px; }
 .gd-know summary, .gd-sources summary { cursor: pointer; font-weight: 600; min-height: 36px; display: flex; align-items: center; gap: 6px; list-style: none; }
 .gd-know summary::before, .gd-sources summary::before { content: "›"; display: inline-block; transition: transform .15s; font-size: 18px; color: var(--muted); width: 12px; }

@@ -151,3 +151,14 @@ body.s-resizing .s-sheet { transition: none; }
   .s-sheet .s-resizer.ry::after { left: 50%; top: 6px; width: 40px; height: 5px; margin-left: -20px; background: var(--line-2); }
   body.s-resizing { cursor: row-resize; }
 }
+
+/* "To decide 1" jumps to the suggestion's card in the plan and flashes it */
+.s-flash { animation: s-flash 1.1s ease 2; border-radius: 10px; }
+@keyframes s-flash { 0%, 100% { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0); } 40% { box-shadow: 0 0 0 4px rgba(26, 115, 232, .45); } }
+@media (prefers-reduced-motion: reduce) { .s-flash { animation: none; outline: 3px solid var(--blue); } }
+/* One button order for deciding a suggestion everywhere (UX audit 8): Accept first, then Not now, like the To decide
+   sheet. The inline card's markup lives in js/s/plan.js; the order is set here. */
+/* Home → Join a trip: the code dialog's error line */
+.sh-join-err { color: var(--red); font-size: 13px; margin: 8px 0 0; }
+.sh-join .tb-input { text-transform: uppercase; letter-spacing: .06em; }
+.sh-join .tb-input::placeholder { text-transform: none; letter-spacing: normal; }

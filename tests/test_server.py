@@ -224,11 +224,11 @@ def test_join_with_a_code_from_home(server, maya, new_page):
     expect(tid(sam, "home")).to_be_visible(timeout=10000)
     sam.keyboard.press("Escape")
     s = User(sam)
-    with s.budget("join a trip with a code", 3):
+    # Nobody to pick from ("Which one is you?"): the code joins straight away (UX audit 8).
+    with s.budget("join a trip with a code", 2):
         s.click(sam.get_by_role("button", name=re.compile(r"join a trip", re.I)).first)
         box = sam.get_by_role("textbox").last
         box.fill(code.lower())                 # any case, with the dash
         s.key("Enter")                         # typing + Enter = one action
-        expect(sam.get_by_text(re.compile(r"invited you", re.I)).first).to_be_visible(timeout=10000)
-        s.click(tid(sam, "join-accept"))
         expect(tid(sam, "trip-name")).to_have_value(re.compile("Tokyo"), timeout=10000)
+    expect(sam.get_by_test_id("toast").filter(has_text=re.compile(r"You joined .*Tokyo.* as Sam"))).to_be_visible()

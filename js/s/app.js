@@ -295,14 +295,13 @@
 
   // ───────────── "Maya declined your suggestion: …" ─────────────
   // When someone else accepts or declines a suggestion I made (here or live from another device), say so once.
-  // Seen resolutions are kept per trip in prefs ("sugSeen": { planId: [suggestionId…] }).
+  // Seen decisions are kept per trip + member (App.group.seenDecisions), so each one is announced once, across reloads.
   function notifyResolved(plan) {
     if (!plan || App.readOnly(plan)) return;
     const me = G.meId(plan); if (!me) return;
-    const all = App.store.prefs().sugSeen || {}, seen = new Set(all[plan.id] || []);
-    const fresh = (plan.suggestions || []).filter((s) => s.authorId === me && (s.status === "accepted" || s.status === "declined") && s.resolvedBy && s.resolvedBy !== me && !seen.has(s.id));
+    const fresh = G.unseenDecisions(plan, me);
     if (!fresh.length) return;
-    App.store.setPref("sugSeen", { ...all, [plan.id]: [...seen, ...fresh.map((s) => s.id)].slice(-300) });
+    G.markDecisionsSeen(plan, fresh.map((s) => s.id), me);
     // "Add Fado night", "Stay at Memmo Alfama"; changes say what: "Changing Lisbon's dates to Apr 2–5 (3 nights)"
     const what = (s) => {
       if (!/^edit_/.test(s.type)) return G.describe(plan, s).title;
@@ -339,8 +338,9 @@
     // A live update must not steal the trip name from under the user's cursor.
     const prev = $("[data-testid=trip-name]", head), typing = prev && document.activeElement === prev ? { v: prev.value, a: prev.selectionStart, b: prev.selectionEnd } : null;
     const decide = App.decide?.count?.(plan) || 0;
-    // Nothing to decide, but my own suggestions are waiting or were just decided: one pill to see where they stand.
-    const yours = decide || ro ? 0 : App.decide?.mine?.(plan)?.length || 0;
+    // Nothing to decide, but my own suggestions are still waiting: one pill to see where they stand. Decided ones are
+    // announced once by a toast (notifyResolved) and don't keep the pill alive (UX audit 8: a stale "Your suggestions 1").
+    const yours = decide || ro ? 0 : (App.decide?.mine?.(plan) || []).filter((s) => s.status === "open").length;
     const pill = costPill(plan, ro);
     const people = G.members(plan);
     const html = `
@@ -372,7 +372,7 @@
     const save = () => { if (ro) return; const v = name.value.trim(); if (v && v !== plan.name) App.store.update(plan.id, (p) => { p.name = v; }, "rename trip"); else name.value = plan.name; };
     name.onchange = save; name.onkeydown = (e) => { if (e.key === "Enter") name.blur(); if (e.key === "Escape") { name.value = plan.name; name.blur(); } };
     const dp = $("[data-testid=decide-pill]", head), yp = $("[data-testid=yours-pill]", head), cp = $("[data-testid=cost-pill]", head);
-    if (dp) dp.onclick = () => App.sheets.open("decide");
+    if (dp) dp.onclick = () => openDecide(plan);
     if (yp) yp.onclick = () => App.sheets.open("decide");
     if (cp) cp.onclick = () => App.sheets.open("costs");
     $("[data-testid=invite-btn]", head).onclick = () => App.sheets.open("people");
@@ -383,6 +383,20 @@
     renderVersionBar(plan);
   }
   shell.renderHeader = renderHeader;
+
+  /** "To decide": with exactly one item that has a card in the plan, go to that card (it has the same Accept / vote
+   *  buttons) instead of opening a second copy in a sheet; otherwise open the sheet. */
+  function openDecide(plan) {
+    const list = App.decide?.pending?.(plan) || [];
+    const card = list.length === 1 && document.querySelector(`[data-testid=plan] [data-testid=proposal][data-sug="${CSS.escape(list[0].id)}"]`);
+    if (!card || !card.getClientRects().length) return App.sheets.open("decide");      // none, or in a folded day
+    if (App.sheets.current?.()) closeSheet();
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    card.classList.remove("s-flash"); void card.offsetWidth; card.classList.add("s-flash");
+    setTimeout(() => card.classList.remove("s-flash"), 2200);
+    (card.querySelector("[data-testid=accept], [data-testid=vote-up]"))?.focus({ preventScroll: true });
+  }
+  shell.openDecide = openDecide;
 
   /** A version ("Sam's version") gets a slim banner under the header: whose version, "Suggest these changes to Maya"
    *  (its creator, when they don't organize the main trip), Compare, Back to main trip. */

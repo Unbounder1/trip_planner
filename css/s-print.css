@@ -32,7 +32,10 @@ h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
 .s-plan-pane img { max-height: 45mm !important; object-fit: cover; }
 [data-testid="item"] img { max-height: 14mm !important; max-width: 20mm !important; }
 a { color: #000 !important; text-decoration: none !important; }
-[data-testid="proposal"], [data-testid="today-card"] { display: none !important; }
+[data-testid="proposal"], .sp-today-pv, [data-testid="tonight"], [data-testid="add-place"], .sp-next-l { display: none !important; }
+/* During the trip today's day sits in the Today box at the top: print it as a plain day */
+.sp-today { background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; }
+.sp-today-tag { background: none !important; color: #000 !important; padding: 0 !important; }
 /* Plan-list controls that mean nothing on paper (js/s/plan.js) */
 .sp-add, .sp-route, .sp-book, [data-testid="add-stop"], [data-testid="day-menu"], [data-testid="first-stop-input"],
 [data-testid="add-dropdown"], [data-testid="stop-edit"], [data-testid="idea-move"], [data-testid="today-directions"] { display: none !important; }

@@ -1,17 +1,21 @@
 /* Tripboard (simple): hotel chooser sheet, one per stop.
  *
  * App.sheets.open("hotel", { stayId })
- *   - rooms stepper (plan.rooms, default ceil(travelers / 2)): the same number the Costs sheet uses
+ *   - rooms stepper: App.roomsFor(plan) = ceil(travelers / 2) until someone changes it here (then plan.rooms with
+ *     plan.roomsSet = true), so the count follows the group as people join. Costs uses the same helper.
  *   - chosen hotel on top (photo, price per night per room, "Total for 2 rooms · 2 nights: $720", Booked toggle,
  *     booking links, Change)
  *   - options: bundled research (App.data.hotelsFor) + server hotels near the stop (online only): first live prices for
- *     the stop's dates (/api/hotels/live, "Live prices · <provider> · updated N min ago"), with /api/hotels?bbox= in parallel;
+ *     the stop's dates (/api/hotels/live, "Live prices for your dates · updated N min ago", provider in a tooltip, plus
+ *     "Price for your dates · taxes and fees may differ on the booking site"), with /api/hotels?bbox= in parallel;
  *     merged and deduped by name (a live price replaces an older bundled one); two controls only: sort (Price / Rating / Closest) and max price per night
  *   - no list for the city: no sort/filter, just "Search on Booking.com" / "Google Hotels" (dates + guests filled in)
  *     and "＋ Add the hotel you booked": ONE field with place search (picking a place fills the name) + optional price
  * Prices: `pn` = per room per night, `total` = per room for the whole stay (what js/budget.js expects).
  * Totals come from App.costs.hotelStay so this sheet and the Costs sheet always agree.
  * "Booked" is stored as stay.hotel.booked (cleared when another hotel is chosen).
+ * Booking: the chosen hotel shows "Book ↗" (its own booking url, else a Booking.com search with the dates, guests and
+ * rooms filled in); the "Hotel in X: Y" toast after choosing has "Book ↗" and "Undo".
  * Map: the sheet is non-modal (over the plan pane on desktop, under a map on phones) and the options show on the map as
  * price pills (App.tripmap.showHotels): exactly the filtered list. Hover a card ↔ its pin lights up; click/tap a pin →
  * the list scrolls to its card. "Search as I move the map" (on by default): after the user pans/zooms, the list shows
@@ -107,22 +111,38 @@
       done();
     });
   }
-  /** "Live prices · LiteAPI · updated 5 min ago" */
-  function liveNote(stay) {
+  /** "Live prices for your dates · updated 5 min ago" + what the price means. The provider's name is only a tooltip
+   *  (travelers don't know what "LiteAPI" is). `one`: the chosen hotel's own price. */
+  function liveNote(stay, { one = false } = {}) {
     const m = live[stay.id]?.meta;
     if (!m?.live) return "";
     const t = Date.parse(m.cachedAt || ""), mins = isFinite(t) ? Math.max(0, Math.round((Date.now() - t) / 60000)) : null;
     const when = mins == null ? "" : mins < 1 ? " · updated just now" : mins < 120 ? ` · updated ${mins} min ago` : ` · updated ${Math.round(mins / 60)} h ago`;
-    return `<p class="ht-live" data-testid="hotel-live-note"><span class="ht-live-dot" aria-hidden="true"></span>Live prices · ${esc(m.providerName || m.provider)}${esc(when)}</p>`;
+    const who = m.providerName || m.provider;
+    return `<div class="ht-live-box"><p class="ht-live" data-testid="hotel-live-note"${who ? ` title="${esc(`Prices from ${who}`)}"` : ""}><span class="ht-live-dot" aria-hidden="true"></span>${one ? "Live price" : "Live prices"} for your dates${esc(when)}</p>
+      <p class="ht-live-cap" data-testid="hotel-price-caption">Price for your dates · taxes and fees may differ on the booking site</p></div>`;
+  }
+  /** Is the chosen hotel's price one of the live prices we just got? */
+  function chosenIsLive(stay, h) {
+    const l = live[stay.id];
+    return !!(l?.meta?.live && Array.isArray(l.list) && h?.pn != null && l.list.some((x) => norm(x.name) === norm(h.name)));
   }
 
-  const roomsOf = (plan) => App.costs?.rooms?.(plan) || Math.max(1, +plan.rooms || 1);
   const travelersOf = (plan) => Math.max(1, G()?.members?.(plan)?.length || plan.people || 2);
+  /** Rooms the group books (one definition, shared with Costs): one per two travelers, following the group as people
+   *  join or leave, until someone sets the number in the hotel sheet (plan.roomsSet). A plan.rooms stored at creation
+   *  is only the default of that moment, so it is not used on its own. */
+  App.roomsFor = (plan) => (plan?.roomsSet && +plan.rooms > 0 ? Math.min(30, Math.max(1, Math.round(+plan.rooms))) : Math.max(1, Math.ceil(travelersOf(plan || {}) / 2)));
+  const roomsOf = (plan) => App.roomsFor(plan);
   /** { pn, nights, rooms, total } for this hotel at this stop: shared with the Costs sheet. */
   function stayNums(h, stay, plan) {
-    if (App.costs?.hotelStay) return App.costs.hotelStay(h, stay, plan);
-    const n = nightsOf(stay), r = roomsOf(plan), per = h.pn != null ? h.pn * n : h.total;
-    return { pn: h.pn, nights: n, rooms: r, total: per != null ? per * r : null };
+    const r = roomsOf(plan);
+    if (App.costs?.hotelStay) {
+      const x = App.costs.hotelStay(h, stay, plan);
+      return x.rooms === r ? x : { ...x, rooms: r, total: x.perRoom != null ? x.perRoom * r : null };
+    }
+    const n = nightsOf(stay), per = h.pn != null ? h.pn * n : h.total;
+    return { pn: h.pn, nights: n, rooms: r, perRoom: per, total: per != null ? per * r : null };
   }
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
   /** "$180 /night per room" + "Total for 2 rooms · 2 nights: $720" */
@@ -181,7 +201,23 @@
     App.store.setHotel(plan.id, stay.id, hotel);
     ui.changing = false; ui.adding = false;
     App.sheets.close();
-    App.ui.toast(`Hotel in ${stay.name}: ${short(h.name)}`, { action: { label: "Undo", fn: () => App.store.undo() } });
+    chosenToast(`Hotel in ${stay.name}: ${short(h.name)}`, bookingLinks(hotel, stay, S.get(plan.id) || plan)[0]);
+  }
+  /** "Hotel in Lisbon: Grand · Book ↗ · Undo": booking is the next step, so it is one click away. */
+  function chosenToast(msg, [site, url]) {
+    let host = $("#tb-toasts"); if (!host) { host = U.h(`<div id="tb-toasts" aria-live="polite"></div>`); document.body.appendChild(host); }
+    const t = U.h(`<div class="tb-toast ht-toast" data-testid="toast"><span>${esc(msg)}</span>
+      <a href="${esc(url)}" target="_blank" rel="noopener" data-testid="toast-book" title="${esc(`Opens ${site.replace(/^Book on /, "")}`)}">Book ↗</a>
+      <button data-testid="toast-undo">Undo</button></div>`);
+    let timer;
+    const kill = () => { clearTimeout(timer); t.classList.remove("in"); t.removeAttribute("data-testid"); setTimeout(() => t.remove(), 200); };
+    $("[data-testid=toast-undo]", t).addEventListener("click", () => { App.store.undo(); kill(); });
+    $("[data-testid=toast-book]", t).addEventListener("click", () => setTimeout(kill, 300));
+    host.appendChild(t); requestAnimationFrame(() => t.classList.add("in"));
+    [...host.querySelectorAll(".tb-toast:not(.gone)")].slice(0, -2).forEach((o) => o.remove());
+    timer = setTimeout(kill, 9000);
+    t.addEventListener("mouseenter", () => clearTimeout(timer));
+    t.addEventListener("mouseleave", () => { clearTimeout(timer); timer = setTimeout(kill, 4000); });
   }
   function setBooked(plan, stay, on) {
     App.store.update(plan.id, (p) => { const s = p.stays.find((x) => x.id === stay.id); if (s?.hotel) s.hotel.booked = !!on; }, on ? "mark hotel booked" : "mark hotel not booked");
@@ -196,10 +232,17 @@
         <h3>${esc(h.name)}</h3>
         <div class="ht-meta">${stars(h.stars)}${h.rating ? `<span class="ht-rating">${esc(h.rating)}</span>` : ""}${h.area ? `<span class="ht-area">${esc(String(h.area).split(";")[0])}</span>` : ""}</div>
         ${priceHTML(h, stay, plan, { big: true })}
+        ${!ui.changing && chosenIsLive(stay, h) ? liveNote(stay, { one: true }) : ""}
         <label class="ht-booked ${h.booked ? "on" : ""}"><input type="checkbox" data-testid="hotel-booked" ${h.booked ? "checked" : ""}><span class="sw"></span><span>${h.booked ? "Booked ✓" : "Booked?"}</span></label>
-        <div class="ht-links">${bookingLinks(h, stay, plan).map(([l, u], i) => `<a class="s-btn sm ${i === 0 && !h.booked ? "primary" : ""}" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}</div>
+        ${linksHTML(h, stay, plan)}
         <div class="ht-chosen-foot"><button class="s-btn sm" data-act="change">${ui.changing ? "Hide other hotels" : "Change"}</button><button class="ht-linkbtn" data-act="remove">Remove</button></div>
       </div></section>`;
+  }
+  /** "Book ↗" (the hotel's own booking link, else Booking.com with dates, guests and rooms) + the other sites, smaller. */
+  function linksHTML(h, stay, plan) {
+    const [[site, url], ...rest] = bookingLinks(h, stay, plan);
+    return `<div class="ht-links"><a class="s-btn sm ${h.booked ? "" : "primary"}" href="${esc(url)}" target="_blank" rel="noopener" data-testid="hotel-book" title="${esc(`Opens ${site.replace(/^Book on /, "")}`)}">Book ↗</a>
+      ${rest.map(([l, u]) => `<a class="ht-alt" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}</div>`;
   }
   const hid = (h) => norm(h.name);
   const inArea = (h, a) => has(h) && h.lat >= a.s && h.lat <= a.n && (a.w <= a.e ? h.lng >= a.w && h.lng <= a.e : h.lng >= a.w || h.lng <= a.e);
@@ -213,7 +256,7 @@
         <div class="ht-meta">${stars(h.stars)}${meta}${perk(h)}</div>
         <div class="ht-opt-foot">
           ${priceHTML(h, stay, plan)}
-          ${isChosen ? `<span class="ht-yours">✓ Your hotel</span>` : `<button class="s-btn sm primary" data-testid="hotel-choose">Choose</button>`}
+          ${isChosen ? `<span class="ht-yours">✓ Your hotel <a href="${esc(bookingLinks(h, stay, plan)[0][1])}" target="_blank" rel="noopener" data-testid="hotel-opt-book">Book ↗</a></span>` : `<button class="s-btn sm primary" data-testid="hotel-choose">Choose</button>`}
         </div>
       </div></article>`;
   }
@@ -323,7 +366,7 @@
     act("rooms", (e) => {
       const d = +e.currentTarget.dataset.d, cur = roomsOf(S.get(plan.id) || plan), next = Math.min(30, Math.max(1, cur + d));
       if (next === cur) return;
-      S.update(plan.id, (p) => { p.rooms = next; }, "rooms");
+      S.update(plan.id, (p) => { p.rooms = next; p.roomsSet = true; }, "rooms");
       App.undoToast?.(`${plural(next, "room")}. Costs updated.`);
     });
     $("[data-testid=hotel-booked]", el)?.addEventListener("change", (e) => {
@@ -406,5 +449,5 @@
     render,
     onClose() { ui.changing = false; ui.adding = false; ui.area = null; ui.sel = null; App.tripmap?.clearHotels?.(); },
   });
-  App.hotelSheet = { options: (stay) => options(stay), links: (h, stay, plan) => bookingLinks(h, stay, plan), nums: stayNums, priceHTML };
+  App.hotelSheet = { options: (stay) => options(stay), links: (h, stay, plan) => bookingLinks(h, stay, plan), nums: stayNums, priceHTML, rooms: roomsOf };
 })();

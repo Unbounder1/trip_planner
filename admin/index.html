@@ -16,12 +16,27 @@
 <div id="gate" class="gate" hidden>
   <form id="login-form" class="gate-card" novalidate>
     <div class="brand brand-lg"><span class="logo" aria-hidden="true">◆</span> Tripboard <b>Ops</b></div>
-    <p class="muted" id="gate-msg">Sign in with an admin account.</p>
+    <p class="muted" id="gate-msg">Sign in with your Tripboard account. Admins are set by <code>ADMIN_EMAILS</code> on the server.</p>
     <label class="field"><span>Email</span><input id="login-email" type="email" autocomplete="username" required></label>
     <label class="field"><span>Password</span><input id="login-password" type="password" autocomplete="current-password" required></label>
     <p class="form-error" id="login-error" role="alert"></p>
     <button class="btn primary block" type="submit">Sign in</button>
-    <p class="muted small">Admins are the emails listed in <code>ADMIN_EMAILS</code> on the server. <a href="/">Back to the trip app</a></p>
+    <div class="callout" id="setup-offer" data-testid="admin-setup-offer" hidden>
+      <p>No account for your admin email yet? If it's listed in <code>ADMIN_EMAILS</code>, create it here.</p>
+      <button class="btn block" id="setup-open" type="button">Create your admin account</button>
+    </div>
+    <p class="muted small"><a href="/">Back to the trip app</a></p>
+  </form>
+  <form id="setup-form" class="gate-card" novalidate hidden>
+    <div class="brand brand-lg"><span class="logo" aria-hidden="true">◆</span> Tripboard <b>Ops</b></div>
+    <h1 class="h2">Create your admin account</h1>
+    <p class="muted">Use an email listed in <code>ADMIN_EMAILS</code>. You can also use this account in the trip app.</p>
+    <label class="field"><span>Email</span><input id="setup-email" type="email" autocomplete="username" required></label>
+    <label class="field"><span>Your name</span><input id="setup-name" autocomplete="name" maxlength="60" required></label>
+    <label class="field"><span>Password (8+ characters)</span><input id="setup-password" type="password" autocomplete="new-password" minlength="8" required></label>
+    <p class="form-error" id="setup-error" role="alert"></p>
+    <button class="btn primary block" type="submit">Create admin account</button>
+    <p class="muted small"><button class="link-btn" id="setup-back" type="button">I already have an account: sign in</button></p>
   </form>
   <div id="not-admin" class="gate-card" hidden>
     <div class="brand brand-lg"><span class="logo" aria-hidden="true">◆</span> Tripboard <b>Ops</b></div>
@@ -52,6 +67,10 @@
   </aside>
 
   <main class="main">
+    <div class="status-strip" id="status-strip" role="status" aria-label="Live data status">
+      <a href="#server" class="status-item" data-testid="status-live" id="status-live"><span class="dot"></span><span>Live hotel prices: …</span></a>
+      <a href="#server" class="status-item" data-testid="status-guides" id="status-guides"><span class="dot"></span><span>Guides &amp; photos: …</span></a>
+    </div>
     <!-- HOTELS -->
     <section class="view" id="view-hotels" aria-labelledby="h-hotels" hidden>
       <header class="view-head">
@@ -242,8 +261,8 @@
         </div>
       </div>
       <div class="panel live-panel" id="guide-panel" aria-labelledby="h-guides">
-        <div class="panel-head"><h2 id="h-guides">Recommendations &amp; photos</h2><span class="muted small" id="guide-summary"></span></div>
-        <p class="muted small">Guides (things to do, food, tips) and photos for any city are gathered live from Wikivoyage, Wikipedia,
+        <div class="panel-head"><h2 id="h-guides">Guides &amp; photos</h2><span class="muted small" id="guide-summary"></span></div>
+        <p class="muted small">The trip app's Guide (things to do, food, tips) and photos for any city are gathered live from Wikivoyage, Wikipedia,
           Wikidata/Commons and OpenStreetMap, cached on the server, with optional keyed providers. See <code>docs/GUIDE_DATA.md</code>.</p>
         <ul class="live-provs" id="guide-providers"></ul>
         <dl class="kv" id="guide-stats"></dl>

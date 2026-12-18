@@ -131,7 +131,7 @@ def test_declined_notice_reaches_the_author_live(server, maya, new_page):
     s.type_enter(tid(sam, "day").nth(1).get_by_test_id("day-add-input"), "Fado night 9pm", wait_suggestions=False)
     prop = maya.get_by_test_id("plan").get_by_test_id("proposal").filter(has_text="Fado night")
     expect(prop).to_be_visible(timeout=LIVE)
-    expect(prop).to_contain_text(re.compile(r"Adding Fado night · Sat 9pm"))
+    expect(prop).to_contain_text(re.compile(r"Adding Fado night · 9pm"))  # under Saturday: no repeated day
     u.click(prop.get_by_test_id("decline"))
     notice = sam.get_by_test_id("toast").filter(has_text="Maya declined your suggestion: Add Fado night")
     expect(notice).to_have_count(1, timeout=LIVE)
@@ -236,7 +236,9 @@ def test_accepted_and_declined_notices_once(desktop, user):
     expect(desktop.get_by_test_id("toast").filter(has_text="your suggestion")).to_have_count(0)
     me_as(desktop, "Bea")
     expect(desktop.get_by_test_id("toast").filter(has_text=re.compile(r"of your suggestions accepted, 1 declined|Alex (accepted|declined) your suggestion"))).to_have_count(1)
-    seen = desktop.evaluate("() => (App.store.prefs().sugSeen || {})[App.store.active().id] || []")
+    # remembered per trip + member in localStorage (audit 8: a decision toast shows once, across reloads and tabs)
+    seen = desktop.evaluate("""() => { const p = App.store.active();
+        return JSON.parse(localStorage.getItem('tb.sugSeen.v2:' + p.id + ':' + App.group.meId(p)) || '[]'); }""")
     assert len(seen) == 2
     desktop.wait_for_timeout(7000)  # let it go
     me_as(desktop, "Alex")
@@ -285,7 +287,7 @@ def test_suggestion_sentences_read_naturally(desktop, user):
     assert full == f"Bea suggests changing {name}'s dates to Dec 28–Jan 1 (4 nights)", full
     day = day_for(desktop, r"Jan\s*9\b")
     user.type_enter(day.get_by_test_id("day-add-input"), "Fado night 9pm", wait_suggestions=False)
-    expect(day.get_by_test_id("proposal").filter(has_text="Fado night")).to_contain_text("Adding Fado night · Sat 9pm")
+    expect(day.get_by_test_id("proposal").filter(has_text="Fado night")).to_contain_text("Adding Fado night · 9pm")
     # An edit names the activity once, then says "its"
     s = open_item(user, desktop, "Beijing Road")
     user.fill(tid(desktop, "item-time"), "19:00")

@@ -1636,6 +1636,7 @@ def r_overview(req):
         hotels = q("SELECT COUNT(*) FROM hotels")
         priced = q("SELECT COUNT(*) FROM hotels WHERE price_usd IS NOT NULL")
         by_provider = {r[0]: r[1] for r in c.execute("SELECT provider, COUNT(*) FROM hotels GROUP BY provider")}
+        live_hotels = sum(n for p, n in by_provider.items() if p in hp.PROVIDERS)
         jobs = {r[0]: r[1] for r in c.execute("SELECT status, COUNT(*) FROM admin_jobs GROUP BY status")}
         running = c.execute("SELECT * FROM admin_jobs WHERE status = 'running' ORDER BY created_at LIMIT 5").fetchall()
         active7 = q("SELECT COUNT(*) FROM users WHERE COALESCE(last_seen_at, created_at) >= ?",
@@ -1650,11 +1651,34 @@ def r_overview(req):
         "version": a.ext.version, "python": platform.python_version(), "uptimeSeconds": int(time.time() - a.ext.started_at),
         "startedAt": datetime.fromtimestamp(a.ext.started_at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "users": users, "disabledUsers": disabled, "activeUsers7d": active7, "plans": plans, "planVersions": versions,
-        "hotels": hotels, "hotelsWithPrice": priced, "hotelsByProvider": by_provider, "jobs": jobs,
+        "hotels": hotels, "hotelsWithPrice": priced, "hotelsLive": live_hotels, "hotelsByProvider": by_provider, "jobs": jobs,
         "running": [a.job_json(r) for r in running], "dbBytes": db, "disk": disk, "dataDir": a.data_dir,
         "allowSignup": a.ext.allow_signup(), "admins": sorted(a.ext.config.admin_emails), "backups": len(a.list_backups()),
         "overpassUrl": overpass_url(), "overpassDelay": overpass_delay(), "amadeus": amadeus_configured(),
+        "live": _live_summary(), "guides": _guides_summary(a),
     }
+
+
+def _live_summary():
+    """For the admin status strip and Configuration card: is any live hotel price provider configured?"""
+    on = hp.configured()
+    return {"on": bool(on), "active": on[0].name if on else None,
+            "providers": [{"id": p.id, "name": p.name, "configured": p.configured(), "env": list(p.env)} for p in hp.PROVIDERS.values()]}
+
+
+def _guides_summary(a):
+    """Live guides & photos (server/guide_providers.py): on unless GUIDES=0 or the module is missing."""
+    g = getattr(a.ext.app, "guides", None)
+    if g is None:
+        return {"on": False, "sources": []}
+    try:
+        provs = [p for p in g.providers() if p.get("enabled")]
+    except Exception:
+        provs = []
+    # Short names for the strip, the main free sources first; Wikidata/Commons (photo credits) goes with Wikipedia.
+    first = {"wikivoyage": 0, "wikipedia": 1, "overpass": 2}
+    provs = sorted((p for p in provs if p["id"] != "wikidata"), key=lambda p: first.get(p["id"], 9))
+    return {"on": True, "sources": [{"overpass": "OpenStreetMap"}.get(p["id"], p["name"]) for p in provs]}
 
 
 @route("GET", r"/api/admin/providers")
@@ -1665,9 +1689,10 @@ def r_providers(req):
          "detail": "Overpass API at %s, %s s between requests%s." % (overpass_url(), overpass_delay(),
                                                                     " (self-hosted)" if custom else " (public instance: be gentle)"),
          "selfHosted": custom},
-        {"id": "amadeus", "name": "Amadeus (prices: needs AMADEUS_KEY/AMADEUS_SECRET env)", "available": amadeus_configured(),
+        {"id": "amadeus", "name": "Amadeus (closed to new users)", "available": amadeus_configured(),
          "detail": ("Using %s." % amadeus_base()) if amadeus_configured() else
-         "Set AMADEUS_KEY and AMADEUS_SECRET (and AMADEUS_ENV=production for live data) on the server and restart it."},
+         "Amadeus closed self-service sign-ups in July 2026; only existing Enterprise keys (AMADEUS_KEY/AMADEUS_SECRET) work. "
+         "For live prices set LITEAPI_KEY or SERPAPI_KEY instead (Server tab)."},
         {"id": "import", "name": "Import JSON file", "available": True,
          "detail": "A file shaped like data/hotels-*.json: {checkin, nights, hotels:[{name, lat, lng, stars, totalUsd, perNightUsd, images, url}]}"},
     ]}
@@ -1917,7 +1942,8 @@ def r_hotel_stats(req):
         by_job = [dict(job=r[0], title=r[1], n=r[2]) for r in c.execute(
             "SELECT h.job_id, j.title, COUNT(*) FROM hotels h LEFT JOIN admin_jobs j ON j.id = h.job_id GROUP BY h.job_id ORDER BY 3 DESC LIMIT 50")]
         priced = c.execute("SELECT COUNT(*) FROM hotels WHERE price_usd IS NOT NULL").fetchone()[0]
-    return {"total": total, "withPrice": priced, "byProvider": by_provider, "byKind": by_kind, "byStars": by_stars, "byJob": by_job}
+    live = sum(r["n"] for r in by_provider if r["provider"] in hp.PROVIDERS)
+    return {"total": total, "withPrice": priced, "live": live, "byProvider": by_provider, "byKind": by_kind, "byStars": by_stars, "byJob": by_job}
 
 
 @route("GET", r"/api/admin/scripts")

@@ -90,12 +90,12 @@ def test_people_sheet_has_one_approval_switch(desktop, user):
     desktop.wait_for_function("() => App.store.active().approval === 'everyone'", timeout=3000)
     expect(tid(desktop, "approval-setting").get_by_role("switch")).not_to_be_checked()
     expect(tid(desktop, "approval-setting")).to_contain_text("Off: travelers change the trip directly")
-    # a traveler sees it, read-only
+    # a traveler gets one plain sentence instead of a switch they can't use (audit 8)
     user.click(tid(desktop, "approval-setting"))
     desktop.wait_for_function("() => App.store.active().approval === 'organizers'", timeout=3000)
     me_as(desktop, "Bea")
-    expect(tid(desktop, "approval-setting").get_by_role("switch")).to_be_disabled()
-    expect(tid(desktop, "approval-setting")).to_contain_text("need an organizer's approval")
+    expect(tid(desktop, "approval-setting")).to_have_count(0)
+    expect(tid(desktop, "approval-note")).to_contain_text("approval")
 
 
 # ───────────────────────────── 3 + 4. Hotels ─────────────────────────────
@@ -189,7 +189,8 @@ def test_past_suggestions_sink_and_can_be_dismissed(desktop, user):
         expect(pill).to_contain_text(str(len(live)))
     else:
         expect(pill).to_have_count(0)
-    desktop.evaluate("() => App.sheets.open('decide')") if not live else user.click(pill)
+    # (with exactly one live item the pill jumps to its inline card, audit 8; open the list directly here)
+    desktop.evaluate("() => App.sheets.open('decide')") if len(live) <= 1 else user.click(pill)
     s = sheet(desktop)
     sec = tid(desktop, "decide-past")
     expect(sec).to_contain_text("Past dates")
@@ -283,7 +284,7 @@ def test_online_invite_words_and_traveler_menu(server, new_page):
     # People sheet: link roles in the shared words
     u.click(tid(maya, "invite-btn"))
     role = tid(maya, "invite-role")
-    assert [o.strip() for o in role.locator("option").all_inner_texts()] == ["Can suggest & vote", "Can only view"]
+    assert [o.strip() for o in role.locator("option").all_inner_texts()] == ["Traveler (suggests & votes)", "Viewer (can only view)"]
     expect(tid(maya, "invite-help")).to_contain_text("suggest changes and vote")
     expect(tid(maya, "approval-setting")).to_contain_text("Travelers' changes need my approval")
     tid(maya, "sheet-close").last.click()

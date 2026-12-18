@@ -77,6 +77,7 @@ def test_f2_local_script_for_driver(mobile, muser):
     card = sheet(mobile).locator("*", has=mobile.get_by_test_id("guide-add")).filter(has_text="Tao Tao Ju").last
     expect(card).to_be_visible()
     muser.tap(card.get_by_test_id("guide-add"))
+    muser.tap(mobile.get_by_role("menuitem").first)  # the day picker
     mobile.keyboard.press("Escape")
     muser.tap(item(mobile, "Tao Tao Ju").locator("b").first)
     s = sheet(mobile)

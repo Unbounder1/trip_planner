@@ -84,7 +84,8 @@
     el.innerHTML = `<div class="si si-view" data-testid="item-sheet" data-readonly="1">
       <h3 class="si-ghost-title" data-testid="item-view-title">${U.eventIcon(e)} ${esc(e.title)}</h3>
       <p class="si-when" data-testid="item-view-when">${esc(when)}${e.status === "booked" ? ` <span class="tb-chip green">Booked</span>` : ""}</p>
-      ${dir ? `<a class="s-btn primary si-wide" data-testid="item-directions" href="${esc(dir)}" target="_blank" rel="noopener">➤ Directions</a>` : ""}
+      ${dir ? `<a class="s-btn primary si-wide" data-testid="item-directions" href="${esc(dir)}" target="_blank" rel="noopener">➤ Directions</a>`
+        : !travel && PU().mapSearchUrl(e, st) ? `<a class="s-btn si-wide" data-testid="item-directions" href="${esc(PU().mapSearchUrl(e, st))}" target="_blank" rel="noopener">🔎 Search “${esc(e.title)}” on the map</a>` : ""}
       <dl class="si-ro">
         ${place ? `<dt>${travel ? "Route" : "Place"}</dt><dd data-testid="item-view-place">${esc(place)}</dd>` : ""}
         ${cost ? `<dt>Cost</dt><dd data-testid="item-view-cost">${esc(cost)}</dd>` : ""}
@@ -118,7 +119,7 @@
       ${pending.length ? `<div class="si-pending">${pending.map((s) => PU().proposalHTML(plan, s)).join("")}</div>` : ""}
       <div class="si-title-row"><span class="si-ic">${U.eventIcon(e)}</span><textarea class="si-title" data-testid="item-title" rows="1" aria-label="Title">${esc(e.title)}</textarea></div>
       <div class="si-actions">
-        ${dir ? `<a class="s-btn primary" data-testid="item-directions" href="${esc(dir)}" target="_blank" rel="noopener">➤ Directions</a>` : `<button class="s-btn primary" disabled data-testid="item-directions">➤ Directions</button>`}
+        ${dir ? `<a class="s-btn primary" data-testid="item-directions" href="${esc(dir)}" target="_blank" rel="noopener">➤ Directions</a>` : `<button class="s-btn" data-testid="item-add-place" title="Directions need a place">📍 Add place</button>`}
         <label class="si-switch" data-testid="item-booked-wrap"><input type="checkbox" class="si-sw" data-testid="item-booked" ${booked ? "checked" : ""}><span class="si-sw-l">${booked ? "Booked" : "Not booked"}</span></label>
       </div>
       ${e.optional ? `<div class="si-optional">This is a backup option. <button class="sp-link" data-testid="item-make-plan">Make it part of the plan</button></div>` : ""}
@@ -202,6 +203,10 @@
     conf.addEventListener("change", saveConfirm);
 
     const place = q("item-place");
+    // No place yet: "Add place" (here, or the plan's next-up row) goes straight to the place field.
+    const focusPlace = () => { const f = place || q("item-to"); if (f) { f.scrollIntoView({ block: "center" }); f.focus(); } };
+    q("item-add-place")?.addEventListener("click", focusPlace);
+    if (args.focus === "place" && !args._focused) { args._focused = true; setTimeout(focusPlace, 60); }
     if (place) {
       let picked = null;
       // Places around this stop only (~60 km); App.geo.search reads withinKm from `near`.

@@ -87,11 +87,34 @@
     if (c.label && !short) return c.label;
     return `${U.money(c.usd)}${c.perPerson ? " per person" : ""}`;
   }
+  /** Directions to a thing on the map. Without coordinates only a typed place/address is searched; a bare title
+   *  ("Fado dinner") is not a place, so this returns null and callers offer "Add place" instead of guessing. */
   function directionsUrl(e, stay) {
     const lat = e?.lat ?? e?.from?.lat, lng = e?.lng ?? e?.from?.lng;
     if (lat != null && lng != null) return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
-    const q = [e?.location || e?.title || e?.name, stay?.name].filter(Boolean).join(", ");
+    const where = String(e?.location || "").trim();
+    const q = where ? [where, stay?.name && !where.toLowerCase().includes(String(stay.name).toLowerCase()) ? stay.name : ""].filter(Boolean).join(", ") : "";
     return q ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}` : null;
+  }
+  /** A labelled map search for a title with no place (only where the place can't be added, e.g. view only). */
+  function mapSearchUrl(e, stay) {
+    const q = [e?.title || e?.name, stay?.name].filter(Boolean).join(", ");
+    return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : null;
+  }
+  /** The next thing's one button: Directions, or "Add place" when it has no place yet. */
+  function nextActHTML(plan, e, stay) {
+    const url = directionsUrl(e, stay);
+    if (url) return `<a class="s-btn primary sm sp-dir" data-act="link" href="${esc(url)}" target="_blank" rel="noopener" data-testid="today-directions">Directions</a>`;
+    return App.readOnly?.(plan) ? "" : `<button class="s-btn sm sp-dir" data-act="add-place" data-id="${esc(e.id)}" data-testid="add-place">📍 Add place</button>`;
+  }
+  /** Where to book a chosen hotel: its own page, else a Booking.com search for the stop's dates and group. */
+  function hotelBookUrl(h, stay, plan) {
+    if (h?.url && /^https?:\/\//i.test(h.url)) return h.url;
+    const links = App.hotelSheet?.links?.(h, stay, plan) || [];
+    const bk = links.find((l) => /booking\.com/i.test(l[1] || ""));
+    if (bk) return bk[1];
+    const n = Math.max(1, G.members(plan).length || plan.people || 2);
+    return `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(`${h.name} ${stay.name}`)}${stay.checkin ? `&checkin=${stay.checkin}&checkout=${stay.checkout}` : ""}&group_adults=${n}&no_rooms=${Math.ceil(n / 2)}&group_children=0`;
   }
   /** "Any time" first (like all-day items in a calendar), in their original order; then timed ones by start. */
   function sortRows(rows) {
@@ -165,9 +188,10 @@
     if ("name" in d && d.name !== b.name) out.push(`renaming ${subj()} ${d.name}`);
     return out;
   }
-  function sentence(plan, s) {
+  function sentence(plan, s, { inDay = false } = {}) {
     const who = memberName(plan, s.authorId), d = s.data || {}, b = s.before || {};
-    const when = whenText(d);
+    // Under its own day, the day name would repeat the header ("Adding Fado night · 9pm" under Saturday).
+    const when = inDay && d.date ? (d.start ? U.fmtTime(d.start) : "") : whenText(d);
     switch (s.type) {
       case "add_event": return `${who} suggests adding ${d.title || "something"}${when ? ` · ${when}` : ""}`;
       case "edit_event": { const t = b.title || "this", ph = changePhrases(plan, s, t); return `${who} suggests ${ph.length ? listJoin(ph) : `changing ${t}`}`; }
@@ -181,28 +205,28 @@
     }
   }
   /** The suggestion without its author ("Adding Hotpot · 7pm"): the card's "Suggested by Bea" label names them. */
-  function whatOf(plan, s) {
-    const full = sentence(plan, s), who = memberName(plan, s.authorId);
+  function whatOf(plan, s, opts) {
+    const full = sentence(plan, s, opts), who = memberName(plan, s.authorId);
     let r = full;
     if (full.startsWith(`${who} suggests `)) r = full.slice(who.length + 10);
     else if (full.startsWith(`${who} has an idea: `)) r = "Idea: " + full.slice(who.length + 14);
     return r.charAt(0).toUpperCase() + r.slice(1);
   }
-  function proposalHTML(plan, s, { open = false } = {}) {
+  function proposalHTML(plan, s, { open = false, inDay = false } = {}) {
     const m = G.member(plan, s.authorId), t = G.tally(plan, s), me = G.meId(plan), my = s.votes?.[me] || 0;
     const canDecide = G.canDecide(plan), ro = App.readOnly?.(plan);
     const by = `<small class="gp-by" data-testid="proposal-by">Suggested by <b>${esc(s.authorId === me ? "you" : m?.name || "someone")}</b></small>`;
     if (ro) return `<div class="sp-prop gp-ghost" data-testid="proposal" data-sug="${esc(s.id)}" style="--c:${esc(m?.color || "#1a73e8")}">
       <div class="sp-prop-main">${G.avatar(m, 26)}
-        <div class="sp-prop-txt">${by}<b>${esc(whatOf(plan, s))}</b>${s.message ? `<small>“${esc(s.message)}”</small>` : ""}</div></div>
+        <div class="sp-prop-txt">${by}<b>${esc(whatOf(plan, s, { inDay }))}</b>${s.message ? `<small>“${esc(s.message)}”</small>` : ""}</div></div>
       ${t.up || t.down ? `<div class="sp-prop-acts"><span class="sp-tally">👍 ${t.up || 0} · 👎 ${t.down || 0}</span></div>` : ""}</div>`;
     return `<div class="sp-prop gp-ghost" data-testid="proposal" data-sug="${esc(s.id)}" ${open ? `data-act="open-sug"` : ""} style="--c:${esc(m?.color || "#1a73e8")}">
       <div class="sp-prop-main">${G.avatar(m, 26)}
-        <div class="sp-prop-txt">${by}<b>${esc(whatOf(plan, s))}</b>${s.message ? `<small>“${esc(s.message)}”</small>` : ""}${s.comments?.length ? `<small class="sp-prop-c">💬 ${plural(s.comments.length, "comment")}</small>` : ""}</div></div>
+        <div class="sp-prop-txt">${by}<b>${esc(whatOf(plan, s, { inDay }))}</b>${s.message ? `<small>“${esc(s.message)}”</small>` : ""}${s.comments?.length ? `<small class="sp-prop-c">💬 ${plural(s.comments.length, "comment")}</small>` : ""}</div></div>
       <div class="sp-prop-acts">
         <button class="sp-vote ${my > 0 ? "on" : ""}" data-act="vote" data-v="1" data-testid="vote-up" aria-label="Vote yes" aria-pressed="${my > 0}">👍 <span>${t.up || ""}</span></button>
         <button class="sp-vote ${my < 0 ? "on" : ""}" data-act="vote" data-v="-1" data-testid="vote-down" aria-label="Vote no" aria-pressed="${my < 0}">👎 <span>${t.down || ""}</span></button>
-        ${canDecide ? `<span class="sp-grow"></span><button class="gp-decline sp-decline" data-act="decline" data-testid="decline">Not now</button><button class="gp-accept sp-accept" data-act="accept" data-testid="accept">Accept</button>` : ""}
+        ${canDecide ? `<span class="sp-grow"></span><button class="gp-accept sp-accept" data-act="accept" data-testid="accept">Accept</button><button class="gp-decline sp-decline" data-act="decline" data-testid="decline">Not now</button>` : ""}
       </div></div>`;
   }
   /** Shared click handling for proposal buttons (used by the plan list and the item sheet). Returns true if handled. */
@@ -301,30 +325,40 @@
     if (!previewOn.has(plan.id) || !M.days.length || !plan.startDate || M.tIso >= plan.startDate) return null;
     return M.days[0];
   }
-  function todayHTML(plan, M, pv = null) {
-    const t = pv || M.tIso;
-    if (!plan.startDate || !plan.endDate || t < plan.startDate || t > plan.endDate) return "";
+  /** The stop you sleep at on night `iso` (none on the last day of the trip). */
+  const tonightStay = (M, iso) => M.stays.find((s) => s.checkin && iso >= s.checkin && iso < s.checkout) || null;
+  /** What's next on day `t`: the first timed thing not over yet (on the real today), else the first "any time" one. */
+  function nextUp(plan, t, real) {
     const evs = Q.eventsOn(plan, t).filter((e) => e.kind !== "note");
-    const real = !pv && t === U.today(), now = new Date().getHours() * 60 + new Date().getMinutes();
+    const now = new Date().getHours() * 60 + new Date().getMinutes();
     const timed = evs.filter((e) => e.start).sort((a, b) => U.toMin(a.start) - U.toMin(b.start));
-    const untimed = evs.filter((e) => !e.start);
-    const upcoming = [...timed.filter((e) => !real || (U.toMin(e.end || e.start) ?? 0) >= now), ...untimed];
-    const next = upcoming[0], then = upcoming[1];
-    const stay = M.stays.find((s) => t >= s.checkin && t < s.checkout) || null;
-    const n = M.days.indexOf(t) + 1;
-    const nextHTML = next ? `<div class="sp-today-next" data-act="open-item" data-id="${esc(next.id)}">
-        <span class="sp-today-time">${next.start ? esc(U.fmtTime(next.start)) : "Any time"}</span>
-        <span class="sp-today-what"><b>${U.eventIcon(next)} ${esc(next.title)}</b>${next.location && next.location !== next.title ? `<small>${esc(next.location)}</small>` : ""}</span>
-        ${directionsUrl(next, stay) ? `<a class="s-btn primary sp-dir" data-act="link" href="${esc(directionsUrl(next, stay))}" target="_blank" rel="noopener" data-testid="today-directions">Directions</a>` : ""}
-      </div>${then ? `<div class="sp-today-then">Then: ${then.start ? esc(U.fmtTime(then.start)) + " · " : ""}${esc(then.title)}</div>` : ""}`
-      : `<div class="sp-today-next empty">Nothing planned for ${pv ? "that day yet" : "today"}. <button class="sp-link" data-act="goto-day" data-iso="${t}">Add something</button></div>`;
-    const h = stay?.hotel;
-    const hotelHTML = stay ? `<div class="sp-today-hotel"><span>🛏</span><span><small>Tonight</small><b>${esc(h?.name || `No hotel chosen in ${stay.name}`)}</b>${h?.area || h?.address ? `<small>${esc(h.address || h.area)}</small>` : ""}</span>
-        ${h ? `<a class="sp-link" data-act="link" href="${esc(directionsUrl({ ...h, title: h.name }, stay))}" target="_blank" rel="noopener">Directions</a>` : `<button class="sp-link" data-act="hotel" data-stay="${esc(stay.id)}">Choose</button>`}</div>` : "";
-    return `<section class="sp-today ${pv ? "preview" : ""}" data-testid="today-card" ${pv ? `data-preview="1"` : ""}>
-      ${pv ? `<div class="sp-today-pv"><span class="sp-pv-tag" data-testid="preview-tag">Preview</span><span>This is what you'll see on ${esc(U.fmtDayLong(t))}</span><button class="sp-link" data-act="exit-preview" data-testid="exit-preview">Exit preview</button></div>` : ""}
-      <div class="sp-today-h"><b>Today</b><span>Day ${n} · ${esc(U.fmtDay(t))}${stay ? ` · ${esc(stay.name)}` : ""}</span><button class="sp-link" data-act="goto-day" data-iso="${t}" data-nofocus="1" data-testid="see-day">See day</button></div>
-      ${nextHTML}${hotelHTML}</section>`;
+    return [...timed.filter((e) => !real || (U.toMin(e.end || e.start) ?? 0) >= now), ...evs.filter((e) => !e.start)][0] || null;
+  }
+  /** During the trip (or "Preview Day 1"): today's day itself sits at the top, marked Today: its things (with
+   *  Directions on the next one), its add box and tonight's hotel. It is the real day, not a copy: the stop below
+   *  doesn't list it again, and tonight's hotel row moves up here instead of showing twice. */
+  function todayBlock(plan, M, pv) {
+    const t = pv || M.tIso;
+    if (!plan.startDate || !plan.endDate || t < plan.startDate || t > plan.endDate || !M.days.includes(t)) return null;
+    const st = M.dayStay(t), g = st && M.byStay.get(st.id);
+    const d = g?.days.find((x) => x.iso === t) || { iso: t, n: M.days.indexOf(t) + 1, rows: sortRows(M.dayRows[t] || []), today: t === M.tIso };
+    const legs = M.stays.flatMap((s) => M.byStay.get(s.id).legs.filter((e) => e.date === t));
+    const next = nextUp(plan, t, !pv && t === U.today());
+    const ts = tonightStay(M, t);
+    const ro = App.readOnly?.(plan);
+    const children = [];
+    if (pv) children.push({ key: "pv", html: `<div class="sp-today-pv"><span class="sp-pv-tag" data-testid="preview-tag">Preview</span><span>This is what you'll see on ${esc(U.fmtDayLong(t))}</span><button class="sp-link" data-act="exit-preview" data-testid="exit-preview">Exit preview</button></div>` });
+    children.push({
+      key: "day:" + t, wrap: `<div class="sp-day" data-testid="day" data-date="${t}"></div>`,
+      children: [{ key: "h", html: dayHeadHTML(plan, { ...d, today: !pv && d.today }, M, { top: true }) },
+        { key: "items", html: dayItemsHTML(plan, d, M, { next, legs, stay: ts || st }) },
+        ...(ro ? [] : [{ key: "add", html: addHTML(t) }])],
+    });
+    if (ts) children.push({ key: "tonight", html: `<div class="sp-tonight" data-testid="tonight"><small class="sp-tonight-l">Tonight</small>${hotelRowHTML(plan, ts, { tonight: true })}</div>` });
+    return {
+      t, tonightId: ts?.id || null,
+      block: { key: "today", wrap: `<section class="sp-today ${pv ? "preview" : ""}" data-testid="today-card" ${pv ? `data-preview="1"` : ""}></section>`, children },
+    };
   }
 
   /** Before the trip: a countdown with "Preview Day 1". After it: "Trip finished". (During it: the Today card.) */
@@ -355,7 +389,7 @@
       <span>✓</span><b>Earlier days</b><span class="sp-earlier-n">(${n})</span><small>${open ? "Hide" : `Day 1–${n}`}</small><span class="sp-chev">${open ? "▾" : "▸"}</span></button>`;
   }
 
-  function travelHTML(plan, e, M) {
+  function travelHTML(plan, e, M, { next = false, stay = null } = {}) {
     const from = e.from?.name || "", to = e.to?.name || Q.stay(plan, e.stayId)?.name || "";
     const booked = e.status === "booked";
     const timeTxt = e.start ? U.fmtTimeRange(e.start, e.end) + (e.end ? ` · ${U.duration(e.start, e.end)}` : "") : "";
@@ -369,28 +403,37 @@
       <div class="sp-travel-in" data-testid="item" data-id="${esc(e.id)}" data-act="open-item" tabindex="0">
       <span class="sp-travel-ic">${U.eventIcon(e)}</span>
       <span class="sp-travel-b">
-        <b>${esc(head)}</b>
+        ${next ? `<small class="sp-next-l" data-testid="next-label">Next</small>` : ""}<b>${esc(head)}</b>
         ${from && to && !(head.includes(from) && head.includes(to)) ? `<small class="sp-travel-ft">${esc(from)} → ${esc(to)}</small>` : ""}
         <small>${esc(e.date ? U.fmtDay(e.date) : "No date")} · ${timeTxt ? esc(timeTxt) : booked ? "Booked" : `<span class="sp-unbooked">Not booked yet</span>`}${e.cost ? ` · ${esc(costText(e.cost, true))}` : ""}</small>
       </span>
         ${badges.length ? `<span class="sp-badges">${badges.join("")}</span>` : ""}
       </span>
-      <span class="sp-travel-links">${booked ? `<span class="tb-chip green">Booked ✓</span>` : links.map((l) => `<a class="sp-book" data-act="link" data-testid="travel-book" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.label || l.url)}">${esc(l.short)} ↗</a>`).join("")}</span>
+      <span class="sp-travel-links">${next ? nextActHTML(plan, e, stay) : ""}${booked ? `<span class="tb-chip green">Booked ✓</span>` : links.map((l) => `<a class="sp-book" data-act="link" data-testid="travel-book" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.label || l.url)}">${esc(l.short)} ↗</a>`).join("")}</span>
     </div></div>${sugs.map((s) => proposalHTML(plan, s)).join("")}`;
   }
 
-  function stopHeadHTML(plan, s, g, M) {
+  /** The stop's hotel row: "Choose a hotel", or the chosen one with its price, booked state and a "Book ↗" link. */
+  function hotelRowHTML(plan, s, { tonight = false } = {}) {
+    const h = s.hotel, booked = !!(h?.booked || s.hotelBooked || s.booked || h?.status === "booked");
+    if (!h) {
+      const nHotels = App.data.hotelsFor(s).length;
+      return `<div class="sp-hotel-wrap"><button class="sp-hotel" data-act="hotel" data-stay="${esc(s.id)}" data-testid="hotel-row"><span class="sp-hotel-ic">🛏</span><span class="sp-hotel-t"><b>Choose a hotel</b><small>${tonight ? `in ${esc(s.name)} · ` : ""}${nHotels ? `${nHotels} options with prices` : "Search or add your own"}</small></span><span class="sp-chev">›</span></button></div>`;
+    }
+    const thumb = h.images?.[0] || h.image;
+    const dir = tonight ? directionsUrl({ lat: h.lat, lng: h.lng, location: h.address || h.name }, s) : null;
+    return `<div class="sp-hotel-wrap"><button class="sp-hotel chosen" data-act="hotel" data-stay="${esc(s.id)}" data-testid="hotel-row">
+        ${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="sp-hotel-ic">🛏</span>`}
+        <span class="sp-hotel-t"><b>${esc(h.name)}</b><small>${tonight && (h.address || h.area) ? esc(h.address || h.area) : hotelPrice(h, s, plan)}</small></span>
+        ${booked ? `<span class="tb-chip green">Booked ✓</span>` : `<span class="tb-chip amber">Not booked</span>`}</button>
+      ${booked ? "" : `<a class="sp-book" data-act="link" data-testid="hotel-book" href="${esc(hotelBookUrl(h, s, plan))}" target="_blank" rel="noopener" title="Book ${esc(h.name)}">Book ↗</a>`}
+      ${dir ? `<a class="sp-book" data-act="link" data-testid="tonight-directions" href="${esc(dir)}" target="_blank" rel="noopener">Directions</a>` : ""}</div>`;
+  }
+
+  function stopHeadHTML(plan, s, g, M, { noHotel = false } = {}) {
     const img = stayImage(s), n = nightsOf(s);
     const removing = g.sugs.find((x) => x.type === "remove_stop");
-    const h = s.hotel, booked = !!(h?.booked || s.hotelBooked || s.booked || h?.status === "booked");
-    const thumb = h?.images?.[0] || h?.image;
-    const nHotels = App.data.hotelsFor(s).length;
-    const hotelRow = h
-      ? `<button class="sp-hotel chosen" data-act="hotel" data-stay="${esc(s.id)}" data-testid="hotel-row">
-          ${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="sp-hotel-ic">🛏</span>`}
-          <span class="sp-hotel-t"><b>${esc(h.name)}</b><small>${hotelPrice(h, s, plan)}</small></span>
-          ${booked ? `<span class="tb-chip green">Booked ✓</span>` : `<span class="tb-chip amber">Not booked</span>`}</button>`
-      : `<button class="sp-hotel" data-act="hotel" data-stay="${esc(s.id)}" data-testid="hotel-row"><span class="sp-hotel-ic">🛏</span><span class="sp-hotel-t"><b>Choose a hotel</b><small>${nHotels ? `${nHotels} options with prices` : "Search or add your own"}</small></span><span class="sp-chev">›</span></button>`;
+    const hotelRow = noHotel ? "" : hotelRowHTML(plan, s);
     const ro = App.readOnly?.(plan);
     // View only: the same header (photo, name, dates, nights), just nothing to edit.
     const editAttr = (extra = "") => (ro ? "" : ` data-act="stop-edit" data-stay="${esc(s.id)}"${extra}`);
@@ -403,18 +446,20 @@
         ${nightsHTML}
         ${ro ? "" : `<button class="sp-stop-edit" data-act="stop-menu" data-stay="${esc(s.id)}" data-testid="stop-menu" aria-label="More options for ${esc(s.name)}">⋯</button>`}
       </div>
-      <div class="sp-stop-acts">${hotelRow}
+      <div class="sp-stop-acts ${hotelRow ? "" : "solo"}">${hotelRow}
         <button class="sp-guide" data-act="guide" data-stay="${esc(s.id)}" data-testid="guide-link"><span>📖</span><span><b>Guide</b><small>${App.data.guideFor(s) ? "Places & food" : `About ${esc(String(s.name || "").split(/[·,]/)[0].trim())}`}</small></span></button></div>
       ${!s.checkin ? `<p class="sp-nodates">Dates not set yet.${ro ? "" : ` <button class="sp-link" data-act="set-dates" data-testid="set-dates">Set dates</button>`}</p>` : ""}
       ${g.sugs.map((x) => proposalHTML(plan, x)).join("")}
     </header>`;
   }
 
-  function dayHeadHTML(plan, d, M) {
+  function dayHeadHTML(plan, d, M, { top = false } = {}) {
     if (!d.iso) return `<div class="sp-day-h slot"><h3><span class="sp-day-n">Day ${d.n}</span></h3></div>`;
     const st = M.dayStay(d.iso);
+    const where = top && st ? ` <small class="sp-arrive" data-testid="today-where">${st.checkin === d.iso && d.n > 1 ? "Arrive " : ""}${esc(st.name)}</small>`
+      : st && st.checkin === d.iso && d.n > 1 ? ` <small class="sp-arrive">Arrive ${esc(st.name)}</small>` : "";
     return `<div class="sp-day-h ${d.today ? "is-today" : ""}" data-act="day-select" data-iso="${d.iso}">
-      <h3><span class="sp-day-n">Day ${d.n}</span> · ${esc(U.fmtDay(d.iso))}${d.today ? ` <span class="tb-chip blue">Today</span>` : ""}${st && st.checkin === d.iso && d.n > 1 ? ` <small class="sp-arrive">Arrive ${esc(st.name)}</small>` : ""}</h3>
+      <h3>${d.today && top ? `<span class="sp-today-tag" data-testid="today-tag">Today</span> ` : ""}<span class="sp-day-n">Day ${d.n}</span> · ${esc(U.fmtDay(d.iso))}${d.today && !top ? ` <span class="tb-chip blue">Today</span>` : ""}${where}</h3>
       <button class="s-icon sp-day-menu" data-act="day-menu" data-iso="${d.iso}" data-testid="day-menu" aria-label="More for this day" title="More for this day">⋯</button></div>`;
   }
 
@@ -431,29 +476,32 @@
     return badges;
   }
 
-  function itemHTML(plan, e, M, { grouped = false } = {}) {
+  function itemHTML(plan, e, M, { grouped = false, next = false, stay = null } = {}) {
     const sugs = M.targets[e.id] || [];
     const removing = sugs.find((s) => s.type === "remove_event");
     const remAuthor = removing && G.member(plan, removing.authorId);
     const img = eventImage(plan, e);
     const badges = badgesHTML(plan, e);
     const place = e.location && norm(e.location) !== norm(e.title) ? e.location : "";
-    return `<div class="sp-item ${removing ? "gp-removing" : ""} k-${esc(e.kind)}" data-testid="item" data-id="${esc(e.id)}" data-act="open-item" tabindex="0">
+    return `<div class="sp-item ${removing ? "gp-removing" : ""} ${next ? "is-next" : ""} k-${esc(e.kind)}" data-testid="item" data-id="${esc(e.id)}" data-act="open-item" tabindex="0">
       <span class="sp-time">${e.start ? `${esc(U.fmtTime(e.start))}${e.end ? `<small>${esc(U.fmtTime(e.end))}</small>` : ""}` : grouped ? "" : `<span class="any">Any time</span>`}</span>
       <span class="sp-ic">${U.eventIcon(e)}</span>
-      <span class="sp-body"><b>${esc(e.title)}</b>${place ? `<small>${esc(place)}</small>` : ""}${badges.length ? `<span class="sp-badges">${badges.join("")}</span>` : ""}</span>
+      <span class="sp-body">${next ? `<small class="sp-next-l" data-testid="next-label">Next</small>` : ""}<b>${esc(e.title)}</b>${place ? `<small>${esc(place)}</small>` : ""}${badges.length ? `<span class="sp-badges">${badges.join("")}</span>` : ""}</span>
       ${remAuthor ? `<span class="sp-rem-av" title="${esc(remAuthor.name)} suggests removing this">${G.avatar(remAuthor, 20)}</span>` : ""}
       ${e.cost ? `<span class="sp-cost">${esc(costText(e.cost, true))}</span>` : ""}
-      ${img ? `<img class="sp-thumb" src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+      ${img && !next ? `<img class="sp-thumb" src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+      ${next ? nextActHTML(plan, e, stay) : ""}
     </div>${sugs.map((s) => proposalHTML(plan, s)).join("")}`;
   }
 
-  function dayItemsHTML(plan, d, M) {
-    if (!d.rows.length) return `<div class="sp-items"><p class="sp-day-empty">Nothing planned yet.</p></div>`;
+  /** opts (today's day only): next = the next thing (gets Directions), legs = travel between stops that day. */
+  function dayItemsHTML(plan, d, M, { next = null, legs = [], stay = null } = {}) {
+    const legHTML = legs.map((e) => travelHTML(plan, e, M, { next: next?.id === e.id, stay })).join("");
+    if (!d.rows.length) return `<div class="sp-items">${legHTML || `<p class="sp-day-empty">Nothing planned yet.</p>`}</div>`;
     // Untimed activities come first (sortRows); when the day also has timed ones they sit under one small "Any time" label.
     const untimed = d.rows.filter((r) => !r.ev?.start).length, grouped = untimed > 0 && untimed < d.rows.length;
-    const row = (r) => (r.kind === "ghost" ? proposalHTML(plan, r.s, { open: true }) : itemHTML(plan, r.ev, M, { grouped: grouped && !r.ev?.start }));
-    return `<div class="sp-items">${grouped ? `<p class="sp-any-h" data-testid="any-time-label">Any time</p>${d.rows.slice(0, untimed).map(row).join("")}<div class="sp-any-end" aria-hidden="true"></div>${d.rows.slice(untimed).map(row).join("")}` : d.rows.map(row).join("")}</div>`;
+    const row = (r) => (r.kind === "ghost" ? proposalHTML(plan, r.s, { open: true, inDay: true }) : itemHTML(plan, r.ev, M, { grouped: grouped && !r.ev?.start, next: !!next && next.id === r.ev.id, stay }));
+    return `<div class="sp-items">${legHTML}${grouped ? `<p class="sp-any-h" data-testid="any-time-label">Any time</p>${d.rows.slice(0, untimed).map(row).join("")}<div class="sp-any-end" aria-hidden="true"></div>${d.rows.slice(untimed).map(row).join("")}` : d.rows.map(row).join("")}</div>`;
   }
   const addHTML = (iso, d) => iso
     ? `<div class="sp-add"><span class="sp-add-ic">＋</span><input class="sp-add-in" data-testid="day-add-input" data-date="${iso}" placeholder="Add to ${esc(U.fmtDay(iso))}…" aria-label="Add something to ${esc(U.fmtDayLong(iso))}" autocomplete="off" enterkeyhint="done"></div>`
@@ -516,18 +564,18 @@
     } else {
       blocks.push({ key: "route", html: routeHTML(plan, M) });
       if (ro) blocks.push({ key: "ro-note", html: `<p class="sp-ro-note" data-testid="viewer-note"><span aria-hidden="true">👁</span> You can view this trip. Only the people planning it can make changes.</p>` });
-      const pv = previewing(plan, M);
-      const t = pv ? todayHTML(plan, M, pv) : todayHTML(plan, M) || phaseHTML(plan, M);
-      if (t) blocks.push({ key: "today", html: t });
+      const top = todayBlock(plan, M, previewing(plan, M));
+      if (top) blocks.push(top.block);
+      else { const ph = phaseHTML(plan, M); if (ph) blocks.push({ key: "phase", html: ph }); }
       const fold = pastFolded(plan, M), earlier = earlierHTML(plan, M);
       if (earlier) blocks.push({ key: "earlier", html: earlier });
       M.stays.forEach((s) => {
         const g = M.byStay.get(s.id);
         // Folded past: a stop you've already left disappears; the current stop shows from today on.
         if (fold && s.checkout && s.checkout <= M.tIso && g.days.every((d) => d.iso && d.iso < M.tIso)) return;
-        const gd = fold ? { ...g, days: g.days.filter((d) => !d.iso || d.iso >= M.tIso) } : g;
-        g.legs.forEach((e) => { if (!(fold && e.date && e.date < M.tIso)) blocks.push({ key: "leg:" + e.id, html: `<div class="sp-leg">${travelHTML(plan, e, M)}</div>` }); });
-        const children = [{ key: "head", html: stopHeadHTML(plan, s, g, M) }];
+        const gd = { ...g, days: g.days.filter((d) => !(fold && d.iso && d.iso < M.tIso) && !(top && d.iso === top.t)) };
+        g.legs.forEach((e) => { if (!(fold && e.date && e.date < M.tIso) && !(top && e.date === top.t)) blocks.push({ key: "leg:" + e.id, html: `<div class="sp-leg">${travelHTML(plan, e, M)}</div>` }); });
+        const children = [{ key: "head", html: stopHeadHTML(plan, s, g, M, { noHotel: top?.tonightId === s.id }) }];
         if (!gd.days.length && !g.days.length) children.push({ key: "nodays", html: `<div class="sp-nodays"><p>${s.checkin ? "This stop is outside the trip's dates." : "No dates for this stop yet."}</p>${ro ? "" : `<button class="s-btn sm" data-act="stop-edit" data-stay="${esc(s.id)}">Set dates</button>`}</div>` });
         gd.days.forEach((d) => children.push(d.iso ? {
           key: "day:" + d.iso, wrap: `<div class="sp-day" data-testid="day" data-date="${d.iso}"></div>`,
@@ -617,7 +665,11 @@
         <span><b>${esc(o.name)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ""}</span></div>`;
     }).join("");
     const q = dd.input?.value.trim() || "";
-    el.innerHTML = rows + (loading ? `<div class="sp-dd-h">Searching places…</div>` : "") + (q ? `<div class="sp-dd-hint">Press Enter to add “${esc(q)}”</div>` : "");
+    // Enter adds what the hint says: the matching place (with its location) when one matches closely, else the text.
+    const m = q && dd.idx < 0 ? exactMatch(q) : null;
+    const hint = !q ? "" : m ? `Press Enter to add <b>${esc(m.name)}</b>${m.type === "geo" ? " (place)" : ""}` : `Press Enter to add “${esc(q)}”`;
+    el.innerHTML = rows + (loading ? `<div class="sp-dd-h">Searching places…</div>` : "") + (q ? `<div class="sp-dd-hint" data-testid="add-hint">${hint}</div>` : "");
+    if (m) el.querySelector(`[data-i="${dd.items.indexOf(m)}"]`)?.classList.add("match");
     el.classList.toggle("open", !!(rows || loading || q));
     placeDD();
   }
@@ -672,12 +724,25 @@
     return { title: text || "Untitled", start, kind: MEAL_RE.test(text) ? "meal" : "activity" };
   }
 
-  /** Plain Enter adds free text, unless an option is exactly what was typed (then use it: it has a place). */
+  /** Accents, case and punctuation don't count: "pasteis de belem" is "Pastéis de Belém". */
+  const foldName = (s) => norm(s).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  /** Same name, or one starts with the other and covers at least 80% of it ("Belem Towe" ~ "Belem Tower"). */
+  const closeName = (a, b) => {
+    if (!a || !b) return false;
+    if (a === b) return true;
+    const [s, l] = a.length <= b.length ? [a, b] : [b, a];
+    return l.startsWith(s) && s.length >= 0.8 * l.length;
+  };
+  /** Plain Enter adds free text, unless an option is what was typed (then use it: it has a place): any option with the
+   *  same name, or the top guide pick / top place result when its name is a close match. */
   function exactMatch(text) {
     if (dd.input == null) return null;
-    const q = norm(text).replace(/[?!.]+$/, "");
+    const q = foldName(text);
     if (!q) return null;
-    return dd.items.find((o) => o.type !== "idea" && norm(o.name) === q) || dd.items.find((o) => o.type === "guide" && q.length >= 4 && norm(o.name).startsWith(q)) || null;
+    const opts = dd.items.filter((o) => o.type !== "idea");
+    return opts.find((o) => foldName(o.name) === q)
+      || ["guide", "geo"].map((t) => opts.find((o) => o.type === t)).find((o) => o && closeName(q, foldName(o.name)))
+      || opts.find((o) => o.type === "guide" && q.length >= 4 && foldName(o.name).startsWith(q)) || null;
   }
   function pickOpt(o) { if (dd.input) addFrom(dd.input, o); }
   function addFrom(input, o) {
@@ -709,7 +774,8 @@
       App.store.addEvent(plan.id, { ...ev, date: iso, stayId: st?.id || null, status: "planned" }, "add activity");
     }
     input.value = "";
-    dd.items = []; dd.idx = -1; renderDD(); dd.el?.classList.remove("open");
+    // Place results still on their way belong to the text just added: drop them (no stale dropdown over the new item).
+    dd.seq++; dd.items = []; dd.idx = -1; renderDD(); dd.el?.classList.remove("open");
     if (document.activeElement !== input && input.isConnected) input.focus();
     if (!suggest) App.undoToast(iso ? `Added ${title} to ${weekday(iso)}` : `Added ${title} to ${st?.name || "the trip"} ideas`);
   }
@@ -772,10 +838,8 @@
 
   function stopMenu(btn, stayId) {
     const plan = App.store.active(), s = Q.stay(plan, stayId); if (!s) return;
+    // Only what isn't one tap away already: the name/dates open the stop, the hotel row opens hotels.
     App.ui.menu(btn, [
-      { icon: "✎", label: "Edit stop", sub: "Name, check-in, nights", onClick: () => App.sheets.open("stop", { stayId }) },
-      { icon: "🛏", label: s.hotel ? "Change hotel" : "Choose a hotel", onClick: () => App.sheets.open("hotel", { stayId }) },
-      { divider: true },
       { icon: "🗑", label: "Remove stop", sub: "Its activities move to Ideas", danger: true, onClick: () => App.plan.util.removeStop(plan, stayId) },
     ]);
   }
@@ -802,10 +866,11 @@
     const act = el.dataset.act, plan = App.store.active();
     if (act === "link") return; // let the browser open it
     // View only: nothing here may change the trip (the editing controls aren't drawn; this is the backstop).
-    if (App.readOnly?.(plan) && ["vote", "accept", "decline", "add-stop", "stop-edit", "nights", "set-dates", "stop-menu", "idea-move", "day-menu", "hotel"].includes(act)) return;
+    if (App.readOnly?.(plan) && ["vote", "accept", "decline", "add-stop", "stop-edit", "nights", "set-dates", "stop-menu", "idea-move", "day-menu", "hotel", "add-place"].includes(act)) return;
     if (["vote", "accept", "decline"].includes(act)) { e.stopPropagation(); proposalAction(act, el); return; }
     switch (act) {
       case "open-item": App.sheets.open("item", { id: el.dataset.id }); App.emit("select:item", { id: el.dataset.id, source: "plan" }); break;
+      case "add-place": e.stopPropagation(); App.sheets.open("item", { id: el.dataset.id, focus: "place" }); App.emit("select:item", { id: el.dataset.id, source: "plan" }); break;
       case "open-sug": App.sheets.open("item", { id: "sug:" + el.dataset.sug }); break;
       case "chip": scrollTo(el.dataset.stay, { flash: false }); App.emit("select:stay", { id: el.dataset.stay }); break;
       case "add-stop": App.sheets.open("stop", {}); break;
@@ -883,7 +948,7 @@
     mount,
     render(plan) { if (!root) return; render(plan); },
     scrollTo: (x) => scrollTo(x),
-    util: { travelLinks, sentence, proposalHTML, proposalAction, directionsUrl, costText, eventImage, stayImage, guideIndex, organizerName },
+    util: { travelLinks, sentence, proposalHTML, proposalAction, directionsUrl, mapSearchUrl, costText, eventImage, stayImage, guideIndex, organizerName },
   };
 })();
 

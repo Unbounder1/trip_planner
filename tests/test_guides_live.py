@@ -106,6 +106,7 @@ def test_live_guide_for_a_city_without_bundled_guide(guide_server, upstream, new
     n = len(plan_json(page)["events"])
     card = s.locator(".gd-card").filter(has_text="Belém Tower").first
     user.click(card.get_by_test_id("guide-add"))
+    user.click(page.get_by_role("menuitem").first)  # the day picker: first day
     expect(toast(page)).to_contain_text(re.compile(r"added", re.I))
     ev = plan_json(page)["events"]
     assert len(ev) == n + 1

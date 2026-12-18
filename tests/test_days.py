@@ -51,7 +51,8 @@ def test_c1_add_undo_toast(desktop, user):
 
 
 def test_c2_add_from_city_guide(desktop, user):
-    """C2: Guide link → photo cards → ＋ Add → toast with 'Move to…'."""
+    """C2: Guide link → photo cards → ＋ Add ▾ → pick the day → toast 'Added to <day>' with Undo (the day is chosen up
+    front now, so the old 'Move…' step is gone)."""
     open_example(desktop)
     stop = tid(desktop, "stop").filter(has_text="Guangzhou").first
     user.click(stop.get_by_test_id("guide-link"))
@@ -62,8 +63,9 @@ def test_c2_add_from_city_guide(desktop, user):
     expect(s.locator("img").first).to_be_visible()
     n_events = len(plan_json(desktop)["events"])
     user.click(tid(desktop, "guide-add").first)
-    expect(toast(desktop)).to_contain_text(re.compile(r"added", re.I))
-    expect(toast(desktop)).to_contain_text(re.compile(r"move", re.I))
+    user.click(desktop.get_by_role("menuitem").nth(1))  # the stop's second day
+    expect(toast(desktop)).to_contain_text(re.compile(r"added to", re.I))
+    expect(toast(desktop)).to_contain_text(re.compile(r"undo", re.I))
     assert len(plan_json(desktop)["events"]) == n_events + 1
 
 

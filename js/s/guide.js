@@ -8,8 +8,10 @@
  *   sources. Skeleton while loading (~6 s timeout; on timeout the Wikipedia fallback shows and it retries once).
  *   Local/offline mode, or no live result: live Wikipedia summary + photo, Wikivoyage / Google links, and a pointer to
  *   the day list's add box (one add flow: the plan's "Add to <day>…" box; the guide only offers "＋ Add" on its own cards).
- * "＋ Add" puts the activity on the stop's first day with the fewest items, then shows a toast with
- * "Move…" (menu of the stop's days) and "Undo".
+ * "＋ Add ▾" opens a tiny day picker (the stop's days, with how much is planned on each, + "Idea, no day"): picking a
+ * day adds it there (2 clicks), then a toast "Added to <day> · Undo". A stop without dates adds an idea in one click.
+ * Cards already in the trip (same name, accents ignored, or the same spot on the map) show "✓ In your trip"; cards
+ * with an open suggestion to add them show "Suggested".
  */
 (function () {
   "use strict";
@@ -18,7 +20,8 @@
   const ui = { more: false, stayId: null };
   const wikiCache = {}; // stayName -> "loading" | null | {title, extract, image, page}
   const liveState = {}; // stay key -> { status: "loading" | "done" | "none" | "timeout", g, retried }
-  const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9一-鿿]+/g, "");
+  // Accents don't matter ("Belém Tower" = "Belem Tower").
+  const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9一-鿿]+/g, "");
 
   /** Days you can do things at this stop: check-in day through the day before check-out (at least one). */
   function stopDays(stay) {
@@ -33,59 +36,50 @@
     days.forEach((d) => { const n = Q.eventsOn(plan, d).filter((e) => e.kind !== "note").length; if (n < min) { min = n; best = d; } });
     return best;
   }
-  /** Is this guide entry already in the trip (or suggested)? */
-  function inTrip(plan, stay, name) {
-    const k = norm(name);
-    const match = (e) => e && (norm(e.title) === k || norm(e.location) === k || norm(e.ref?.place) === k || norm(e.ref?.food) === k || (k.length > 5 && norm(e.title).includes(k)));
-    if (plan.events.some((e) => (!e.stayId || e.stayId === stay.id) && match(e))) return true;
-    return (App.group?.open?.(plan) || []).some((s) => s.type === "add_event" && match(s.data));
+  const near = (a, b) => a && b && a.lat != null && a.lng != null && b.lat != null && b.lng != null && U.km([+a.lng, +a.lat], [+b.lng, +b.lat]) < 0.08;
+  /** "in" (already in the trip), "suggested" (an open suggestion adds it) or null. `p` = a guide entry or a name. */
+  function tripStatus(plan, stay, p) {
+    const name = typeof p === "string" ? p : p?.name, k = norm(name);
+    if (!k) return null;
+    const match = (e) => e && (norm(e.title) === k || norm(e.location) === k || norm(e.ref?.place) === k || norm(e.ref?.food) === k
+      || (k.length > 5 && norm(e.title).includes(k)) || (typeof p === "object" && near(e, p)));
+    if (plan.events.some((e) => (!e.stayId || e.stayId === stay.id) && match(e))) return "in";
+    return (App.group?.open?.(plan) || []).some((s) => s.type === "add_event" && match(s.data)) ? "suggested" : null;
   }
+  /** Is this guide entry already in the trip (or suggested)? */
+  const inTrip = (plan, stay, p) => !!tripStatus(plan, stay, p);
   function placeImg(p) { return p.image || App.data.placeImage(p.name) || null; }
   const priceText = (p) => (p.priceUsd === 0 ? "Free" : p.priceUsd != null ? `~${U.money(p.priceUsd)}` : "");
   const firstSentence = (s) => { s = String(s || "").trim(); const m = s.match(/^(.{20,160}?[.!?])(\s|$)/); return m ? m[1] : s.length > 150 ? s.slice(0, 147) + "…" : s; };
 
-  // ───────────── add / move ─────────────
-  function addToTrip(plan, stay, draft) {
-    const date = bestDay(plan, stay);
+  // ───────────── add ─────────────
+  /** The day picker: the stop's days (how full each is) + "Idea, no day". One click adds. */
+  function pickDay(anchor, plan, stay, draft) {
+    const days = stopDays(stay);
+    if (!days.length) { addToTrip(plan, stay, draft, null); return; }
+    const cur = App.store.get(plan.id) || plan;
+    const busy = (d) => Q.eventsOn(cur, d).filter((e) => e.kind !== "note").length;
+    App.ui.menu(anchor, [{ header: "Add to which day?" },
+      ...days.map((d) => { const n = busy(d); return { icon: "📅", label: U.fmtDay(d), sub: n ? `${n} planned` : "Nothing planned yet", onClick: () => addToTrip(plan, stay, draft, d) }; }),
+      { divider: true },
+      { icon: "💡", label: "Idea, no day", sub: "Decide later", onClick: () => addToTrip(plan, stay, draft, null) }]);
+  }
+  function addToTrip(plan, stay, draft, date) {
     const ev = { kind: "activity", status: "planned", stayId: stay.id, date, start: null, end: null, ...draft };
     // In approval mode, create the suggestion directly so only this screen's toast shows.
     const sug = App.group?.suggestMode?.(plan.id) ? App.group.suggest(plan.id, { type: "add_event", data: ev }) : null;
     const created = sug ? { id: "sug:" + sug.id } : App.store.addEvent(plan.id, ev, "add from guide");
     if (!created) return;
     const suggested = String(created.id || "").startsWith("sug:");
-    addedToast(plan.id, stay, created.id, date, suggested, draft.title);
-  }
-  function addedToast(planId, stay, evId, date, suggested, title) {
-    let host = $("#tb-toasts"); if (!host) { host = U.h(`<div id="tb-toasts" aria-live="polite"></div>`); document.body.appendChild(host); }
     const where = date ? U.fmtDay(date) : "Ideas";
-    const msg = suggested ? `Suggested for ${where}` : `Added to ${where}`;
-    const days = stopDays(stay);
-    const t = U.h(`<div class="tb-toast gd-toast" data-testid="toast"><span>${esc(msg)}</span>
-      ${days.length > 1 ? `<button data-testid="toast-move">Move…</button>` : ""}
-      ${suggested ? "" : `<button data-testid="toast-undo">Undo</button>`}</div>`);
-    let timer;
-    const kill = () => { clearTimeout(timer); t.classList.remove("in"); setTimeout(() => t.remove(), 200); };
-    const arm = (ms = 6500) => { clearTimeout(timer); timer = setTimeout(kill, ms); };
-    $("[data-testid=toast-undo]", t)?.addEventListener("click", () => { App.store.undo(); kill(); });
-    $("[data-testid=toast-move]", t)?.addEventListener("click", (e) => {
-      clearTimeout(timer);
-      const cur = (App.store.get(planId)?.events || []).find((x) => x.id === evId)?.date || date;
-      App.ui.menu(e.currentTarget, [{ header: "Move to" }, ...days.map((d) => ({
-        icon: d === cur ? "✓" : "", label: U.fmtDay(d), active: d === cur,
-        onClick: () => {
-          if (d !== cur) App.store.updateEvent(planId, evId, { date: d }, "move to day");
-          kill();
-          if (d !== cur) App.ui.toast(`Moved to ${U.fmtDay(d)}`, suggested ? {} : { action: { label: "Undo", fn: () => App.store.undo() } });
-        },
-      }))]);
-      arm(9000);
-    });
-    host.appendChild(t); requestAnimationFrame(() => t.classList.add("in"));
-    arm();
+    // The day was the person's choice, so no "Move…" here: just Undo (a suggestion is withdrawn from "To decide").
+    if (suggested) App.ui.toast(`Suggested for ${where}`, { ms: 4000 });
+    else App.ui.toast(`Added to ${where}`, { action: { label: "Undo", fn: () => App.store.undo() }, ms: 4000 });
+    App.sheets.refresh?.();
   }
 
   // ───────────── render ─────────────
-  function card(p, { food, added, i, color }) {
+  function card(p, { food, status, i, color }) {
     const img = food ? null : placeImg(p);
     const rating = p.rating ? `★ ${(+p.rating).toFixed(1)}` : "";
     const sub = food
@@ -99,7 +93,9 @@
         <h4>${esc(p.name)}</h4>
         ${why ? `<p>${esc(why)}</p>` : ""}
         <div class="gd-card-foot"><small>${esc(sub)}</small>
-          ${added ? `<span class="gd-in">✓ In your trip</span>` : `<button class="s-btn sm" data-testid="guide-add" data-kind="${food ? "food" : "place"}" data-i="${i}">＋ Add</button>`}</div>
+          ${status === "in" ? `<span class="gd-in" data-testid="guide-in-trip">✓ In your trip</span>`
+            : status === "suggested" ? `<span class="gd-sug" data-testid="guide-suggested" title="Someone suggested adding this: see To decide">💡 Suggested</span>`
+            : `<button class="s-btn sm gd-add" data-testid="guide-add" data-kind="${food ? "food" : "place"}" data-i="${i}" aria-haspopup="menu" aria-label="Add ${esc(p.name)} to a day">＋ Add<span class="gd-caret" aria-hidden="true">▾</span></button>`}</div>
       </div></article>`;
   }
   function weatherLine(w) {
@@ -124,8 +120,8 @@
       <div class="gd-summary ${ui.more ? "open" : ""}">${paras.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
       ${paras.join("").length > 180 ? `<button class="gd-more" data-act="more">${ui.more ? "Less" : "More"}</button>` : ""}
       ${weatherLine(g.weather)}
-      ${places.length ? `<h3 class="gd-h">Places <small>${places.length}</small></h3><div class="gd-grid">${places.map((p, i) => card(p, { added: inTrip(plan, stay, p.name), i, color: stay.color })).join("")}</div>` : ""}
-      ${food.length ? `<h3 class="gd-h">Food <small>${food.length}</small></h3><div class="gd-grid">${food.map((p, i) => card(p, { food: true, added: inTrip(plan, stay, p.name), i })).join("")}</div>` : ""}
+      ${places.length ? `<h3 class="gd-h">Places <small>${places.length}</small></h3><div class="gd-grid">${places.map((p, i) => card(p, { status: tripStatus(plan, stay, p), i, color: stay.color })).join("")}</div>` : ""}
+      ${food.length ? `<h3 class="gd-h">Food <small>${food.length}</small></h3><div class="gd-grid">${food.map((p, i) => card(p, { food: true, status: tripStatus(plan, stay, p), i })).join("")}</div>` : ""}
       ${know.length ? `<details class="gd-know"><summary>Good to know <small>${know.length}</small></summary><ul>${know.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></details>` : ""}
       ${g.live ? `<p class="gd-credit" data-testid="guide-live-credit">${esc(liveCredit(g))}</p>` : ""}
       ${sourcesHtml(g.sources || [], stay)}
@@ -133,7 +129,7 @@
     $$("[data-testid=guide-add]", el).forEach((b) => b.addEventListener("click", () => {
       const food = b.dataset.kind === "food", p = (food ? g.food : places)[+b.dataset.i];
       if (!p) return;
-      addToTrip(plan, stay, {
+      pickDay(b, plan, stay, {
         kind: food ? "meal" : "activity", title: p.name, location: p.localName ? `${p.name} (${p.localName})` : p.name,
         lat: p.lat ?? null, lng: p.lng ?? null, ref: food ? { food: p.name } : { place: p.name },
         cost: !food && p.priceUsd ? { usd: p.priceUsd, perPerson: true } : null,
@@ -261,5 +257,5 @@
     title: (args, plan) => `${Q.stay(plan, args?.stayId)?.name || "City"} guide`,
     render,
   });
-  App.guideSheet = { bestDay, stopDays, inTrip };
+  App.guideSheet = { bestDay, stopDays, inTrip, tripStatus };
 })();

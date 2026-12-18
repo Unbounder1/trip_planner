@@ -396,9 +396,18 @@ def validate_doc(doc):
     return doc
 
 
-def member_from_user(user, member_id, used_colors=()):
+def free_emoji(used_emojis=(), preferred=None):
+    """The account's emoji unless someone on the trip already has it, else the first unused one (None if all taken)."""
+    used = set(used_emojis or ())
+    if preferred and preferred not in used:
+        return preferred
+    return next((e for e in EMOJI if e not in used), None)
+
+
+def member_from_user(user, member_id, used_colors=(), used_emojis=None):
     color = user["color"] if user["color"] else next((c for c in COLORS if c not in used_colors), COLORS[0])
-    return {"id": member_id, "name": user["name"], "color": color, "emoji": user["emoji"], "role": "member"}
+    emoji = user["emoji"] if used_emojis is None else free_emoji(used_emojis, user["emoji"])
+    return {"id": member_id, "name": user["name"], "color": color, "emoji": emoji, "role": "member"}
 
 
 def plan_summary_fields(doc):
@@ -858,14 +867,24 @@ class App:
     def is_admin(self, user):
         return bool(user) and (user["email"] or "").lower() in self.cfg.admin_emails
 
+    def admin_setup_open(self):
+        """True while some ADMIN_EMAILS address has no account yet (/admin then offers "Create your admin account")."""
+        emails = sorted(self.cfg.admin_emails)
+        if not emails:
+            return False
+        with self.store.read() as c:
+            n = c.execute("SELECT COUNT(*) FROM users WHERE email IN (%s)" % ",".join("?" * len(emails)), emails).fetchone()[0]
+        return n < len(emails)
+
     def health(self, ctx):
-        return 200, {"ok": True, "version": VERSION, "allowSignup": self.allow_signup()}
+        return 200, {"ok": True, "version": VERSION, "allowSignup": self.allow_signup(), "adminSetup": self.admin_setup_open()}
 
     # ── endpoints: auth & profile ──
     def get_me(self, ctx):
         u = public_user(ctx.user)
         if self.is_admin(ctx.user):
             u["admin"] = True
+        u["isAdmin"] = self.is_admin(ctx.user)
         return 200, {"user": u}
 
     @staticmethod
@@ -934,7 +953,10 @@ class App:
         name = self._clean_name(body.get("name")) or email.split("@")[0][:60]
         emoji = self._clean_emoji(body.get("emoji")) or secrets.choice(EMOJI)
         color = self._clean_color(body.get("color")) or secrets.choice(COLORS)
-        if not self.allow_signup():
+        admin_setup = bool(body.get("adminSetup"))  # from /admin: "Create your admin account"
+        if admin_setup and email not in self.cfg.admin_emails:
+            raise ApiError(403, "not_admin_email", "That email isn't an admin on this server. Admins are set by ADMIN_EMAILS on the server.")
+        if not admin_setup and not self.allow_signup():
             with self.store.read() as c:
                 try:
                     self._active_invite(c, body.get("invite"))
@@ -951,7 +973,7 @@ class App:
             self.start_session(ctx, c, uid)
             user = c.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
         log.info("signup user=%s", uid)
-        return 201, {"user": public_user(user)}
+        return 201, {"user": dict(public_user(user), isAdmin=self.is_admin(user))}
 
     def login(self, ctx):
         body = ctx.json()
@@ -981,7 +1003,7 @@ class App:
                 c.execute("UPDATE users SET pw_hash = ? WHERE id = ?", (new_hash, user["id"]))
             c.execute("UPDATE users SET last_seen_at = ? WHERE id = ?", (now_iso(), user["id"]))
             self.start_session(ctx, c, user["id"])
-        return 200, {"user": public_user(user)}
+        return 200, {"user": dict(public_user(user), isAdmin=self.is_admin(user))}
 
     def logout(self, ctx):
         if ctx.session_hash:
@@ -1216,7 +1238,16 @@ class App:
             raise ApiError(400, "invalid_days", "days must be between 1 and 365.")
         token = b64url(secrets.token_bytes(24))
         with self.store.tx() as c:
-            self.plan_access(c, pid, ctx.user["id"], "editor")
+            acc = self.plan_access(c, pid, ctx.user["id"], "editor")
+            if body.get("reuse") is True and max_uses is None:
+                old = self._reusable_invite(c, acc, pid, role, ctx.user["id"])
+                if old is not None:
+                    # Same link + code as before (the token is stored hashed, so the link carries the code instead:
+                    # codes are accepted wherever tokens are).
+                    out = self._invite_json(old, old["creator"])
+                    code = format_join_code(old["code"])
+                    out.update(url="%s/#/join/%s" % (self.base_url(ctx), old["code"]), code=code, reused=True)
+                    return 200, out
             iid = new_id("inv")
             code = new_join_code(c)
             c.execute("INSERT INTO invites(token_hash, id, plan_id, role, created_by, created_at, expires_at, max_uses, code) VALUES (?,?,?,?,?,?,?,?,?)",
@@ -1225,6 +1256,20 @@ class App:
         out = self._invite_json(r, ctx.user["name"])
         out.update(token=token, url="%s/#/join/%s" % (self.base_url(ctx), token), code=format_join_code(r["code"]))
         return 201, out
+
+    def _reusable_invite(self, c, acc, pid, role, me):
+        """The newest open invite for this trip + role made by an organizer (the owner or a member with the organizer
+        role) or by `me`, with a join code, no use limit, and at least a day left. None if there isn't one."""
+        doc = json.loads(acc["doc"])
+        org_members = {m.get("id") for m in doc.get("members") or [] if isinstance(m, dict) and m.get("role") == "organizer"}
+        orgs = {r["user_id"] for r in c.execute("SELECT user_id, role, member_id FROM access WHERE plan_id = ?", (pid,))
+                if r["role"] == "owner" or (r["role"] == "editor" and r["member_id"] in org_members)}
+        rows = c.execute("SELECT i.*, u.name AS creator FROM invites i LEFT JOIN users u ON u.id = i.created_by "
+                         "WHERE i.plan_id = ? AND i.role = ? AND i.revoked = 0 AND i.code IS NOT NULL AND i.max_uses IS NULL "
+                         "AND (i.expires_at IS NULL OR i.expires_at > ?) ORDER BY i.created_at DESC LIMIT 50",
+                         (pid, role, int(time.time() + 86400))).fetchall()
+        orgs.add(me)
+        return next((r for r in rows if r["created_by"] in orgs), None)
 
     def list_invites(self, ctx, pid):
         me = ctx.user["id"]
@@ -1335,11 +1380,12 @@ class App:
             def mutate(d):
                 ms = d.setdefault("members", [])
                 m = next((x for x in ms if x.get("id") == mid), None)
+                taken = {x.get("emoji") for x in ms if x.get("emoji") and x.get("id") != mid}
                 if m is None:
-                    m = member_from_user(user, mid, {x.get("color") for x in ms})
+                    m = member_from_user(user, mid, {x.get("color") for x in ms}, taken)
                     ms.append(m)
                 elif not m.get("emoji") and user["emoji"]:
-                    m["emoji"] = user["emoji"]
+                    m["emoji"] = free_emoji(taken, user["emoji"])
                 log_activity(d, mid, "joined the group", "👋")
             _, v = self.bump(c, pid, user["id"], mutate)
         self.hub.publish(pid, "version", {"version": v, "by": user["id"]})

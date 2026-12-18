@@ -147,17 +147,16 @@ def test_during_trip_past_days_fold(mobile):
     expect(mobile.locator('[data-testid=day][data-date="2026-12-28"]')).to_have_count(0)
 
 
-def test_see_day_lands_below_sticky_strip(mobile):
+def test_today_is_visible_below_sticky_strip_without_a_click(mobile):
+    """Audit 8: today's day sits at the top (no 'See day'); its header isn't hidden under the sticky route strip."""
     set_today(mobile, "2027-01-03")
     goto_home(mobile)
     open_example(mobile)
-    tid(mobile, "see-day").click()
-    day = mobile.locator('[data-testid=day][data-date="2027-01-03"]')
-    mobile.wait_for_timeout(900)  # smooth scroll
-    top = day.bounding_box()["y"]
-    assert top >= _route_bottom(mobile) - 2, f"day header hidden under the sticky route strip: day y={top}, strip bottom={_route_bottom(mobile)}"
-    assert top < MOBILE["height"] / 2
-    expect(day.locator(".sp-day-h")).to_be_in_viewport()
+    card = tid(mobile, "today-card")
+    expect(card).to_be_visible()
+    expect(tid(mobile, "see-day")).to_have_count(0)
+    expect(card).to_be_in_viewport()
+    assert card.bounding_box()["y"] >= _route_bottom(mobile) - 2
 
 
 def test_before_trip_countdown_and_preview(desktop):
@@ -170,15 +169,13 @@ def test_before_trip_countdown_and_preview(desktop):
     expect(card).to_contain_text("Trip starts in 11 days")
     expect(tid(desktop, "earlier-days")).to_have_count(0)
     tid(card, "preview-day1").click()
-    # Audit 3 #11: "Preview Day 1" shows the real Today card for Day 1 (tagged Preview); its "See day" goes to the day.
+    # Audit 3 #11: "Preview Day 1" shows the real Today card for Day 1 (tagged Preview).
     pv = tid(desktop, "today-card")
     expect(pv).to_have_attribute("data-preview", "1")
     expect(pv).to_contain_text("Day 1")
-    tid(pv, "see-day").click()
-    desktop.wait_for_timeout(900)
-    day = desktop.locator('[data-testid=day][data-date="2026-12-28"]')
-    expect(day.locator(".sp-day-h")).to_be_in_viewport()
-    assert day.bounding_box()["y"] >= _route_bottom(desktop) - 2
+    # Audit 8: the preview IS Day 1 (no separate "See day" jump)
+    expect(tid(pv, "see-day")).to_have_count(0)
+    expect(pv).to_be_in_viewport()
 
 
 def test_after_trip_finished_no_fold(desktop):

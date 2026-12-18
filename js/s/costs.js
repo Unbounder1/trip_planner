@@ -49,8 +49,8 @@
   U.money = (n, opts) => money(n, opts);
   const symbol = (plan = S.active()) => money(0, {}, plan).replace(/[\d.,\s−-]/g, "") || "$";
 
-  /** Rooms the group books: the trip setting, else one per two travelers. */
-  const rooms = (plan) => Math.max(1, +plan?.rooms || Math.ceil((G().members(plan).length || plan?.people || 2) / 2));
+  /** Rooms the group books: shared with the hotel sheet (one per two travelers until someone sets it). */
+  const rooms = (plan) => (App.roomsFor ? App.roomsFor(plan) : Math.max(1, +plan?.rooms || Math.ceil((G().members(plan).length || plan?.people || 2) / 2)));
   /** One hotel's numbers for a stop: per room per night, nights, rooms and the total for all rooms (same as the Costs sheet). */
   function hotelStay(h, stay, plan) {
     const nights = App.q.nights(stay) || Math.max(1, +stay?.nights || 1), r = rooms(plan);

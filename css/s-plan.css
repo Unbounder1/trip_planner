@@ -38,21 +38,18 @@
 .sp-earlier small { color: var(--faint); }
 .sp-earlier .sp-chev { font-size: 14px; }
 
-/* Today card */
-.sp-today { border-radius: 16px; background: linear-gradient(135deg, #e8f0fe, #f3f8ff); border: 1px solid #d2e3fc; padding: 14px 16px; margin: 4px 0 18px; display: flex; flex-direction: column; gap: 10px; }
-.sp-today-h { display: flex; align-items: baseline; gap: 10px; }
-.sp-today-h b { font-size: 17px; color: var(--blue-ink); }
-.sp-today-h span { color: var(--ink-2); flex: 1; min-width: 0; }
-.sp-today-next { display: flex; align-items: center; gap: 12px; background: var(--bg); border-radius: 12px; padding: 12px; cursor: pointer; box-shadow: var(--shadow-1); }
-.sp-today-next.empty { cursor: default; color: var(--muted); }
-.sp-today-time { font-weight: 700; color: var(--blue); min-width: 54px; }
-.sp-today-what { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.sp-today-what b { font-size: 15px; }
-.sp-today-what small, .sp-today-hotel small { color: var(--muted); font-size: 12.5px; display: block; }
-.sp-today-then { color: var(--muted); font-size: 13px; padding-left: 4px; }
-.sp-today-hotel { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
-.sp-today-hotel > span:nth-child(2) { flex: 1; min-width: 0; }
-.sp-dir { flex: none; }
+/* Today: the current day itself, lifted to the top (not a copy of it) */
+.sp-today { border-radius: 16px; background: linear-gradient(135deg, #e8f0fe, #f3f8ff); border: 1px solid #d2e3fc; padding: 4px 12px 10px; margin: 4px 0 18px; display: flex; flex-direction: column; gap: 6px; scroll-margin-top: 84px; }
+.sp-today > .sp-day { padding-top: 0; }
+.sp-today .sp-day-h { padding-top: 8px; }
+.sp-today-tag { background: var(--blue); color: #fff; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px; letter-spacing: .02em; }
+.sp-today .sp-item.is-next, .sp-today .sp-travel.is-next { background: var(--bg); box-shadow: var(--shadow-1); }
+.sp-item.is-next { grid-template-columns: 52px 26px minmax(0, 1fr) auto auto auto auto; background: var(--bg); box-shadow: var(--shadow-1); }
+.sp-next-l { color: var(--blue) !important; font-weight: 700; font-size: 11px !important; text-transform: uppercase; letter-spacing: .05em; }
+.sp-today .sp-add { background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.sp-tonight { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; border-top: 1px solid #d2e3fc; }
+.sp-tonight-l { color: var(--blue-ink); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding: 2px 4px 0; }
+.sp-dir { flex: none; white-space: nowrap; }
 
 /* Travel connector */
 .sp-leg { position: relative; padding: 6px 0 14px 22px; }
@@ -90,6 +87,9 @@
 .sp-nodates { margin: 6px 2px 0; color: var(--muted); font-size: 13px; }
 .sp-stop-edit:hover { background: #fff; }
 .sp-stop-acts { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 10px 0 4px; }
+.sp-stop-acts.solo { grid-template-columns: 1fr; }
+.sp-hotel-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.sp-hotel-wrap > .sp-hotel { flex: 1; }
 .sp-hotel, .sp-guide { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); cursor: pointer; text-align: left; min-width: 0; }
 .sp-hotel:hover, .sp-guide:hover { background: var(--bg-2); border-color: var(--line-2); }
 .sp-hotel img { width: 48px; height: 40px; border-radius: 8px; object-fit: cover; flex: none; }
@@ -285,6 +285,7 @@ input.si-sw:checked::after { transform: translateX(16px); }
 
 /* "Preview Day 1": the Today card as it will look on the first day */
 .sp-today.preview { border-style: dashed; }
+.sp-dd-o.match { background: var(--blue-bg); }
 .sp-today-pv { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); }
 .sp-today-pv > span:nth-child(2) { flex: 1; min-width: 0; }
 .sp-pv-tag { background: var(--blue); color: #fff; font-weight: 700; font-size: 11.5px; letter-spacing: .02em; text-transform: uppercase; border-radius: 6px; padding: 2px 7px; }

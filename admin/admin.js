@@ -12,7 +12,7 @@
   const num = (n) => (n == null ? "–" : nf.format(n));
   const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
   const PHOTON = "https://photon.komoot.io/api/";
-  const PROVIDER_LABEL = { osm: "OpenStreetMap", amadeus: "Amadeus", import: "Import", build: "build.py", images: "fetch_place_images.py", backup: "Backup" };
+  const PROVIDER_LABEL = { osm: "OpenStreetMap", amadeus: "Amadeus", liteapi: "LiteAPI (live)", serpapi: "Google Hotels (live)", import: "Import", build: "build.py", images: "fetch_place_images.py", backup: "Backup" };
 
   function fmtBytes(n) {
     if (n == null) return "–";
@@ -86,14 +86,51 @@
   }
 
   // ───────────────────────────── auth gate ─────────────────────────────
-  const S = { me: null, view: null, timers: [], overview: null };
+  const S = { me: null, view: null, timers: [], overview: null, adminSetup: false };
+  const GATE_MSG = "Sign in with your Tripboard account. Admins are set by ADMIN_EMAILS on the server.";
 
+  // /api/health says whether an ADMIN_EMAILS address still has no account (a fresh server): then the gate
+  // offers "Create your admin account" (the normal sign-up API with adminSetup: true; the server checks the email).
+  async function checkAdminSetup() {
+    try { S.adminSetup = !!(await api("GET", "/api/health")).adminSetup; } catch (e) { S.adminSetup = false; }
+    $("#setup-offer").hidden = !S.adminSetup;
+  }
   function showGate(msg) {
     $("#app").hidden = true; $("#gate").hidden = false;
-    $("#login-form").hidden = false; $("#not-admin").hidden = true;
+    $("#login-form").hidden = false; $("#not-admin").hidden = true; $("#setup-form").hidden = true;
     if (msg) $("#gate-msg").textContent = msg;
+    checkAdminSetup();
     setTimeout(() => $("#login-email").focus(), 0);
   }
+  function showSetup() {
+    $("#login-form").hidden = true; $("#setup-form").hidden = false; $("#setup-error").textContent = "";
+    $("#setup-email").value = $("#login-email").value.trim();
+    $("#setup-password").value = $("#login-password").value;
+    $("#login-password").value = "";
+    setTimeout(() => ($("#setup-email").value ? $("#setup-name") : $("#setup-email")).focus(), 0);
+  }
+  $("#setup-open").addEventListener("click", showSetup);
+  $("#setup-back").addEventListener("click", () => {
+    $("#setup-form").hidden = true; $("#login-form").hidden = false;
+    $("#login-email").value = $("#setup-email").value.trim();
+    setTimeout(() => $("#login-password").focus(), 0);
+  });
+  $("#setup-form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const err = $("#setup-error"); err.textContent = "";
+    const email = $("#setup-email").value.trim(), name = $("#setup-name").value.trim(), password = $("#setup-password").value;
+    if (!email) { err.textContent = "Enter your admin email."; return $("#setup-email").focus(); }
+    if (!name) { err.textContent = "Enter your name."; return $("#setup-name").focus(); }
+    if (password.length < 8) { err.textContent = "Passwords need at least 8 characters."; return $("#setup-password").focus(); }
+    try {
+      await api("POST", "/api/auth/signup", { email, name, password, adminSetup: true });
+      $("#setup-password").value = "";
+      S.me = (await api("GET", "/api/me")).user;
+      if (!S.me.admin) return showNotAdmin();
+      toast("Admin account created. You can use it in the trip app too.", "ok");
+      showApp();
+    } catch (e) { err.textContent = e.message; }
+  });
   function showNotAdmin() {
     $("#app").hidden = true; $("#gate").hidden = false;
     $("#login-form").hidden = true; $("#not-admin").hidden = false;
@@ -101,7 +138,7 @@
   }
   async function signOut() {
     try { await api("POST", "/api/auth/logout", {}); } catch (e) { /* ignore */ }
-    S.me = null; showGate("Signed out. Sign in with an admin account.");
+    S.me = null; showGate("Signed out. " + GATE_MSG);
   }
   $("#login-form").addEventListener("submit", async (ev) => {
     ev.preventDefault();
@@ -114,7 +151,14 @@
       S.me = me.user;
       if (!S.me.admin) return showNotAdmin();
       showApp();
-    } catch (e) { $("#login-error").textContent = e.message; }
+    } catch (e) {
+      if (e.code === "bad_credentials") {
+        await checkAdminSetup();
+        $("#login-error").textContent = S.adminSetup
+          ? "That email and password don't match. If this is your admin email and you haven't made an account yet, create it below."
+          : "That email and password don't match. " + GATE_MSG;
+      } else $("#login-error").textContent = e.message;
+    }
   });
   $("#na-signout").addEventListener("click", signOut);
   $("#signout").addEventListener("click", signOut);
@@ -123,7 +167,7 @@
     try {
       S.me = (await api("GET", "/api/me")).user;
     } catch (e) {
-      return showGate(e.status === 401 ? "Sign in with an admin account." : e.message + " Is the Tripboard server running?");
+      return showGate(e.status === 401 ? GATE_MSG : e.message + " Is the Tripboard server running?");
     }
     if (!S.me.admin) return showNotAdmin();
     showApp();
@@ -150,7 +194,16 @@
       const b = $("#nav-running");
       b.hidden = !n; b.textContent = n; b.title = n + " active job" + (n === 1 ? "" : "s");
       $("#hotel-total").innerHTML = `<b>${num(S.overview.hotels)}</b> hotels in the database`;
+      renderStatus(S.overview);
     } catch (e) { /* shown elsewhere */ }
+  }
+
+  // Status strip at the top of every page: are live hotel prices and live guides on?
+  function renderStatus(o) {
+    const live = o.live || {}, g = o.guides || {};
+    const set = (el, on, text) => { el.classList.toggle("on", on); el.classList.toggle("off", !on); el.lastElementChild.textContent = text; };
+    set($("#status-live"), !!live.on, live.on ? `Live hotel prices: On (${live.active})` : "Live hotel prices: Off: set LITEAPI_KEY or SERPAPI_KEY and restart");
+    set($("#status-guides"), !!g.on, g.on ? `Guides & photos: On (${(g.sources || []).join(", ")})` : "Guides & photos: Off (GUIDES=0 or guide_providers.py missing)");
   }
 
   // ───────────────────────────── router ─────────────────────────────
@@ -841,7 +894,7 @@
     $("#server-kpis").innerHTML = [
       k("Users", num(o.users), `${num(o.activeUsers7d)} active this week${o.disabledUsers ? ` · ${num(o.disabledUsers)} disabled` : ""}`),
       k("Trips", num(o.plans), `${num(o.planVersions)} saved versions`),
-      k("Hotels", num(o.hotels), `${num(o.hotelsWithPrice)} with a price`),
+      k("Hotels", num(o.hotels), `${num(o.hotelsWithPrice)} with a stored USD price · ${num(o.hotelsLive || 0)} from live lookups`),
       k("Database", fmtBytes(o.dbBytes), o.disk ? `${fmtBytes(o.disk.free)} free on disk` : ""),
       k("Uptime", fmtDur(o.uptimeSeconds), "since " + new Date(o.startedAt).toLocaleString()),
       k("Jobs", num((o.jobs.running || 0) + (o.jobs.queued || 0)) + " active", `${num(o.jobs.done || 0)} done · ${num(o.jobs.failed || 0)} failed`),
@@ -850,18 +903,23 @@
       const max = Math.max(1, ...rows.map((r) => r.n));
       return `<div class="bars"><div class="muted small">${esc(title)}</div>${rows.length ? rows.map((r) => `<div class="bar-row"><span>${esc(label(r))}</span><span class="track"><i style="width:${(r.n / max) * 100}%"></i></span><span class="n">${num(r.n)}</span></div>`).join("") : `<div class="muted small">No hotels yet.</div>`}</div>`;
     };
-    $("#hotel-stats").innerHTML = bars("By source", hs.byProvider, (r) => PROVIDER_LABEL[r.provider] || r.provider) +
+    renderStatus(o);
+    $("#hotel-stats").innerHTML = `<dl class="kv" data-testid="hotel-price-stats"><dt>With a stored USD price</dt><dd>${num(hs.withPrice)} of ${num(hs.total)}</dd>` +
+      `<dt>From live price lookups</dt><dd>${num(hs.live || 0)}${o.live && o.live.on ? ` (prices are fetched live for each trip's dates)` : ""}</dd></dl>` +
+      bars("By source", hs.byProvider, (r) => PROVIDER_LABEL[r.provider] || r.provider) +
       bars("By type", hs.byKind, (r) => String(r.kind).replace("_", " ")) +
       bars("By stars", hs.byStars, (r) => (r.stars == null ? "unrated" : r.stars + "★"));
     const kv = [
       ["Data directory", o.dataDir], ["Sign-ups", o.allowSignup ? "open" : "invite-only"], ["Admins", o.admins.join(", ") || "none"],
-      ["Overpass", `${o.overpassUrl} (${o.overpassDelay} s between requests)`], ["Amadeus", o.amadeus ? "configured (self-service closed July 2026: Enterprise keys only)" : "not configured (AMADEUS_KEY / AMADEUS_SECRET)"],
+      ...((o.live && o.live.providers) || []).map((p) => [`Live prices: ${p.name}`, p.configured ? "configured" : `not configured (${p.env.join(", ")})`]),
+      ["Overpass", `${o.overpassUrl} (${o.overpassDelay} s between requests)`],
+      ["Amadeus", (o.amadeus ? "configured" : "not configured") + " · closed to new users (self-service ended July 2026)"],
       ["Backups", num(o.backups)], ["Version", o.version], ["Python", o.python],
     ];
     $("#server-config").innerHTML = kv.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
   }
 
-  // ───────────────────────────── RECOMMENDATIONS & PHOTOS card (Server view) ─────────────────────────────
+  // ───────────────────────────── GUIDES & PHOTOS card (Server view) ─────────────────────────────
   async function loadGuides(clear) {
     let d; try { d = await api("GET", "/api/guide/status" + (clear ? "?clear=1" : "")); } catch (e) {
       $("#guide-summary").textContent = e.status === 404 ? "Not installed on this server" : "Unavailable"; return;

@@ -1,13 +1,15 @@
 /* Tripboard (simple): People sheet: invite, who's on the trip, the approval switch, your profile.
  *
- * One permission vocabulary everywhere (here, the invite landing in js/sync.js, the share dialog):
- *   invite links / access: "Can suggest & vote" (server role "editor") or "Can only view" ("viewer");
- *   trip setting: one switch "Travelers' changes need my approval" (plan.approval "organizers", the default; off = "everyone").
+ * One role vocabulary everywhere (invite dropdown, the member list, toasts, the "you joined" notice in js/sync.js):
+ *   Organizer · "Traveler (suggests & votes)" (server role "editor"; "edits & votes" when approval is off) ·
+ *   "Viewer (can only view)" (server role "viewer").
+ *   Trip setting: one switch "Travelers' changes need my approval" (plan.approval "organizers", the default; off =
+ *   "everyone"), shown to organizers only; everyone else reads one sentence.
  *
- * Online (App.sync?.online): the invite link is ready when the sheet opens (Can suggest & vote / Can only view → link + Copy; one
- * link per role per session, the server stores them hashed). "On this trip" lists the people with access from the
- * server (GET /api/plans/:id/people): Organizer = the server owner or a member with role "organizer", Traveler =
- * can suggest & vote, "Can only view" = viewer. The owner changes roles or removes someone (= revokes access).
+ * Online (App.sync?.online): the invite link is ready when the sheet opens. The server hands back the open invite for
+ * this trip + role (same link and code every time, `reuse`) instead of minting a new one per visit. "On this trip"
+ * lists the people with access from the server (GET /api/plans/:id/people). The owner changes roles or removes
+ * someone (= revokes access).
  * Local (file://): an honest note + "Add a traveler" so costs split right; your profile lives here.
  * Roles in the trip: Organizer (decides) / Traveler. Setting plan.approval: "organizers" (default) | "everyone".
  */
@@ -19,14 +21,17 @@
   const ui = { link: null, linkRole: "editor", creating: false, err: null, addEmoji: null, editMe: false };
 
   const online = () => !!App.sync?.online;
-  /** The words for each access level: the same in every screen. */
-  const ACCESS = { editor: "Can suggest & vote", viewer: "Can only view" };
-  const roleOptions = (cur) => Object.entries(ACCESS).map(([v, l]) => `<option value="${v}" ${cur === v ? "selected" : ""}>${l}</option>`).join("");
+  /** The words for each role: the same in every screen (App.people.roleLabel). */
+  function roleLabel(kind, plan) {
+    if (kind === "organizer") return "Organizer";
+    if (kind === "viewer") return "Viewer (can only view)";
+    return plan && G().approval(plan) === "everyone" ? "Traveler (edits & votes)" : "Traveler (suggests & votes)";
+  }
+  const roleOptions = (cur, plan) => ["editor", "viewer"].map((v) => `<option value="${v}" ${cur === v ? "selected" : ""}>${roleLabel(v, plan)}</option>`).join("");
+  /** One line under the link. What approval means is said once, by the approval switch (or sentence) below. */
   function linkHelp(plan, role) {
     if (role === "viewer") return "People who open it can see the trip, but not change it or vote.";
-    return G().approval(plan) === "organizers"
-      ? `People who open it can suggest changes and vote. Their changes wait for ${G().isOrganizer(plan) ? "your" : `${esc(App.plan?.util?.organizerName?.(plan) || "the organizer")}'s`} approval.`
-      : "People who open it can suggest changes and vote. Approval is off, so their changes apply right away.";
+    return "People who open it can suggest changes and vote.";
   }
 
   // ───────────── Online: invite links + people with access (server) ─────────────
@@ -39,7 +44,7 @@
     if (c?.url) return Promise.resolve(c.url);
     if (c?.promise) return c.promise;
     if (c?.err) return Promise.reject(new Error(c.err));         // "Try again" clears it
-    const promise = App.sync.createInvite(planId, role).then((r) => {
+    const promise = App.sync.createInvite(planId, role, { reuse: true }).then((r) => {
       const url = linkOf(r); if (!url) throw new Error("The server didn't return a link.");
       links[k] = { url, code: r?.code || null }; return url;
     }).catch((e) => { links[k] = { err: e.message || "Couldn't make a link." }; throw e; })
@@ -64,10 +69,12 @@
     return `<section class="pp-invite">
       <h3 class="sg-h">Invite people</h3>
       <div class="pp-inv-row">
-        <select data-act="role" aria-label="What invited people can do" data-testid="invite-role">${roleOptions(ui.linkRole)}</select>
+        <select data-act="role" aria-label="What invited people can do" data-testid="invite-role">${roleOptions(ui.linkRole, plan)}</select>
       </div>
       <div class="pp-link"><input readonly data-testid="invite-link" value="${esc(c.url || "")}" placeholder="${c.err ? "No link yet" : "Making a link…"}" aria-label="Invite link"><button class="s-btn primary" data-testid="copy-link" data-act="copy">Copy</button></div>
-      ${c.code ? `<div class="pp-code"><span class="s-muted">Or share this code:</span> <b data-testid="join-code">${esc(c.code)}</b> <button class="s-btn sm" data-act="copy-code">Copy code</button><small class="s-muted">Friends tap <b>Join a trip</b> on their Home screen and type it in.</small></div>` : ""}
+      ${c.code ? `<div class="pp-code"><span><span class="s-muted">Or share this code:</span> <b data-testid="join-code">${esc(c.code)}</b></span>
+        <button class="s-btn sm" data-act="copy-code">Copy code</button>
+        <small class="s-muted">Friends tap <b>Join a trip</b> on their Home screen and type it in.</small></div>` : ""}
       <p class="s-muted pp-small" data-testid="invite-help">${esc(linkHelp(plan, ui.linkRole))}</p>
       ${c.err ? `<p class="pp-err">${esc(c.err)} <button class="s-btn sm" data-act="retry-link">Try again</button></p>` : ""}
     </section>`;
@@ -78,7 +85,7 @@
     const G_ = G(), me = App.auth.user?.id, iOwn = App.sync.role(plan.id) === "owner", a = access[plan.id];
     const ms = G_.members(plan);
     if (!a?.list) return { html: a?.err ? `<li class="s-muted">${esc(a.err)}</li>` : `<li class="s-muted">Loading…</li>`, n: ms.length };
-    const LABEL = { organizer: "Organizer", editor: "Traveler", viewer: ACCESS.viewer };
+    const LABEL = { organizer: roleLabel("organizer", plan), editor: roleLabel("editor", plan), viewer: roleLabel("viewer", plan) };
     const rows = a.list.map((x) => {
       const m = (x.memberId && G_.member(plan, x.memberId)) || ms.find((y) => y.userId === x.userId);
       const kind = x.role === "owner" || (x.role !== "viewer" && m?.role === "organizer") ? "organizer" : x.role === "viewer" ? "viewer" : "editor";
@@ -110,7 +117,7 @@
             <input name="name" placeholder="Name" aria-label="Traveler's name" maxlength="40" required>
             <button class="s-btn primary" type="submit">Add</button>
           </div>
-          <div class="pp-emoji" role="radiogroup" aria-label="Pick an emoji">${QUICK_EMOJI.map((e) => `<button type="button" class="${ui.addEmoji === e ? "on" : ""}" data-emoji="${e}" role="radio" aria-checked="${ui.addEmoji === e}">${e}</button>`).join("")}</div>
+          <div class="pp-emoji" role="radiogroup" aria-label="Pick an emoji">${QUICK_EMOJI.filter((e) => !G().emojiTaken(plan, e)).map((e) => `<button type="button" class="${ui.addEmoji === e ? "on" : ""}" data-emoji="${e}" role="radio" aria-checked="${ui.addEmoji === e}">${e}</button>`).join("")}</div>
         </form>
       </section>`;
     }
@@ -138,15 +145,15 @@
         <p class="pp-note">This is your private version: only you can see it. To share ideas from it, use <b>Suggest these changes</b> on the version banner.</p>
         <ul class="pp-list">${meM ? `<li class="pp-row" data-testid="person">${G_.avatar(meM, 36)}<span class="pp-name"><b>${esc(meM.name)}</b><small>You</small></span><span class="pp-role">Only you</span></li>` : ""}</ul>
         <h3 class="pp-h">On the main trip</h3>
-        <ul class="pp-list">${others.map((m) => `<li class="pp-row" data-testid="person">${G_.avatar(m, 36)}<span class="pp-name"><b>${esc(m.name)}</b>${G_.unjoined?.(m) ? `<small>Not joined yet</small>` : ""}</span><span class="pp-role">${m.role === "organizer" ? "Organizer" : "Traveler"}</span></li>`).join("")}</ul></div>`;
+        <ul class="pp-list">${others.map((m) => `<li class="pp-row" data-testid="person">${G_.avatar(m, 36)}<span class="pp-name"><b>${esc(m.name)}</b>${G_.unjoined?.(m) ? `<small>Not joined yet</small>` : ""}</span><span class="pp-role">${roleLabel(m.role === "organizer" ? "organizer" : "editor", plan)}</span></li>`).join("")}</ul></div>`;
       return;
     }
     const orgCount = ms.filter((m) => m.role === "organizer").length;
     const approval = G_.approval(plan);
     let rows = ms.map((m) => {
-      const isMe = m.id === me, role = m.role === "organizer" ? "Organizer" : "Traveler";
+      const isMe = m.id === me, role = roleLabel(m.role === "organizer" ? "organizer" : "editor", plan);
       const lastOrg = m.role === "organizer" && orgCount <= 1;
-      const controls = org && !isMe ? `<select data-role="${esc(m.id)}" aria-label="${esc(m.name)}'s role"><option value="organizer" ${m.role === "organizer" ? "selected" : ""}>Organizer</option><option value="member" ${m.role !== "organizer" ? "selected" : ""}>Traveler</option></select>
+      const controls = org && !isMe ? `<select data-role="${esc(m.id)}" aria-label="${esc(m.name)}'s role"><option value="organizer" ${m.role === "organizer" ? "selected" : ""}>${roleLabel("organizer", plan)}</option><option value="member" ${m.role !== "organizer" ? "selected" : ""}>${roleLabel("editor", plan)}</option></select>
         <button class="s-icon" data-remove="${esc(m.id)}" aria-label="Remove ${esc(m.name)}" title="Remove from trip" ${lastOrg ? "disabled" : ""}>✕</button>` : `<span class="pp-role">${role}</span>`;
       return `<li class="pp-row" data-testid="person" data-member="${esc(m.id)}">${G_.avatar(m, 36)}<span class="pp-name"><b>${esc(m.name)}</b>${isMe ? `<small>You</small>` : G_.unjoined(m) ? `<small>Not joined yet</small>` : ""}</span>${controls}</li>`;
     }).join("");
@@ -161,12 +168,15 @@
     el.innerHTML = `<div class="pp">
       ${inviteBlock(plan)}
       <section><h3 class="sg-h">On this trip <span class="sg-n muted">${count}</span></h3><ul class="pp-list">${rows}</ul></section>
-      ${ms.length > 1 || online() ? `<section class="pp-approval">
-        <label class="pp-switch ${approval === "organizers" ? "on" : ""} ${org ? "" : "ro"}" data-testid="approval-setting">
-          <span class="pp-switch-t"><b>Travelers' changes need ${org ? "my" : "an organizer's"} approval</b>
-            <small>${approval === "organizers" ? `On: travelers' changes arrive as suggestions${org ? " you accept or skip" : ` for ${esc(orgNames(plan))} to accept or skip`}. Votes and “I'm out” are always direct.` : "Off: travelers change the trip directly."}</small></span>
-          <input type="checkbox" role="switch" name="approval" aria-label="Travelers' changes need approval" ${approval === "organizers" ? "checked" : ""} ${org ? "" : "disabled"}><span class="sw" aria-hidden="true"></span>
-        </label>${org ? "" : `<p class="s-muted pp-small">Only organizers can change this.</p>`}</section>` : ""}
+      ${(ms.length > 1 || online()) && org ? `<section class="pp-approval">
+        <label class="pp-switch ${approval === "organizers" ? "on" : ""}" data-testid="approval-setting">
+          <span class="pp-switch-t"><b>Travelers' changes need my approval</b>
+            <small>${approval === "organizers" ? "On: travelers' changes arrive as suggestions you accept or skip. Votes and “I'm out” are always direct." : "Off: travelers change the trip directly."}</small></span>
+          <input type="checkbox" role="switch" name="approval" aria-label="Travelers' changes need approval" ${approval === "organizers" ? "checked" : ""}><span class="sw" aria-hidden="true"></span>
+        </label></section>`
+      : ms.length > 1 || online() ? `<section class="pp-approval"><p class="s-muted pp-approval-ro" data-testid="approval-note">${approval === "organizers"
+        ? `Travelers' changes go to ${esc(orgNames(plan))} for approval. Votes and “I'm out” are always direct.`
+        : "Approval is off: travelers change the trip directly."}</p></section>` : ""}
       ${srv ? `<p class="s-muted pp-small">Your name, emoji and color: tap your avatar at the top right → Profile.</p>` : ""}
       ${meM && !srv ? `<section><h3 class="sg-h">Your profile</h3>
         <form class="pp-me" data-testid="profile">
@@ -188,7 +198,8 @@
     let created;
     S.update(planId, (p) => {
       const used = new Set(p.members.map((m) => m.color));
-      created = { id: U.uid("m"), name: name.trim(), color: G().COLORS.find((c) => !used.has(c)) || G().COLORS[p.members.length % G().COLORS.length], emoji: emoji || QUICK_EMOJI.find((e) => !p.members.some((m) => m.emoji === e)) || null, role: "member" };
+      if (emoji && G().emojiTaken(p, emoji)) emoji = null;      // never two people with the same emoji
+      created = { id: U.uid("m"), name: name.trim(), color: G().COLORS.find((c) => !used.has(c)) || G().COLORS[p.members.length % G().COLORS.length], emoji: emoji || G().freeEmoji(p, QUICK_EMOJI) || G().freeEmoji(p) || null, role: "member" };
       p.members.push(created);
     }, "add traveler");
     return created;
@@ -233,7 +244,7 @@
       const ms = G().members(S.get(pid));
       if (sel.value !== "organizer" && m.role === "organizer" && ms.filter((x) => x.role === "organizer").length <= 1) { App.ui.toast("A trip needs at least one organizer."); refresh(); return; }
       G().updateMember(pid, m.id, { role: sel.value });
-      App.undoToast(`${m.name} is now ${sel.value === "organizer" ? "an organizer" : "a traveler"}`);
+      App.undoToast(`${m.name} is now: ${roleLabel(sel.value === "organizer" ? "organizer" : "editor", S.get(pid))}`);
       refresh();
     }));
     el.querySelectorAll("select[data-access]").forEach((sel) => sel.addEventListener("change", async () => {
@@ -244,7 +255,7 @@
         if ((to === "viewer") !== (from === "viewer")) await App.sync.setAccess(pid, uid, to === "viewer" ? "viewer" : "editor");
         const memberRole = to === "organizer" ? "organizer" : "member";
         if (m && m.role !== memberRole) G().updateMember(pid, m.id, { role: memberRole });
-        App.ui.toast(`${person.name} ${to === "organizer" ? "is now an organizer" : to === "viewer" ? "can now only view" : "is now a traveler (can suggest & vote)"}`);
+        App.ui.toast(`${person.name} is now: ${roleLabel(to, S.get(pid))}`);
       } catch (e) { App.ui.toast(e.message); }
       loadAccess(pid, true);
     }));
@@ -286,5 +297,6 @@
     }
   }
 
+  App.people = { roleLabel };
   App.sheets.register("people", { title: "People", width: 460, render, onClose() { ui.link = null; ui.err = null; const p = App.store.active(); if (p) delete access[p.id]; } });
 })();
