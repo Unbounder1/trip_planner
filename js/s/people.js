@@ -10,7 +10,8 @@
  * this trip + role (same link and code every time, `reuse`) instead of minting a new one per visit. "On this trip"
  * lists the people with access from the server (GET /api/plans/:id/people). The owner changes roles or removes
  * someone (= revokes access).
- * Local (file://): an honest note + "Add a traveler" so costs split right; your profile lives here.
+ * Local (file://): "Who's coming" + a one-line note (sharing needs the server; Export file) + add a name so costs
+ * split right; your profile (the only emoji picker) lives here. The header button says "People", not "Invite".
  * Roles in the trip: Organizer (decides) / Traveler. Setting plan.approval: "organizers" (default) | "everyone".
  */
 (function () {
@@ -18,7 +19,7 @@
   const App = window.App, U = App.util, S = App.store, { $, esc } = U;
   const G = () => App.group;
   const QUICK_EMOJI = ["🦊", "🐼", "🐯", "🦉", "🐙", "🦁", "🐨", "🐸", "🐳", "🦋"];
-  const ui = { link: null, linkRole: "editor", creating: false, err: null, addEmoji: null, editMe: false };
+  const ui = { link: null, linkRole: "editor", creating: false, err: null, editMe: false };
 
   const online = () => !!App.sync?.online;
   /** The words for each role: the same in every screen (App.people.roleLabel). */
@@ -46,7 +47,11 @@
     if (c?.promise) return c.promise;
     if (c?.err) return Promise.reject(new Error(c.err));         // "Try again" clears it
     const promise = App.sync.createInvite(planId, role, { reuse: true }).then((r) => {
-      const url = linkOf(r); if (!url) throw new Error("The server didn't return a link.");
+      let url = linkOf(r); if (!url) throw new Error("The server didn't return a link.");
+      // Always the short code form (/#/join/AZNSWCCM) when there is a code, also the very first time (a new invite
+      // comes back with its long token link; a reused one with the code link).
+      const short = String(r?.code || "").replace(/[^A-Za-z0-9]/g, "");
+      if (short) url = /#\/join\//.test(url) ? url.replace(/#\/join\/.*$/, "#/join/" + short) : `${location.origin}${location.pathname}#/join/${short}`;
       links[k] = { url, code: r?.code || null }; return url;
     }).catch((e) => { links[k] = { err: e.message || "Couldn't make a link." }; throw e; })
       .finally(() => { if (App.sheets.current()?.id === "people") App.sheets.refresh(); });
@@ -108,16 +113,16 @@
         <p class="s-muted">You opened this trip with a view-only link, no account needed. Tap “Save to my trips” to keep it in your trips.</p></section>`;
     }
     if (!online()) {
-      return `<section class="pp-invite local">
-        <h3 class="sg-h">Invite people</h3>
-        <p class="pp-note">This trip is saved on this device only. To plan together with friends, open Tripboard from your group's website link instead (ask whoever set it up).</p>
+      // Local mode (UX audit 10): nobody can be invited from a device-only trip, so no "Invite" words; just who's
+      // coming (costs split between them). One emoji picker only (your profile): added people get a free emoji.
+      return `<section class="pp-invite local" data-testid="local-people">
+        <h3 class="sg-h">Who's coming</h3>
+        <p class="pp-note">Saved on this device only: sharing needs Tripboard on a server (or send the trip with ⋯ → Export file).</p>
         <form class="pp-add" data-testid="add-traveler">
-          <p class="s-muted">Add the people coming with you so costs split correctly.</p>
           <div class="pp-add-row">
-            <input name="name" placeholder="Name" aria-label="Traveler's name" maxlength="40" required>
+            <input name="name" placeholder="Add a name (for the cost split)" aria-label="Traveler's name" maxlength="40" required>
             <button class="s-btn primary" type="submit">Add</button>
           </div>
-          <div class="pp-emoji" role="radiogroup" aria-label="Pick an emoji">${QUICK_EMOJI.filter((e) => !G().emojiTaken(plan, e)).map((e) => `<button type="button" class="${ui.addEmoji === e ? "on" : ""}" data-emoji="${e}" role="radio" aria-checked="${ui.addEmoji === e}">${e}</button>`).join("")}</div>
         </form>
       </section>`;
     }
@@ -217,12 +222,11 @@
     const pid = plan.id, refresh = () => App.sheets.refresh();
     const add = $("form.pp-add", el);
     if (add) {
-      add.querySelectorAll("[data-emoji]").forEach((b) => b.addEventListener("click", () => { ui.addEmoji = ui.addEmoji === b.dataset.emoji ? null : b.dataset.emoji; add.querySelectorAll("[data-emoji]").forEach((x) => { x.classList.toggle("on", x.dataset.emoji === ui.addEmoji); x.setAttribute("aria-checked", x.dataset.emoji === ui.addEmoji); }); }));
       add.addEventListener("submit", (e) => {
         e.preventDefault();
         const name = add.elements.name.value.trim(); if (!name) return;
-        const m = addTraveler(pid, name, ui.addEmoji);
-        ui.addEmoji = null; refresh();
+        const m = addTraveler(pid, name);
+        refresh();
         App.undoToast(`Added ${m.name}. Costs now split ${G().members(S.get(pid)).length} ways.`);
         setTimeout(() => $("form.pp-add input[name=name]")?.focus(), 30);
       });

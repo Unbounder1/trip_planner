@@ -3,7 +3,7 @@
  * App.tripmap = { mount(el), render(plan), focus({day, itemId, stayId, lng, lat}), resize() }
  *
  * A calm MapLibre map (OpenFreeMap "liberty" style, English labels). No filters, no panels. It shows:
- *   - stop pins (numbered, stop color, photo tooltip on hover)          HTML markers
+ *   - stop pins (the stop's initial, stop color, photo tooltip on hover) HTML markers
  *   - routes between stops: train solid, flight dashed arc, car/bus dotted   "routes" source
  *     (legs run between airports / stations when the leg has them, js/places.js; stop pins stay at the stop)
  *   - those airports ✈ and stations 🚉 as small badges, name on hover   "ports" source
@@ -356,6 +356,9 @@
   }
 
   // ───────────── markers (stops, origin, suggestions) ─────────────
+  /** A stop pin shows the stop's initial ("L" for Lisbon), else 🛏: never a number, which is what the day's activity
+   *  pins show. */
+  const stopGlyph = (s) => { const c = Array.from(String(s.name || "").trim())[0] || ""; return /\p{L}/u.test(c) ? c.toUpperCase() : "🛏"; };
   function buildStopMarkers() {
     if (!map) return;
     const list = stays();
@@ -371,7 +374,7 @@
     list.forEach((s, i) => {
       const nights = Q.nights(s);
       const el = U.h(`<div class="tm-stop" data-stop="${esc(s.id)}">
-        <button class="tm-stop-pin" style="--c:${esc(s.color)}" aria-label="${esc(`Stop ${i + 1}: ${s.name}`)}">${i + 1}</button>
+        <button class="tm-stop-pin" style="--c:${esc(s.color)}" data-testid="stop-pin" aria-label="${esc(`Stop ${i + 1}: ${s.name}`)}" title="${esc(s.name)}">${esc(stopGlyph(s))}</button>
         <div class="tm-stop-name">${esc(s.name)}</div>
         <div class="tm-stop-tip"><div class="ph" style="--c:${esc(s.color)}"></div><b>${esc(s.name)}</b><span>${esc([s.checkin ? U.fmtRange(s.checkin, s.checkout) : "", nights ? `${nights} night${nights === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · "))}</span></div>
       </div>`);

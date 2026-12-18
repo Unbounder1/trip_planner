@@ -60,9 +60,22 @@
   /** Auto (may be changed by us): resolved by us earlier, or still at a stop/origin point, or without coordinates. */
   const isAuto = (p, pt) => !!pt && (pt.kind === "airport" || pt.kind === "station" || !has(pt) || anchors(p).some((s) => near(s, pt)));
 
-  function airportPoint(ap, city) {
-    return { name: `${ap.name} (${ap.code})`, code: ap.code, lat: ap.lat, lng: ap.lng, kind: "airport", city: city ? { name: city.name, lat: city.lat, lng: city.lng } : undefined };
+  function airportPoint(ap, city, prev) {
+    const o = { name: `${ap.name} (${ap.code})`, code: ap.code, lat: ap.lat, lng: ap.lng, kind: "airport", city: city ? { name: city.name, lat: city.lat, lng: city.lng } : undefined };
+    // A station (or a place in town) the flight replaced: back to it if the leg stops being a flight.
+    if (prev) o.prev = { name: prev.name, lat: prev.lat, lng: prev.lng, ...(prev.kind ? { kind: prev.kind } : {}) };
+    return o;
   }
+  /** The stop/origin a point is in (within `km`), or null. */
+  const anchorNear = (p, pt, km = 40) => {
+    let best = null;
+    if (!has(pt)) return null;
+    anchors(p).forEach((s) => { const d = dist(s, pt); if (d <= km && (!best || d < best.d)) best = { s, d }; });
+    return best ? best.s : null;
+  };
+  /** In town: a point a flight should leave from the town's airport instead (a station, or a place within ~40 km of
+   *  its city / a stop). Far-away custom points are the user's own and stay. */
+  const inTown = (p, pt) => !!pt && pt.kind !== "airport" && has(pt) && (pt.kind === "station" || (pt.city && has(pt.city) && dist(pt.city, pt) <= 40) || !!anchorNear(p, pt));
   App.places = { airportPoint: (code, city) => { const ap = App.geo.airport(code); return ap ? airportPoint(ap, city) : null; } };
 
   /** Snap one leg in place; returns true when something changed. */
@@ -72,9 +85,21 @@
     // An app-written title only repeats the ends: its codes say nothing new (and must not undo a picked airport).
     const ours = e.autoTitle != null && e.title === e.autoTitle;
     const [hA, hB] = ours ? [null, null] : halves(e.title);
+    // Just switched to a flight (the last mode we saw, in autoKey, was another one)
+    const toFlight = e.mode === "flight" && typeof e.autoKey === "string" && e.autoKey.split("|")[0] !== "flight";
     ["from", "to"].forEach((k, i) => {
       const pt = e[k];
-      if (!pt || !isAuto(p, pt)) return;
+      if (!pt) return;
+      if (toFlight && !isAuto(p, pt) && inTown(p, pt)) {
+        // A station or a place in town picked for a train: once the leg becomes a flight it leaves from the town's
+        // airport. (A place picked on a flight leg itself stays.)
+        const city = pt.city && has(pt.city) ? pt.city : anchorNear(p, pt) || pt;
+        const ap = App.geo.airport(city);
+        if (!ap) return;
+        e[k] = airportPoint(ap, { name: city.name, lat: city.lat, lng: city.lng }, pt);
+        changed = true; return;
+      }
+      if (!isAuto(p, pt)) return;
       if (e.mode === "flight") {
         if (pt.kind === "airport" && pt.picked) return; // the user chose this airport in the leg's From/To search
         // Our own airport name is not the user's words: then the title says which airport; else the name they typed first.
@@ -82,12 +107,14 @@
         const city = cityOf(pt);
         const ap = named.length ? App.geo.airport(named[0]) : pt.kind === "airport" ? null : App.geo.airport(city);
         if (!ap || (pt.kind === "airport" && pt.code === ap.code)) return;
-        e[k] = airportPoint(ap, has(city) ? city : null);
+        e[k] = airportPoint(ap, has(city) ? city : null, pt.kind === "station" ? pt : pt.kind === "airport" ? pt.prev : null);
         changed = true;
       } else if (pt.kind === "airport") {
-        // Not a flight any more: back to the stop it came from (a train leg may then find its station).
-        const c = pt.city || {};
-        e[k] = { name: c.name || pt.name, lat: c.lat ?? pt.lat, lng: c.lng ?? pt.lng };
+        // Not a flight any more: back to the station/place it replaced, else to the stop it came from (a train leg
+        // may then find its station).
+        const c = pt.city || {}, pv = pt.prev;
+        if (pv && has(pv) && (pv.kind !== "station" || e.mode === "train")) e[k] = { ...pv, ...(pt.city ? { city: pt.city } : {}) };
+        else e[k] = { name: c.name || pt.name, lat: c.lat ?? pt.lat, lng: c.lng ?? pt.lng };
         changed = true;
       }
     });
@@ -153,6 +180,75 @@
     if (mode === "metro") return [gm("transit")];
     return [gm("driving")];
   }
+  // ───────────── Which modes a leg offers (card and sheet: one order) ─────────────
+  const MODE_ORDER = ["flight", "train", "bus", "car", "ferry"];
+  const cityWord = (n) => lc(String(n || "").split(/[·,(\-–]/)[0]).split(/\s+/)[0] || "";
+  /** The modes worth offering for a leg, in the one app-wide order: no flight under ~100 km, and within one city (same
+   *  first word, "Zhangjiajie · Wulingyuan" → "Zhangjiajie City", or under 15 km) no train either. The leg's own mode
+   *  is always kept. */
+  function legModes(p, e) {
+    const cityPt = (pt) => (pt ? (pt.city && has(pt.city) ? pt.city : anchorNear(p, pt, 30) || (has(pt) ? pt : null)) : null);
+    const to = cityPt(e.to) || (p.stays || []).find((s) => s.id === e.stayId && has(s)) || null;
+    const from = cityPt(e.from);
+    let out = MODE_ORDER.slice();
+    if (from && to && has(from) && has(to)) {
+      const km = dist(from, to);
+      const same = km < 15 || (cityWord(from.name) && cityWord(from.name) === cityWord(to.name));
+      out = out.filter((m) => !(m === "flight" && km < 100) && !(m === "train" && same));
+    }
+    if (e.mode && !out.includes(e.mode)) {
+      const i = MODE_ORDER.indexOf(e.mode);
+      if (i < 0) out.push(e.mode); else out.splice(out.filter((m) => MODE_ORDER.indexOf(m) < i).length, 0, e.mode);
+    }
+    return out;
+  }
+  App.places.MODE_ORDER = MODE_ORDER;
+  App.places.legModes = legModes;
+  /** A short "LIS → MAD" / "Lisboa - Oriente → Porto" for toasts. */
+  App.places.shortEnds = (e) => {
+    const s = (pt) => (pt?.code ? pt.code : pt?.kind === "station" ? stationShort(pt.name) : firstPart(pt?.name));
+    const a = s(e.from), b = s(e.to);
+    return a && b ? `${a} → ${b}` : "";
+  };
+
+  // ───────────── Is a found place a train station? ─────────────
+  const STATION_NAME = /station|esta[cç][aã]o|estaci[oó]n|bahnhof|\bhbf\b|\bgare\b|stazione|railway|站/i;
+  const NOT_RAIL = /\b(bus|coach|police|fire|power|petrol|gas|fuel|charging|radio|space|service|ranger|research|weather|pumping)\b/i;
+  const STATION_TAG = { railway: /^(station|halt|stop)$/, public_transport: /^station$/, building: /^train_station$/ };
+  /** A place search row (or Photon properties) that is a train station: by its OSM tag (railway=station/halt/stop,
+   *  public_transport=station, building=train_station) or its name. Rows from App.geo.search carry only the value. */
+  function isStation(r) {
+    if (!r) return false;
+    if (r.station || r.kind === "station") return true;
+    const k = r.osmKey || r.osm_key, v = String(r.osmValue || r.osm_value || r.type || "");
+    if (k && STATION_TAG[k] && STATION_TAG[k].test(v)) return true;
+    if (!k && /^(station|halt|train_station|stop)$/.test(v) && !/bus|tram|subway|metro|ferry/i.test(r.name || "")) return true;
+    return STATION_NAME.test(r.name || "") && !NOT_RAIL.test(r.name || "") && !/^(bus_station|fire_station|police|fuel|charging_station)$/.test(v);
+  }
+  App.places.isStation = isStation;
+  const STATION_TAGS = ["railway:station", "railway:halt", "railway:stop", "public_transport:station", "building:train_station"];
+  /** Train stations matching a name near a point (Photon, filtered to station tags). Rows: {name, label, lat, lng,
+   *  icon: "🚉", station: true}. Throws when offline. */
+  App.places.findStations = async function (q, near, { limit = 5, withinKm = 120 } = {}) {
+    q = String(q || "").trim(); if (q.length < 2) return [];
+    const url = new URL("https://photon.komoot.io/api/");
+    url.searchParams.set("q", q); url.searchParams.set("limit", 15); url.searchParams.set("lang", "en");
+    STATION_TAGS.forEach((t) => url.searchParams.append("osm_tag", t));
+    if (has(near)) { url.searchParams.set("lat", near.lat); url.searchParams.set("lon", near.lng); }
+    const res = await fetch(url); if (!res.ok) throw new Error("Station search failed");
+    const json = await res.json(), out = [];
+    (json.features || []).forEach((f) => {
+      const pr = f.properties || {}, [lng, lat] = f.geometry?.coordinates || [];
+      const r = { name: pr.name, lat, lng, osmKey: pr.osm_key, osmValue: pr.osm_value };
+      if (!r.name || lat == null || !isStation(r)) return;
+      if (has(near) && dist(near, r) > withinKm) return;
+      if (out.some((o) => lc(o.name) === lc(r.name) && dist(o, r) <= 2)) return;
+      const label = [pr.city && pr.city !== pr.name ? pr.city : null, pr.country].filter(Boolean).join(", ");
+      out.push({ name: r.name, label: label ? `Station · ${label}` : "Station", lat: +lat, lng: +lng, icon: "🚉", station: true });
+    });
+    return out.slice(0, limit);
+  };
+
   App.places.legLinks = legLinks;
   App.places.legTitle = legTitle;
   App.places.endLabel = endLabel;

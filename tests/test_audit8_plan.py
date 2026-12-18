@@ -15,7 +15,7 @@ def test_today_is_the_day_itself_not_a_copy(mobile, muser):
     open_example(mobile)
     card = tid(mobile, "today-card")
     expect(card).to_be_in_viewport()
-    expect(tid(card, "today-tag")).to_have_text("Today")
+    expect(tid(card, "today-tag")).to_have_text("Today in Guangzhou")
     # The card *is* the day: the day element lives inside it, and each of today's things is listed once on the page
     expect(card.locator('[data-testid=day][data-date="2027-01-02"]')).to_have_count(1)
     expect(mobile.locator('[data-testid=day][data-date="2027-01-02"]')).to_have_count(1)

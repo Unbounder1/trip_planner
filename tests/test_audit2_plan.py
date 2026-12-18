@@ -89,7 +89,7 @@ def test_desktop_header_unchanged_one_row(desktop):
     goto_home(desktop)
     open_example(desktop)
     assert tid(desktop, "trip-head").bounding_box()["height"] <= 66
-    expect(tid(desktop, "invite-btn")).to_contain_text("Invite")
+    expect(tid(desktop, "invite-btn")).to_contain_text("People")  # local mode: nobody can be invited (audit 10)
     expect(tid(desktop, "invite-btn").locator(".gp-av").first).to_be_visible()
 
 

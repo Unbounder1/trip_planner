@@ -134,7 +134,10 @@
     const run = U.debounce(async () => {
       if (quiet) return;
       const q = input.value.trim(), my = ++seq;
-      const loc = (local?.() || []).filter((p) => q && (p.name + " " + (p.label || "")).toLowerCase().includes(q.toLowerCase())).slice(0, 5);
+      // Loose match: ignore case, accents and punctuation ("Lisboa Oriente" finds "Lisboa - Oriente", "Belem" finds "Belém").
+      const loose = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+      const lq = loose(q);
+      const loc = (local?.() || []).filter((p) => lq && loose(p.name + " " + (p.label || "")).includes(lq)).slice(0, 5);
       items = loc; idx = 0; render();
       if (q.length < 3) return;
       try { const r = await App.geo.search(q, { near: typeof near === "function" ? near() : near }); if (my !== seq || quiet) return; items = [...loc, ...r.filter((x) => !loc.some((l) => l.name === x.name))].slice(0, 9); render(); }

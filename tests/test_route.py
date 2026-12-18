@@ -87,7 +87,7 @@ def test_b4_travel_between_stops_suggested(desktop, user):
     expect(card).to_be_visible()
     expect(card).to_contain_text("Tokyo")
     expect(card).to_contain_text("Kyoto")
-    expect(card).to_contain_text(re.compile(r"not booked|to book", re.I))
+    expect(card.get_by_test_id("leg-booked-toggle")).to_have_text("Booked?")  # one tap once booked (audit 10)
     assert card.locator("a[href^=http]").count() >= 1, "travel card should offer a booking link (Book ↗)"
     ev = [e for e in plan_json(desktop)["events"] if e["kind"] == "travel"]
     assert ev and ev[0]["mode"] == "train", f"Tokyo→Kyoto (370 km) should default to train, got {ev and ev[0]['mode']}"

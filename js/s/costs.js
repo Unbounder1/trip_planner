@@ -5,7 +5,8 @@
  *   Trip currency (plan.currency, default USD) is display only: amounts are entered and shown in it, never converted.
  *   U.money follows the active trip's currency, so every amount on screen uses the same symbol.
  *   With no price at all yet the header still shows a "Costs" pill, and the sheet explains where estimates come from.
- *   Sheet "costs": big total, per-person shares (with a one-line reason for differences), categories,
+ *   Sheet "costs": big total, the average per person (only when shares differ), per-person shares (with a one-line
+ *   reason for differences), categories (only with 2+),
  *   estimates labelled "est.", and a "Who paid? · Settle up" button that opens who paid for what and the transfers.
  *
  * One definition everywhere: travelers = trip members. Each cost line is split between the members it applies to
@@ -187,6 +188,10 @@
       return `<li class="co-cat"><span class="co-cat-l"><span aria-hidden="true">${c.icon}</span> ${esc(c.label)}</span><span class="co-bar"><i style="width:${Math.max(2, (v.total / maxCat) * 100)}%;background:${c.color}"></i></span><b>${U.money(v.total)}${est ? ` <span class="co-est" title="Includes estimates">est.</span>` : ""}</b></li>`;
     }).join("");
     const avg = Math.round(m.average);
+    // No repeated numbers (UX audit 10): the average only when shares differ (an even split shows the same amount on
+    // every row, and a solo trip's share is the total); the category breakdown only with 2+ categories.
+    const even = solo || m.people.every((r) => Math.abs(r.total - m.people[0].total) < 0.5);
+    const nCats = CATS.filter((c) => m.byCat[c.id].total > 0).length;
     const people = m.people.slice().sort((a, b) => (a.member.id === me ? -1 : b.member.id === me ? 1 : b.total - a.total)).map((r) => {
       const reason = reasonFor(r);
       return `<li class="co-person" data-testid="costs-person" data-member="${esc(r.member.id)}">${G_.avatar(r.member, 32)}<span class="co-pn"><b>${esc(G_.displayName(r.member))}${r.member.id === me && !solo ? ` <small class="s-muted">(you)</small>` : ""}</b>${reason ? `<small>${esc(reason)}</small>` : ""}</span><b class="co-amt">${U.money(r.total)}</b></li>`;
@@ -199,12 +204,12 @@
     el.innerHTML = `<div class="co">
       <div class="co-hero">
         <div><div class="co-total" data-testid="costs-total">${U.money(m.total)}</div><div class="s-muted">Trip total${m.estTotal > 0 ? ` · includes ${U.money(m.estTotal)} <span class="co-est">est.</span>` : ""}</div></div>
-        <div class="co-pp"><div class="co-ppn" data-testid="costs-average">${U.money(avg)}</div><div class="s-muted">${solo ? "for you" : `average per person · ${m.travelers} travelers`}</div></div>
+        ${even ? "" : `<div class="co-pp"><div class="co-ppn" data-testid="costs-average">${U.money(avg)}</div><div class="s-muted">average per person · ${m.travelers} travelers</div></div>`}
       </div>
       ${m.estTotal > 0 ? `<p class="co-note"><span class="co-est">est.</span> = an estimate: hotels not chosen yet use a typical price for that city; sights without a price use the usual ticket price.</p>` : ""}
       ${m.missingHotels.length ? `<p class="co-note">No hotel price yet for ${esc(m.missingHotels.map((s) => s.name).join(", "))}.</p>` : ""}
       ${solo ? "" : `<h3 class="sg-h">Each person</h3><ul class="co-people">${people}</ul>`}
-      <h3 class="sg-h">Where it goes</h3><ul class="co-cats">${cats}</ul>
+      ${nCats > 1 ? `<h3 class="sg-h">Where it goes</h3><ul class="co-cats" data-testid="costs-cats">${cats}</ul>` : ""}
       ${solo ? "" : `<section class="co-paid ${ui.paidOpen ? "open" : ""}">
         <button type="button" class="s-btn co-paid-btn" data-testid="settle-toggle" aria-expanded="${!!ui.paidOpen}" aria-controls="co-paid-body"><span>Who paid? · Settle up</span>${st.transfers.length ? ` <span class="sg-n">${st.transfers.length}</span>` : ""}<span class="co-chev" aria-hidden="true">▾</span></button>
         <div id="co-paid-body" ${ui.paidOpen ? "" : "hidden"}><div class="co-settle">${st.paid.length ? (st.transfers.length ? `<h4>To settle up</h4><ul>${st.transfers.map((t) => `<li data-testid="settle-transfer">${G_.avatar(G_.member(plan, t.from), 22)} <b>${nm(t.from)}</b> ${t.from === me ? "pay" : "pays"} <b>${nm(t.to)}</b> <b class="co-amt">${U.money(t.usd)}</b></li>`).join("")}</ul>` : `<p class="co-even">Everyone is even ✓</p>`) : `<p class="s-muted">Pick who paid for each thing below. We'll work out the fewest payments to even up.</p>`}</div>

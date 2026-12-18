@@ -131,7 +131,7 @@ def test_s8_solo_user(desktop, user):
     expect(tid(desktop, "decide-pill")).to_have_count(0)
     for t in ["proposal", "vote-up", "vote-down", "accept", "decline"]:
         expect(tid(desktop, t)).to_have_count(0)
-    expect(tid(desktop, "invite-btn")).to_contain_text(re.compile(r"invite", re.I))
+    expect(tid(desktop, "invite-btn")).to_contain_text("People")  # local mode says People, not Invite (audit 10)
     user.type_enter(tid(desktop, "day").first.get_by_test_id("day-add-input"), "Tram 28", wait_suggestions=False)
     expect(toast(desktop)).not_to_contain_text(re.compile(r"approval|suggest", re.I))
     user.click(tid(desktop, "cost-pill")) if tid(desktop, "cost-pill").count() else None

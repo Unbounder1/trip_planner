@@ -6,7 +6,10 @@
   "use strict";
   const App = window.App, U = App.util, Q = App.q, G = App.group, { $, $$, esc } = U;
   const PU = () => App.plan.util;
-  const MODES = ["train", "flight", "car", "bus", "ferry"];   // shown with words; metro/walk only when already chosen
+  // Shown with words, in the one order the plan's leg cards use too (js/places.js); metro/walk only when already chosen.
+  const modesFor = (plan, e) => (App.places?.legModes ? App.places.legModes(plan, e) : ["flight", "train", "bus", "car", "ferry"]);
+  /** An activity's icon: 📍 only when it has a place on the map; a neutral dot otherwise. */
+  const itemIcon = (e) => (e.kind === "travel" || (e.kind && e.kind !== "activity") || e.lat != null ? U.eventIcon(e) : `<span class="si-dot" aria-hidden="true">•</span>`);
   const MODE_WORD = { train: "Train", flight: "Flight", car: "Car", bus: "Bus", ferry: "Ferry", metro: "Metro", walk: "Walk" };
 
   function title(args, plan) {
@@ -60,8 +63,7 @@
 
   // ───────────── From/To of a leg: airports for flights, stations for trains ─────────────
   const norm = (x) => String(x || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-  const STATION_RX = /station|estaci|gare\b|bahnhof|stazione|hbf|railway|站/i;
-  const isStation = (r) => r && (r.station || /^(station|halt|train_station|stop_position)$/.test(r.type || "") || STATION_RX.test(r.name || ""));
+  const isStation = (r) => App.places.isStation(r);
   /** Typeahead rows offered before the online search: for flights the bundled airports (by code, city or name),
    *  for trains the stations found by `stationLookup`. */
   function endOptions(mode, text, city) {
@@ -87,8 +89,7 @@
     if (q.length < 3 || stationCache[t]) return;
     stationCache[t] = [];
     try {
-      const res = await App.geo.search(/station/i.test(q) ? q : `${q} station`, { limit: 8, near: city?.lat != null ? { lng: city.lng, lat: city.lat, withinKm: 120 } : undefined });
-      stationCache[t] = res.filter(isStation).slice(0, 4).map((r) => ({ name: r.name, label: r.label, lat: r.lat, lng: r.lng, icon: "🚉", station: true }));
+      stationCache[t] = await App.places.findStations(q, city?.lat != null ? { lat: city.lat, lng: city.lng } : null, { limit: 4 });
     } catch (err) { delete stationCache[t]; return; }
     if (stationCache[t].length && document.activeElement === input && norm(input.value) === t) input.dispatchEvent(new Event("input"));
   }, 260);
@@ -128,7 +129,7 @@
     const cost = e.cost?.usd > 0 ? (e.cost.label || `${U.money(e.cost.usd)} ${e.cost.perPerson === false ? "in total" : "per person"}`) : "";
     const going = members.filter((m) => G.rsvpOf(e, m.id) !== "no");
     el.innerHTML = `<div class="si si-view" data-testid="item-sheet" data-readonly="1">
-      <h3 class="si-ghost-title" data-testid="item-view-title">${U.eventIcon(e)} ${esc(e.title)}</h3>
+      <h3 class="si-ghost-title" data-testid="item-view-title">${itemIcon(e)} ${esc(e.title)}</h3>
       <p class="si-when" data-testid="item-view-when">${esc(when)}${e.status === "booked" ? ` <span class="tb-chip green">Booked</span>` : ""}</p>
       ${dir ? `<a class="s-btn primary si-wide" data-testid="item-directions" href="${esc(dir)}" target="_blank" rel="noopener">➤ Directions</a>`
         : !travel && PU().mapSearchUrl(e, st) ? `<a class="s-btn si-wide" data-testid="item-directions" href="${esc(PU().mapSearchUrl(e, st))}" target="_blank" rel="noopener">🔎 Search “${esc(e.title)}” on the map</a>` : ""}
@@ -163,7 +164,7 @@
     el.innerHTML = `<div class="si" data-testid="item-sheet">
       ${suggest ? `<div class="si-banner" data-testid="suggest-banner">Changes to the plan go to ${esc(PU().organizerName(plan))} for approval.${members.length > 1 ? " Whether you're going is saved right away." : ""}</div>` : ""}
       ${pending.length ? `<div class="si-pending">${pending.map((s) => PU().proposalHTML(plan, s)).join("")}</div>` : ""}
-      <div class="si-title-row"><span class="si-ic">${U.eventIcon(e)}</span><textarea class="si-title" data-testid="item-title" rows="1" aria-label="Title">${esc(e.title)}</textarea></div>
+      <div class="si-title-row"><span class="si-ic">${itemIcon(e)}</span><textarea class="si-title" data-testid="item-title" rows="1" aria-label="Title">${esc(e.title)}</textarea></div>
       <div class="si-actions">
         ${dir ? `<a class="s-btn primary" data-testid="item-directions" href="${esc(dir)}" target="_blank" rel="noopener">➤ Directions</a>` : `<button class="s-btn" data-testid="item-add-place" title="Directions need a place">📍 Add place</button>`}
         <label class="si-switch" data-testid="item-booked-wrap"><input type="checkbox" class="si-sw" data-testid="item-booked" ${booked ? "checked" : ""}><span class="si-sw-l">${booked ? "Booked" : "Not booked"}</span></label>
@@ -177,7 +178,7 @@
           ${e.start ? `<button class="sp-link" data-testid="item-time-clear" title="Any time">✕</button>` : ""}</div></div>
       </div>
 
-      ${travel ? `<div class="tb-field"><span>How</span><div class="si-modes" role="group">${[...MODES, ...(e.mode && !MODES.includes(e.mode) && MODE_WORD[e.mode] ? [e.mode] : [])].map((m) => `<button type="button" class="${e.mode === m ? "on" : ""}" data-mode="${m}" data-testid="item-mode" aria-pressed="${e.mode === m}"><span aria-hidden="true">${U.MODE_ICON[m]}</span> ${MODE_WORD[m]}</button>`).join("")}</div></div>
+      ${travel ? `<div class="tb-field"><span>How</span><div class="si-modes" role="group">${modesFor(plan, e).filter((m) => MODE_WORD[m]).map((m) => `<button type="button" class="${e.mode === m ? "on" : ""}" data-mode="${m}" data-testid="item-mode" aria-pressed="${e.mode === m}" aria-label="${MODE_WORD[m]}" title="${MODE_WORD[m]}"><span aria-hidden="true">${U.MODE_ICON[m]}</span> ${MODE_WORD[m]}</button>`).join("")}</div></div>
         <div class="si-ends">${["from", "to"].map((k) => `<div class="tb-field"><span>${k === "from" ? "From" : "To"}</span><div class="si-place-wrap si-end-wrap" data-kind="${esc(e[k]?.kind || "")}"><span class="si-end-ic" aria-hidden="true">${e[k]?.kind === "airport" ? "✈" : e[k]?.kind === "station" ? "🚉" : "📍"}</span><input class="tb-input" data-testid="item-${k}" aria-label="${k === "from" ? "From" : "To"}" value="${esc(e[k]?.name || "")}" title="${esc(e[k]?.name || "")}" placeholder="${e.mode === "flight" ? "Airport, city or code" : e.mode === "train" ? "Station or city" : "Place"}"></div></div>`).join("")}</div>`
       : `<div class="tb-field"><span>Place</span><div class="si-place-wrap"><input class="tb-input" data-testid="item-place" aria-label="Place" value="${esc(e.location || "")}" placeholder="Search a place${st ? ` in ${esc(st.name)}` : ""}"></div>
           ${e.lat != null ? `<small class="s-muted">📍 On the map</small>` : e.location ? `<small class="s-muted">Pick a search result to put it on the map</small>` : ""}</div>`}

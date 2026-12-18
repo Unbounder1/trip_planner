@@ -10,7 +10,8 @@
  *     provider in a tooltip), with /api/hotels?bbox= in parallel;
  *     merged and deduped by name (a live price replaces an older bundled one); two controls only: sort (Price / Rating / Closest) and max price per night
  *   - no list for the city: no sort/filter, just "Search on Booking.com" / "Google Hotels" (dates + guests filled in)
- *     and "＋ Add your own hotel": ONE field with place search (picking a place fills the name) + optional price
+ *     and "＋ Add your own hotel": ONE name field (suggestions: "Use “…” as typed" first, then places near the stop;
+ *     a typed name sits at the stop) + optional price
  * Prices: `pn` = per room per night, `total` = per room for the whole stay (what js/budget.js expects).
  * Totals come from App.costs.hotelStay so this sheet and the Costs sheet always agree.
  * "Booked" is stored as stay.hotel.booked (cleared when another hotel is chosen).
@@ -271,12 +272,58 @@
     const stayLabel = `total for the stay (${[plural(n, "night"), r > 1 ? plural(r, "room") : ""].filter(Boolean).join(", ")})`;
     return `<form class="ht-add" data-testid="hotel-add-form">
       <h4>${ADD_TITLE}</h4>
-      <label><span>Hotel</span><div class="ht-ps"><input class="tb-input" name="place" required placeholder="Type the hotel's name and pick it" data-testid="hotel-add-place" aria-label="Hotel name"></div></label>
+      <label><span>Hotel</span><div class="ht-ps"><input class="tb-input" name="place" required placeholder="Type the hotel's name" data-testid="hotel-add-place" aria-label="Hotel name"></div></label>
       <div class="ht-add-price"><span class="ht-add-lbl">Price <small class="s-muted">(optional, ${esc(cur)})</small></span>
         <div class="ht-money"><span data-testid="hotel-add-currency">${esc(sym)}</span><input class="tb-input" name="pn" inputmode="decimal" placeholder="per night" data-testid="hotel-add-price" aria-label="Price in ${esc(cur)}">
         <select name="per" class="ht-add-per" data-testid="hotel-add-per" aria-label="What the price covers"><option value="night">per night, per room</option>${n ? `<option value="stay">${esc(stayLabel)}</option>` : ""}</select></div></div>
       <div class="ht-add-actions">${cancel ? `<button type="button" class="s-btn" data-act="add-cancel">Cancel</button>` : ""}<button type="submit" class="s-btn primary" data-testid="hotel-add-save">Use this hotel</button></div>
     </form>`;
+  }
+  /** The "Add your own hotel" name field's suggestions. Row 1 is always "Use “<typed>” as typed"; place-search
+   *  results (only in the stop's area) follow. Enter takes the highlighted row, which is the typed text unless a
+   *  result's name matches it (accents, case and punctuation ignored): Enter never swaps in a different hotel.
+   *  The list sits in the form's flow (it pushes the price down instead of covering it) and closes on pick, Enter,
+   *  Escape and blur. Returns { picked(name) }: the picked result, or null when the name was typed. */
+  function hotelNameSearch(input, stay, onPick) {
+    const box = U.h(`<div class="tb-typeahead ht-sugg" role="listbox" data-testid="hotel-add-suggest"></div>`);
+    input.closest(".ht-ps").appendChild(box);
+    input.setAttribute("autocomplete", "off");
+    const key = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    let found = [], idx = 0, seq = 0, open = false, picked = null;
+    const typed = () => input.value.trim();
+    const rows = () => (typed() ? [{ typed: true, name: typed() }, ...found] : []);
+    const draw = () => {
+      const r = open && document.activeElement === input ? rows() : [];
+      box.innerHTML = r.map((p, i) => p.typed
+        ? `<div class="opt ${i === idx ? "on" : ""}" data-i="${i}" role="option" data-testid="hotel-add-as-typed"><span class="ic">✎</span><span><b>Use “${esc(p.name)}” as typed</b></span></div>`
+        : `<div class="opt ${i === idx ? "on" : ""}" data-i="${i}" role="option"><span class="ic">🏨</span><span><b>${esc(p.name)}</b><small>${esc(p.label || "")}</small></span></div>`).join("");
+      box.classList.toggle("open", r.length > 0);
+      $$(".opt", box).forEach((o) => (o.onmousedown = (e) => { e.preventDefault(); pick(rows()[+o.dataset.i]); }));
+    };
+    const close = () => { open = false; seq++; draw(); };
+    const pick = (p) => { if (!p) return; picked = p.typed ? null : p; input.value = p.name; close(); onPick?.(); };
+    /** Highlight a result only when its name is the typed name; otherwise "as typed". */
+    const autoIdx = () => { const t = key(typed()), i = found.findIndex((p) => key(p.name) === t); return t && i >= 0 ? i + 1 : 0; };
+    const run = U.debounce(async () => {
+      const q = typed(), my = ++seq;
+      if (q.length < 3) return;
+      try {
+        const r = await App.geo.search(q, { near: has(stay) ? { lng: stay.lng, lat: stay.lat, withinKm: 40 } : undefined });
+        if (my !== seq || !open) return;
+        found = r.filter((p) => p.name).slice(0, 8); idx = autoIdx(); draw();
+      } catch (e) { /* offline: the "as typed" row is enough */ }
+    }, 220);
+    input.addEventListener("input", () => { picked = null; found = []; idx = 0; open = true; draw(); run(); });
+    input.addEventListener("keydown", (e) => {
+      if (!box.classList.contains("open")) return; // Enter submits the form
+      const n = rows().length;
+      if (e.key === "ArrowDown") { idx = Math.min(idx + 1, n - 1); draw(); e.preventDefault(); }
+      else if (e.key === "ArrowUp") { idx = Math.max(idx - 1, 0); draw(); e.preventDefault(); }
+      else if (e.key === "Enter") { e.preventDefault(); pick(rows()[idx]); }
+      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+    });
+    input.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== input) close(); }, 120));
+    return { picked: (name) => (picked && picked.name === name ? picked : null) };
   }
   /** The add form's price as per room per night (null when empty). */
   function addFormPn(form, plan, stay) {
@@ -394,20 +441,20 @@
 
     const form = $(".ht-add", el);
     if (form) {
-      let place = null;
       act("add-cancel", () => { ui.adding = false; render(el, { stayId }, plan); });
       const placeInput = $("[name=place]", form);
-      // Only places in the stop's area (no "Yeatman Road, Canada" for a hotel in Porto).
-      App.ui.placeSearch(placeInput, { near: has(stay) ? { lng: stay.lng, lat: stay.lat, withinKm: 40 } : undefined, onPick: (p) => { place = p; $("[name=pn]", form)?.focus(); } });
-      placeInput.addEventListener("input", () => { place = null; });
+      const search = hotelNameSearch(placeInput, stay, () => $("[name=pn]", form)?.focus());
       $("[name=per]", form)?.addEventListener("change", (e) => { $("[name=pn]", form).placeholder = e.target.value === "stay" ? "total" : "per night"; });
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const name = placeInput.value.trim();
         if (!name) { placeInput.focus(); return; }
-        if (place && place.name !== name) place = null;
+        const place = search.picked(name);
         const pn = addFormPn(form, plan, stay);
-        const h = normHotel({ name, pn, lat: place?.lat ?? null, lng: place?.lng ?? null, area: place?.label || null }, stay, "own");
+        // A name typed without picking a search result sits at the stop (no foreign address, no far-away pin).
+        const h = place
+          ? normHotel({ name, pn, lat: place.lat ?? null, lng: place.lng ?? null, area: place.label || null }, stay, "own")
+          : normHotel({ name, pn, lat: has(stay) ? stay.lat : null, lng: has(stay) ? stay.lng : null, area: null }, stay, "own");
         ui.adding = false;
         choose(plan, stay, h);
       });

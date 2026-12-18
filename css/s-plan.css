@@ -331,3 +331,13 @@ input.si-sw:checked::after { transform: translateX(16px); }
   .sp-hotel-acts > * { flex: 1; text-align: center; justify-content: center; }
   .sp-item .sp-go { grid-column: 4; grid-row: 1 / span 2; align-self: center; }
 }
+
+/* UX audit 10: leg cards with the mode row have no big left icon (the pressed mode says it); a one-tap "Booked?"
+   chip beside the booking links, like the hotel row's; activities without a place get a neutral dot, not 📍. */
+.sp-travel.has-modes .sp-travel-in { padding-left: 16px; }
+.sp-travel-links .sp-hbook, .sp-travel-links .tb-chip { align-self: center; }
+.sp-dot, .si-dot { display: inline-block; color: var(--muted); font-size: 18px; line-height: 1; width: 1em; text-align: center; }
+.sp-today-tag [data-testid=today-where] { font-weight: inherit; }
+@media (max-width: 760px) {
+  .sp-travel.has-modes .sp-travel-links { padding-left: 0; }
+}

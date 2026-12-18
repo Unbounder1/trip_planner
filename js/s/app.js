@@ -354,7 +354,7 @@
         ${decide ? `<button class="s-pill decide" data-testid="decide-pill">${G.canDecide(plan) && !ro ? "To decide" : "To vote"} <b>${decide}</b></button>` : ""}
         ${yours ? `<button class="s-pill yours" data-testid="yours-pill" aria-label="Your suggestions (${yours})"><span class="s-pill-lg">Your suggestions</span><span class="s-pill-sm">Suggestions</span> <b>${yours}</b></button>` : ""}
         <button class="s-pill cost ${pill.mine ? "mine" : ""}" data-testid="cost-pill" title="Costs" ${pill.aria ? `aria-label="${esc(pill.aria)}"` : ""}>${pill.html}</button>
-        <button class="s-people ${people.length > 1 ? "many" : ""}" data-testid="invite-btn" title="People & invite" aria-label="People & invite (${people.length})">${G.avatarStack(plan, people.map((m) => m.id), 28, 4)}<span class="s-people-l">${people.length > 1 ? "Invite" : "Invite friends"}</span></button>
+        <button class="s-people ${people.length > 1 ? "many" : ""}" data-testid="invite-btn" title="${online ? "People & invite" : "Who's coming"}" aria-label="${online ? "People & invite" : "People"} (${people.length})">${G.avatarStack(plan, people.map((m) => m.id), 28, 4)}<span class="s-people-l">${online ? (people.length > 1 ? "Invite" : "Invite friends") : "People"}</span></button>
         <button class="s-icon" data-testid="trip-menu" aria-label="Trip menu">⋯</button>
       </div>`;
     // Only rebuild the header when it changes: a live update or save status re-rendering it between a tap's

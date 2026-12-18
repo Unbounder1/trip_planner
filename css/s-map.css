@@ -238,3 +238,6 @@
 .tm-close .tm-stop-pin { border-radius: 7px; }
 .tm-close .tm-stop-pin::after { display: none; }
 .tm-stop-name { top: 40px; }
+
+/* "Add your own hotel": the name suggestions sit in the form flow (push the price down, never cover it). */
+.ht-ps .ht-sugg { position: static; margin-top: 4px; box-shadow: none; border: 1px solid var(--line-2); max-height: 260px; }
