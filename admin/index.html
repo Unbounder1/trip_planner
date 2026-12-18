@@ -241,6 +241,20 @@
               <button class="btn sm ghost danger-text" id="live-clear" type="button">Clear cache</button>
               <button class="btn sm" id="live-refresh" type="button">Refresh prices for upcoming trips now</button>
             </div>
+            <div class="xo-box" id="xotelo-panel" data-testid="xotelo-panel">
+              <h3>Xotelo locations</h3>
+              <p class="muted small">Xotelo prices the hotels of a TripAdvisor location. Tripboard finds it on Wikidata when it can; cities it
+                couldn't find are listed here. Open the city on tripadvisor.com and paste its URL.</p>
+              <ul class="live-provs" id="xotelo-needed"></ul>
+              <form id="xotelo-form" class="row gap-sm" novalidate>
+                <label class="field" style="flex:2"><span>TripAdvisor location (from the city's TripAdvisor URL, e.g. g294217)</span>
+                  <input id="xotelo-loc" placeholder="https://www.tripadvisor.com/Tourism-g294217-Hong_Kong-Vacations.html" autocomplete="off"></label>
+                <label class="field" style="flex:1"><span>City name (optional)</span><input id="xotelo-name" autocomplete="off"></label>
+                <button class="btn sm primary" id="xotelo-save" type="submit" style="align-self:end">Save</button>
+              </form>
+              <p class="form-error" id="xotelo-error" hidden></p>
+              <ul class="live-provs" id="xotelo-locations"></ul>
+            </div>
           </div>
           <form id="live-test" class="live-test" novalidate>
             <h3>Test lookup</h3>
@@ -267,6 +281,30 @@
         <ul class="live-provs" id="guide-providers"></ul>
         <dl class="kv" id="guide-stats"></dl>
         <div class="row gap-sm"><button class="btn sm ghost danger-text" id="guide-clear" type="button">Clear guide cache</button></div>
+      </div>
+      <div class="panel live-panel" id="flight-panel" data-testid="flight-panel" aria-labelledby="h-flights">
+        <div class="panel-head"><h2 id="h-flights">Flights</h2><span class="muted small" id="flight-summary"></span></div>
+        <div class="live-body">
+          <div>
+            <p class="muted small">A flight leg's sheet lists real flight options for its route and date (cheapest first, "Use this flight").
+              Providers are tried in order; keys are read from the server's environment. See <code>docs/FLIGHT_DATA.md</code>.</p>
+            <ul class="live-provs" id="flight-providers"></ul>
+            <dl class="kv" id="flight-stats"></dl>
+            <div class="row gap-sm"><button class="btn sm ghost danger-text" id="flight-clear" type="button">Clear flight cache</button></div>
+          </div>
+          <form id="flight-test" class="live-test" novalidate>
+            <h3>Test lookup</h3>
+            <div class="grid2">
+              <label class="field"><span>From (airport code)</span><input id="flight-from" maxlength="3" placeholder="SZX" autocomplete="off" required></label>
+              <label class="field"><span>To (airport code)</span><input id="flight-to" maxlength="3" placeholder="HRB" autocomplete="off" required></label>
+              <label class="field"><span>Date</span><input type="date" id="flight-date" required></label>
+              <label class="field"><span>Provider</span><select id="flight-prov"><option value="">Normal order</option></select></label>
+              <label class="check" style="align-self:end"><input type="checkbox" id="flight-fresh"> Skip the cache</label>
+            </div>
+            <button class="btn primary sm" id="flight-go" type="submit">Look up flights</button>
+            <div id="flight-result" class="live-result" aria-live="polite"></div>
+          </form>
+        </div>
       </div>
     </section>
   </main>

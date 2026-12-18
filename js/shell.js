@@ -146,13 +146,17 @@
 
   // ───────────── Place search typeahead ─────────────
   /** iconFor(row): the row's icon when it has none of its own (default 📍), e.g. 🚉 for stations in a train leg. */
-  ui.placeSearch = function (input, { onPick, near, local, iconFor } = {}) {
+  /** stops: search for a place to stay (App.geo.searchStops: cities/towns first, rows labelled "City · Guangxi, China").
+   *  onText(text): with `stops`, Enter pressed before the results arrived waits for them and takes the top city/town
+   *  when its name is a close spelling of the text ("Naning" → Nanning); otherwise onText gets the text as typed. */
+  ui.placeSearch = function (input, { onPick, near, local, iconFor, stops, onText } = {}) {
     const list = U.h(`<div class="tb-typeahead" role="listbox"></div>`);
     input.parentElement.style.position = "relative"; input.parentElement.appendChild(list);
     input.setAttribute("autocomplete", "off");
     // `quiet`: after a pick, Enter, Esc or blur the list stays closed until the person types again
     // (a late search result or a pending debounce must never reopen a stale list under the next click).
-    let items = [], idx = 0, seq = 0, quiet = false;
+    let items = [], idx = 0, seq = 0, quiet = false, typedN = 0, doneN = 0;
+    const search = (q) => (stops ? App.geo.searchStops : App.geo.search)(q, { near: typeof near === "function" ? near() : near });
     const render = () => {
       if (quiet || document.activeElement !== input) items = [];
       list.innerHTML = items.map((p, i) => `<div class="opt ${i === idx ? "on" : ""}" data-i="${i}" role="option"><span class="ic">${p.icon || iconFor?.(p) || "📍"}</span><span><b>${esc(p.name)}</b><small>${esc(p.label || "")}</small></span></div>`).join("");
@@ -160,7 +164,7 @@
       $$(".opt", list).forEach((o) => (o.onmousedown = (e) => { e.preventDefault(); if (e.button === 0 || e.button == null) pick(items[+o.dataset.i]); }));
     };
     const close = () => { quiet = true; seq++; items = []; render(); };
-    const pick = (p) => { if (!p) return; input.value = p.name; close(); onPick?.(p); };
+    const pick = (p, how) => { if (!p) return; input.value = p.name; close(); onPick?.(p, how); };
     const run = U.debounce(async () => {
       if (quiet) return;
       const q = input.value.trim(), my = ++seq;
@@ -170,11 +174,24 @@
       const loc = (local?.() || []).filter((p) => lq && loose(p.name + " " + (p.label || "")).includes(lq)).slice(0, 5);
       items = loc; idx = 0; render();
       if (q.length < 3) return;
-      try { const r = await App.geo.search(q, { near: typeof near === "function" ? near() : near }); if (my !== seq || quiet) return; items = [...loc, ...r.filter((x) => !loc.some((l) => l.name === x.name))].slice(0, 9); render(); }
-      catch (e) { if (my === seq && !quiet && !items.length && document.activeElement === input) { list.innerHTML = `<div class="opt muted">Place search is offline. Type a name and press Enter.</div>`; list.classList.add("open"); } }
+      const n = typedN;
+      try { const r = await search(q); if (n === typedN) doneN = n; if (my !== seq || quiet) return; items = [...loc, ...r.filter((x) => !loc.some((l) => l.name === x.name))].slice(0, 9); render(); }
+      catch (e) { if (n === typedN) doneN = n; if (my === seq && !quiet && !items.length && document.activeElement === input) { list.innerHTML = `<div class="opt muted">Place search is offline. Type a name and press Enter.</div>`; list.classList.add("open"); } }
     }, 220);
-    input.addEventListener("input", () => { quiet = false; run(); });
+    input.addEventListener("input", () => { quiet = false; typedN++; run(); });
     input.addEventListener("keydown", (e) => {
+      const text = input.value.trim();
+      if (e.key === "Enter" && !list.classList.contains("open") && stops && onText && text.length >= 3 && doneN !== typedN) {
+        // Typed and pressed Enter before the suggestions came: wait for them, never silently take a village
+        // when a city with almost the same name exists.
+        e.preventDefault(); close();
+        const lq = text.toLowerCase();
+        const loc = (local?.() || []).find((p) => p.name.toLowerCase() === lq);
+        if (loc) { pick(loc, { enter: true }); return; }
+        search(text).then((r) => r.find((x) => ["City", "Town"].includes(x.kind) && App.geo.closeName(text, x.name)), () => null)
+          .then((hit) => { if (input.value.trim() !== text && input.value.trim() !== "") return; if (hit) pick(hit, { enter: true }); else onText(text); });
+        return;
+      }
       if (e.key === "Enter" && !list.classList.contains("open")) { close(); return; } // the field's own Enter handler adds free text
       if (!list.classList.contains("open")) return;
       if (e.key === "ArrowDown") { idx = Math.min(idx + 1, items.length - 1); render(); e.preventDefault(); }

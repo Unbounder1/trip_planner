@@ -38,7 +38,8 @@ def run_server(**extra_env):
     port = _free_port()
     data = tempfile.mkdtemp(prefix="tb-audit8-admin-")
     env = {**os.environ, "PORT": str(port), "HOST": "127.0.0.1", "DATA_DIR": data, "PUBLIC_URL": f"http://127.0.0.1:{port}",
-           "ADMIN_EMAILS": ADMIN_EMAIL, "OVERPASS_URL": "http://127.0.0.1:9/interpreter", "HOTEL_LIVE_OSM": "0", **extra_env}
+           "ADMIN_EMAILS": ADMIN_EMAIL, "OVERPASS_URL": "http://127.0.0.1:9/interpreter", "HOTEL_LIVE_OSM": "0",
+           "XOTELO": "0", "HOTEL_CONTENT": "0", **extra_env}   # no real third-party calls in tests
     for k in ("SERPAPI_KEY", "HOTEL_LIVE_PROVIDERS", "AMADEUS_KEY", "AMADEUS_SECRET"):
         env.pop(k, None)
     if "LITEAPI_KEY" not in extra_env:

@@ -94,7 +94,10 @@ Only the `simple` product is on GitHub (clean snapshot). Other branches exist in
   fold during the trip.
 - **Hotels:** always pickable: bundled data, server hotels (`/api/hotels?bbox`), or "add the hotel you booked".
   The hotel chooser is a **non-modal** panel over the plan side so the map stays usable; every option is a price pin;
-  list ↔ map hover/click sync; "Search as I move the map". Room totals (rooms × nights) are consistent with Costs.
+  list ↔ map hover/click sync; the list is always exactly the hotels in the map view (owner, Dec 2026: "list all
+  hotels in view of the map, not an arbitrary range"), each card one click from a Booking.com/Google price search.
+  Stop search ranks close-spelled cities/towns first (a stop typed "Naning" once landed on a village 60 km from
+  Nanning and found no hotels). Room totals (rooms × nights) are consistent with Costs.
 - **Resizable layout:** plan/map divider, panel edges and the phone bottom-sheet grip; saved in `localStorage`
   (`tb.layout.v1`); double-click resets; arrow keys work.
 - **Click budgets** are part of the spec and measured by tests (`tests/CLICK_BUDGET.md`): create a trip 3, add an

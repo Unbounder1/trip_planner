@@ -17,8 +17,8 @@
  * suggestions and chosen-hotel stars are hidden meanwhile; routes and faint stop pins stay.
  *   showHotels(stay, [{id, name, lng, lat, label, img, sub, chosen}], {selectedId})  enter/update (fits on entering)
  *   highlightHotel(id|null, {select, reveal})   clearHotels()   fitHotels()   onHotelBoundsChange(cb({w,s,e,n}))
- *   Pins emit "hotel:pin" {id, kind: "hover"|"click"} (hover id null on leave). Bounds callbacks fire only after the
- *   user moved the map (drag, wheel, zoom buttons), never after the app's own fits.
+ *   zoomOut()   Pins emit "hotel:pin" {id, kind: "hover"|"click"} (hover id null on leave). Bounds callbacks
+ *   cb({w,s,e,n}, {user}) fire after every move in hotel mode; user = the person moved it (drag, wheel, zoom buttons).
  * Bus: listens to select:day / hover:item / select:stay; clicking a pin emits select:item {id}.
  * The map is created once per mount; render() only updates sources.
  */
@@ -379,7 +379,8 @@
     // fits and eases reset the flag first.
     ["pointerdown", "wheel", "touchstart", "keydown"].forEach((t) => map.getContainer().addEventListener(t, () => { userMove = true; }, { passive: true, capture: true }));
     map.on("movestart", () => { if (hm && userMove) hm.autoFit = false; });
-    map.on("moveend", () => { if (hm && userMove && hotelCb) hotelCb(bounds()); userMove = false; });
+    // Hotel mode: the list follows the visible area after every move (the opening fit included).
+    map.on("moveend", () => { if (hm && hotelCb) hotelCb(bounds(), { user: userMove }); userMove = false; });
     map.on("zoom", () => host?.classList.toggle("tm-close", map.getZoom() >= 10.5));
     map.on("moveend", declutter);
     map.on("moveend", nudgePorts);
@@ -557,7 +558,11 @@
       coords = [[xs[lo], ys[lo]], [xs[hi], ys[hi]]];
     }
     pts.filter((h) => h.chosen).forEach((h) => coords.push([h.lng, h.lat]));
-    if (!coords.length && has(hm.stay)) coords.push([hm.stay.lng, hm.stay.lat]);
+    // Few or no hotels known yet: show the stop's own area (~11 km across), so the list starts with the city.
+    if (pts.length < 8 && has(hm.stay)) {
+      const dLat = 0.05, dLng = 0.05 / Math.max(0.2, Math.cos((hm.stay.lat * Math.PI) / 180));
+      coords.push([hm.stay.lng - dLng, hm.stay.lat - dLat], [hm.stay.lng + dLng, hm.stay.lat + dLat]);
+    }
     if (coords.length) { fitted = true; fitCoords(coords, { maxZoom: 15, duration }); }
   }
   function applyHotels(entering) {
@@ -644,6 +649,8 @@
     },
     fitHotels() { if (hm) { hm.autoFit = true; fitHotels(); } },
     clearHotels: () => leaveHotels(),
+    /** "Zoom out" from the hotel list's empty state: counts as the person's move (the list follows it). */
+    zoomOut() { if (!ready) return; if (hm) hm.autoFit = false; userMove = true; map.easeTo({ zoom: Math.max(2, map.getZoom() - 1.5), duration: 400 }); },
     onHotelBoundsChange(cb) { hotelCb = cb; },
     hotelBounds: () => (ready ? bounds() : null),
     /** For tests: hotel pins drawn as pills right now, with their position on the page. */

@@ -16,6 +16,13 @@ Providers
     osm      OpenStreetMap via the Overpass API (OVERPASS_URL, default overpass-api.de). Free, worldwide, no prices.
     amadeus  Amadeus Self-Service Hotel List + Hotel Search (AMADEUS_KEY, AMADEUS_SECRET, AMADEUS_ENV=test|production).
     import   Upload a JSON file shaped like data/hotels-*.json.
+    liteapi  "Add photos & details (LiteAPI)": LiteAPI hotel content for the area (LITEAPI_KEY, a sandbox key is fine),
+             merged into the existing rows by name + distance (hotel_content.py); unmatched hotels are added.
+
+Photos & details on read (hotel_content.py)
+    GET /api/hotels?bbox= for an area up to ~60 km across first makes sure that area's LiteAPI content (0.25° cells,
+    30 days) and Xotelo list (per TripAdvisor location, 7 days) are in the database: missing parts are fetched in a
+    background thread; the request waits at most ~2.5 s and the next request gets the rest.
 
 Environment (all optional)
     OVERPASS_URL      Overpass interpreter URL. Set it to a self-hosted instance for country/world-scale runs.
@@ -30,8 +37,9 @@ Live prices (GET /api/hotels/live, any signed-in user; providers in hotel_provid
     on-demand Overpass query (OpenStreetMap, no prices). Results are cached in SQLite (hotel_live_cache) per
     provider + area (~1 km grid) + dates + guests + currency, and merged into the hotels table so /api/hotels and the
     coverage map benefit too. Uncached upstream lookups are rate limited per user and server-wide.
-    LITEAPI_KEY / LITEAPI_URL / LITEAPI_NATIONALITY, SERPAPI_KEY / SERPAPI_URL / SERPAPI_GL / SERPAPI_HL
-    HOTEL_LIVE_PROVIDERS       order of priced providers (default "liteapi,serpapi")
+    LITEAPI_KEY / LITEAPI_URL / LITEAPI_NATIONALITY, SERPAPI_KEY / SERPAPI_URL / SERPAPI_GL / SERPAPI_HL, XOTELO / XOTELO_URL
+    HOTEL_LIVE_PROVIDERS       order of priced providers (default "liteapi,xotelo,serpapi"; a LiteAPI sandbox key is
+                               never used for prices, only for photos & details)
     HOTEL_LIVE_TTL_HOURS       cache lifetime (default 6)
     HOTEL_LIVE_USER_LIMIT      uncached lookups per user per hour (default 20)
     HOTEL_LIVE_GLOBAL_LIMIT    uncached lookups per hour for the whole server (default 200)
@@ -57,6 +65,7 @@ import urllib.request
 from collections import deque
 from datetime import date, datetime, timedelta, timezone
 
+import hotel_content as hc
 import hotel_providers as hp
 
 USER_AGENT = "Tripboard-admin/1.0"
@@ -425,7 +434,7 @@ def estimate_job(area, tile_deg, provider):
         nx = math.floor(e / tile_deg - 1e-9) - math.floor(w / tile_deg + 1e-9) + 1
         ny = math.floor(n / tile_deg - 1e-9) - math.floor(s / tile_deg + 1e-9) + 1
         tiles += max(1, int(nx)) * max(1, int(ny))
-    per = {"osm": overpass_delay() + 3.0, "amadeus": 2.5, "import": 0}.get(provider, 3.0)
+    per = {"osm": overpass_delay() + 3.0, "amadeus": 2.5, "import": 0, "liteapi": 2.0}.get(provider, 3.0)
     return tiles, int(tiles * per)
 
 
@@ -620,6 +629,26 @@ class AmadeusProvider:
         return TileResult(list(recs.values()))
 
 
+class LiteContentProvider:
+    """Admin job "Add photos & details (LiteAPI)": hotel content per tile (merged by hotel_content.merge_content)."""
+    key = "liteapi"
+    delay = 0.5  # sandbox: 5 requests/s; one tile can be a few pages
+
+    def fetch_tile(self, tile, area, params, can_split):
+        w, s, e, n = tile
+        clat, clng = (s + n) / 2, (w + e) / 2
+        radius = haversine_m(clat, clng, n, e) * 1.02
+        cap = int(_num(os.environ.get("LITEAPI_TILE_MAX"), 100, 100000) or 3000)
+        try:
+            items, total = hp.hotels_in_area(clat, clng, radius, limit=cap, timeout=30)
+        except hp.ProviderError as ex:
+            return TileResult(error=str(ex))
+        if total > len(items) and can_split:
+            return TileResult(split=True, note="%d hotels, more than the %d per request" % (total, cap))
+        recs = [dict(h, provider="liteapi") for h in items if s <= h["lat"] <= n and w <= h["lng"] <= e]
+        return TileResult(recs)
+
+
 class ImportProvider:
     key = "import"
     delay = 0
@@ -658,9 +687,9 @@ def parse_live_query(d, today=None):
     lat, lng = _num(d.get("lat"), -90, 90), _num(d.get("lng"), -180, 180)
     if lat is None or lng is None:
         raise ValueError("lat and lng are required.")
-    r = _num(d.get("radiusKm") or 5, 0.5, 30)
+    r = _num(d.get("radiusKm") or 5, 0.5, 50)  # the hotel list asks for a circle covering the map view (<= 50 km)
     if r is None:
-        raise ValueError("radiusKm must be between 0.5 and 30.")
+        raise ValueError("radiusKm must be between 0.5 and 50.")
     ci, co = str(d.get("checkin") or ""), str(d.get("checkout") or "")
     if not (DATE_RE.match(ci) and DATE_RE.match(co)):
         raise ValueError("checkin and checkout are required (YYYY-MM-DD).")
@@ -802,10 +831,31 @@ class LiveService:
         """Returns the response dict. Raises LimitExceeded (-> 429) when the caller's own limit is used up."""
         ttl = live_ttl_seconds()
         chain = [hp.PROVIDERS[provider]] if provider in hp.PROVIDERS else ([] if provider == "osm" else hp.configured())
-        errors = []
+        errors, pending = [], 0
         for p in chain:
             if not p.configured():
                 errors.append({"provider": p.id, "message": "not configured"})
+                continue
+            if p.id == "xotelo":
+                try:
+                    hotels, n_pending, at, cached = self.a.content.xotelo_live(q, user_key)
+                except hp.ProviderError as e:
+                    errors.append({"provider": p.id, "message": str(e)[:200]})
+                    continue
+                except LimitExceeded as e:
+                    if e.scope == "global":
+                        errors.append({"provider": p.id, "message": "server-wide hourly limit reached"})
+                        break
+                    raise
+                except Exception as e:
+                    self.a.log.exception("live hotels: xotelo crashed")
+                    errors.append({"provider": p.id, "message": "unexpected error: %s" % type(e).__name__})
+                    continue
+                if hotels:
+                    return self._response(p.id, p.name, True, hotels, q, at, cached, errors, n_pending)
+                pending += n_pending
+                errors.append({"provider": p.id, "message": "still checking prices (%d hotels)" % n_pending if n_pending else
+                               "no hotels with prices for these dates here"})
                 continue
             key = live_cache_key(p.id, q)
             row = None if fresh else self.cache_get(key, ttl)
@@ -841,9 +891,9 @@ class LiveService:
                 return self._response(p.id, p.name, True, hotels, q, row["created_at"], not isinstance(row, dict), errors)
             errors.append({"provider": p.id, "message": "no hotels with prices for these dates here"})
         hotels, at = self.fallback(q, user_key, errors)
-        return self._response("osm", "OpenStreetMap", False, hotels, q, at, False, errors)
+        return self._response("osm", "OpenStreetMap", False, hotels, q, at, False, errors, pending)
 
-    def _response(self, pid, name, live, hotels, q, created_at, cached, errors):
+    def _response(self, pid, name, live, hotels, q, created_at, cached, errors, pending=0):
         out = []
         for h in hotels[:q.limit]:
             out.append({"id": "%s:%s" % (pid, h["ext_id"]), "hotelId": h.get("hotelId"), "name": h["name"], "lat": h["lat"], "lng": h["lng"],
@@ -851,8 +901,12 @@ class LiveService:
                         "perNight": h.get("perNight"), "total": h.get("total"), "currency": h.get("currency") or q.currency,
                         "priceUsd": h.get("perNight") if (h.get("currency") or q.currency) == "USD" else None,
                         "images": h.get("images") or [], "url": h.get("url"), "address": h.get("address"), "provider": pid})
+            if h.get("offers"):
+                out[-1]["offers"] = h["offers"]
+        # pending: prices still being fetched in the background (Xotelo); ask again in a few seconds for more.
         return {"hotels": out, "count": len(out), "provider": pid, "providerName": name, "live": live, "cached": bool(cached),
-                "cachedAt": _iso(created_at), "nights": q.nights, "currency": q.currency, "query": q.as_dict(), "errors": errors}
+                "cachedAt": _iso(created_at), "nights": q.nights, "currency": q.currency, "query": q.as_dict(), "errors": errors,
+                "pending": int(pending or 0)}
 
     # ── no-key fallback: database + on-demand Overpass ──
     def _db_near(self, q):
@@ -865,6 +919,8 @@ class LiveService:
         return rows
 
     def fallback(self, q, user_key, errors):
+        # Photos & details for the area first (shares the in-flight fetch with a parallel /api/hotels?bbox= request).
+        self.a.content.ensure_bbox(circle_bbox(q.lat, q.lng, q.radius_km), user_key)
         rows = self._db_near(q)
         at = time.time()
         if len(rows) < 5 and live_osm_enabled():
@@ -893,8 +949,9 @@ class LiveService:
         return hotels, at
 
     def _overpass_area(self, q):
-        """One Overpass query for the circle's bbox (serialized server-wide, spaced by OVERPASS_DELAY)."""
-        b = circle_bbox(q.lat, q.lng, q.radius_km)
+        """One Overpass query for the circle's bbox (serialized server-wide, spaced by OVERPASS_DELAY); at most 20 km
+        around the centre, so a zoomed-out map view never asks Overpass for a whole region."""
+        b = circle_bbox(q.lat, q.lng, min(q.radius_km, 20.0))
         with self.osm_lock:
             wait = self.osm_last + overpass_delay() - time.time()
             if wait > 0:
@@ -1039,6 +1096,7 @@ class Admin:
         for jid in resumed:
             self.job_log(jid, "Server restarted: resuming where the job left off.")
         self.live = LiveService(self)
+        self.content = hc.ContentService(self, self.live.limits, LimitExceeded)
         self._start(self._worker, "admin-worker")
         self._start(self._log_flusher, "admin-log")
         self._start(self.live.refresh_loop, "hotel-live-refresh")
@@ -1052,6 +1110,7 @@ class Admin:
     def shutdown(self):
         self.stopping.set()
         self.wake.set()
+        self.content.shutdown()
         for jid, p in list(self.procs.items()):
             try:
                 p.terminate()
@@ -1120,8 +1179,10 @@ class Admin:
         return j
 
     def create_hotel_job(self, user, provider, area, tile_deg, params, title):
-        if provider not in ("osm", "amadeus"):
+        if provider not in ("osm", "amadeus", "liteapi"):
             raise ValueError("Unknown provider.")
+        if provider == "liteapi" and not hp.LiteApiProvider.configured():
+            raise ValueError("LiteAPI isn't set up: set LITEAPI_KEY on the server (a free sandbox key is enough for photos & details).")
         if provider == "amadeus" and not amadeus_configured():
             raise ValueError("Amadeus isn't set up: set AMADEUS_KEY and AMADEUS_SECRET on the server.")
         if provider == "amadeus":
@@ -1149,7 +1210,8 @@ class Admin:
             c.executemany("INSERT INTO admin_job_tiles(job_id, idx, w, s, e, n, depth, status, updated_at) VALUES (?,?,?,?,?,?,0,'pending',?)",
                           [(jid, i, t[0], t[1], t[2], t[3], now) for i, t in enumerate(tiles)])
         self.job_log(jid, "Job created: %d tile%s of %.2f° via %s." % (len(tiles), "" if len(tiles) == 1 else "s", tile_deg,
-                                                                            "OpenStreetMap (Overpass: %s)" % overpass_url() if provider == "osm" else "Amadeus"))
+                                                                            "OpenStreetMap (Overpass: %s)" % overpass_url() if provider == "osm" else
+                                                                            "LiteAPI photos & details" if provider == "liteapi" else "Amadeus"))
         self.wake.set()
         return jid
 
@@ -1279,6 +1341,10 @@ class Admin:
 
         if job["kind"] == "import":
             provider = ImportProvider(os.path.join(self.import_dir, jid + ".json"))
+        elif job["provider"] == "liteapi":
+            if not hp.LiteApiProvider.configured():
+                raise RuntimeError("LITEAPI_KEY is no longer set")
+            provider = LiteContentProvider()
         elif job["provider"] == "amadeus":
             if not amadeus_configured():
                 raise RuntimeError("AMADEUS_KEY / AMADEUS_SECRET are no longer set")
@@ -1338,12 +1404,13 @@ class Admin:
                 stats["done"] += 1
                 continue
             recs = [r for r in res.records if job["kind"] == "import" or in_area(area, r["lat"], r["lng"])]
-            recs = dedupe(recs)
+            content = job["provider"] == "liteapi"
+            recs = recs if content else dedupe(recs)
             new = upd = 0
             for i in range(0, max(1, len(recs)), 500):
                 chunk = recs[i:i + 500]
                 with self.store.tx() as c:
-                    n_, u_ = self.upsert(c, chunk, jid)
+                    n_, u_ = hc.merge_content(c, "liteapi", chunk, jid) if content else self.upsert(c, chunk, jid)
                     new, upd = new + n_, upd + u_
                     if i + 500 >= len(recs):
                         c.execute("UPDATE admin_job_tiles SET status = 'done', found = ?, new = ?, error = NULL, updated_at = ? "
@@ -1614,13 +1681,17 @@ def r_public_hotels(req):
         limit = max(1, min(500, int(req.query.get("limit") or 200)))
     except ValueError:
         raise req.bad("limit must be a number.")
+    req.a.content.ensure_bbox(b, req.user["id"] if req.user else None)
     w, s, e, n = b
     clat = (s + n) / 2
     clng = (w + e) / 2 if w <= e else ((w + e + 360) / 2 if (w + e + 360) / 2 <= 180 else (w + e - 360) / 2)
     k = math.cos(math.radians(clat)) ** 2
     lc, lp = _lng_clause(b)
+    # sort=near (the hotel list following the map view): nearest the view's centre first, so a capped answer still
+    # covers the middle of the map; default: best rated first.
+    order = "" if req.query.get("sort") == "near" else "(stars IS NULL), stars DESC, "
     sql = ("SELECT * FROM hotels WHERE lat BETWEEN ? AND ? AND " + lc +
-           " ORDER BY (stars IS NULL), stars DESC, ((lat - ?) * (lat - ?) + (lng - ?) * (lng - ?) * ?) LIMIT ?")
+           " ORDER BY " + order + "((lat - ?) * (lat - ?) + (lng - ?) * (lng - ?) * ?) LIMIT ?")
     with req.a.store.read() as c:
         rows = c.execute(sql, [s, n] + lp + [clat, clat, clng, clng, k, limit]).fetchall()
     return {"hotels": [_hotel_public(r) for r in rows], "count": len(rows), "limit": limit}
@@ -1635,6 +1706,7 @@ def r_overview(req):
         plans, versions = q("SELECT COUNT(*) FROM plans"), q("SELECT COUNT(*) FROM plan_versions")
         hotels = q("SELECT COUNT(*) FROM hotels")
         priced = q("SELECT COUNT(*) FROM hotels WHERE price_usd IS NOT NULL")
+        photos = q(PHOTOS_SQL)
         by_provider = {r[0]: r[1] for r in c.execute("SELECT provider, COUNT(*) FROM hotels GROUP BY provider")}
         live_hotels = sum(n for p, n in by_provider.items() if p in hp.PROVIDERS)
         jobs = {r[0]: r[1] for r in c.execute("SELECT status, COUNT(*) FROM admin_jobs GROUP BY status")}
@@ -1651,7 +1723,7 @@ def r_overview(req):
         "version": a.ext.version, "python": platform.python_version(), "uptimeSeconds": int(time.time() - a.ext.started_at),
         "startedAt": datetime.fromtimestamp(a.ext.started_at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "users": users, "disabledUsers": disabled, "activeUsers7d": active7, "plans": plans, "planVersions": versions,
-        "hotels": hotels, "hotelsWithPrice": priced, "hotelsLive": live_hotels, "hotelsByProvider": by_provider, "jobs": jobs,
+        "hotels": hotels, "hotelsWithPrice": priced, "hotelsWithPhotos": photos, "hotelsLive": live_hotels, "hotelsByProvider": by_provider, "jobs": jobs,
         "running": [a.job_json(r) for r in running], "dbBytes": db, "disk": disk, "dataDir": a.data_dir,
         "allowSignup": a.ext.allow_signup(), "admins": sorted(a.ext.config.admin_emails), "backups": len(a.list_backups()),
         "overpassUrl": overpass_url(), "overpassDelay": overpass_delay(), "amadeus": amadeus_configured(),
@@ -1693,6 +1765,11 @@ def r_providers(req):
          "detail": ("Using %s." % amadeus_base()) if amadeus_configured() else
          "Amadeus closed self-service sign-ups in July 2026; only existing Enterprise keys (AMADEUS_KEY/AMADEUS_SECRET) work. "
          "For live prices set LITEAPI_KEY or SERPAPI_KEY instead (Server tab)."},
+        {"id": "liteapi", "name": "Add photos & details (LiteAPI)", "available": hp.LiteApiProvider.configured(),
+         "detail": ("Adds photos, stars, ratings and addresses to the hotels already here (matched by name and distance) and adds "
+                    "hotels that are missing. A free sandbox key is enough (its content is real; only its prices are fake). "
+                    "Uses %s." % hp.LiteApiProvider.base()) if hp.LiteApiProvider.configured() else
+         "Set LITEAPI_KEY on the server (free sandbox key: https://dashboard.liteapi.travel/) to add photos & details."},
         {"id": "import", "name": "Import JSON file", "available": True,
          "detail": "A file shaped like data/hotels-*.json: {checkin, nights, hotels:[{name, lat, lng, stars, totalUsd, perNightUsd, images, url}]}"},
     ]}
@@ -1759,7 +1836,8 @@ def r_create_job(req):
             if d.get("adults"):
                 params["adults"] = max(1, min(9, int(d["adults"])))
             label = str(area.get("label") or area.get("type"))[:120]
-            title = str(d.get("title") or "%s · %s" % ({"osm": "OpenStreetMap", "amadeus": "Amadeus"}.get(d.get("provider"), "?"), label))[:160]
+            title = str(d.get("title") or "%s · %s" % ({"osm": "OpenStreetMap", "amadeus": "Amadeus", "liteapi": "Photos & details (LiteAPI)"}
+                                                      .get(d.get("provider"), "?"), label))[:160]
             jid = a.create_hotel_job(req.user, d.get("provider") or "osm", area, tile_deg, params, title)
         elif kind == "import":
             jid = a.create_import_job(req.user, d.get("filename"), d.get("data"))
@@ -1932,6 +2010,9 @@ def r_density(req):
     return {"clusters": [[_r6(r["lng"]), _r6(r["lat"]), r["n"]] for r in rows], "clustered": True, "cell": cell}
 
 
+PHOTOS_SQL = "SELECT COUNT(*) FROM hotels WHERE images IS NOT NULL AND images NOT IN ('', '[]')"
+
+
 @route("GET", r"/api/admin/hotels/stats")
 def r_hotel_stats(req):
     with req.a.store.read() as c:
@@ -1942,8 +2023,10 @@ def r_hotel_stats(req):
         by_job = [dict(job=r[0], title=r[1], n=r[2]) for r in c.execute(
             "SELECT h.job_id, j.title, COUNT(*) FROM hotels h LEFT JOIN admin_jobs j ON j.id = h.job_id GROUP BY h.job_id ORDER BY 3 DESC LIMIT 50")]
         priced = c.execute("SELECT COUNT(*) FROM hotels WHERE price_usd IS NOT NULL").fetchone()[0]
+        photos = c.execute(PHOTOS_SQL).fetchone()[0]
+        osm_photos = c.execute(PHOTOS_SQL + " AND provider = 'osm'").fetchone()[0]
     live = sum(r["n"] for r in by_provider if r["provider"] in hp.PROVIDERS)
-    return {"total": total, "withPrice": priced, "live": live, "byProvider": by_provider, "byKind": by_kind, "byStars": by_stars, "byJob": by_job}
+    return {"total": total, "withPrice": priced, "live": live, "withPhotos": photos, "osmWithPhotos": osm_photos, "byProvider": by_provider, "byKind": by_kind, "byStars": by_stars, "byJob": by_job}
 
 
 @route("GET", r"/api/admin/scripts")
@@ -2106,7 +2189,8 @@ def _live_status(a):
             "ttlHours": live_ttl_seconds() / 3600, "userLimit": int(_env_num("HOTEL_LIVE_USER_LIMIT", 20, 0, 1e6)),
             "globalLimit": int(_env_num("HOTEL_LIVE_GLOBAL_LIMIT", 200, 0, 1e7)),
             "lookupsLastHour": a.live.limits.count("global"), "cache": a.live.cache_stats(),
-            "refresh": dict(a.live.refresh_state, everyHours=hours, enabled=hours > 0, upcomingStops=len(a.live.trip_queries()))}
+            "refresh": dict(a.live.refresh_state, everyHours=hours, enabled=hours > 0, upcomingStops=len(a.live.trip_queries())),
+            "content": a.content.status()}
 
 
 @route("GET", r"/api/admin/live")
@@ -2140,3 +2224,28 @@ def r_live_refresh(req):
         return 409, {"error": "A refresh is already running.", "code": "busy"}
     a._start(a.live.refresh_trips, "hotel-live-refresh-now")
     return 202, {"ok": True, "refresh": dict(a.live.refresh_state, running=True)}
+
+
+# ───────────────────────────── Xotelo locations (admin) ─────────────────────────────
+@route("GET", r"/api/admin/xotelo/locations")
+def r_xotelo_locations(req):
+    return req.a.content.locations()
+
+
+@route("POST", r"/api/admin/xotelo/locations")
+def r_xotelo_location_set(req):
+    d = req.json()
+    lat, lng = _num(d.get("lat"), -90, 90), _num(d.get("lng"), -180, 180)
+    try:
+        lid = req.a.content.set_location(d.get("location"), d.get("name"), lat, lng)
+    except ValueError as e:
+        raise req.bad(str(e), "bad_location")
+    req.a.log.info("admin %s set a TripAdvisor location (%s)", req.user["email"], hp.parse_location_key(d.get("location")))
+    return 201, dict(req.a.content.locations(), id=lid)
+
+
+@route("DELETE", r"/api/admin/xotelo/locations/(?P<lid>\d+)")
+def r_xotelo_location_delete(req, lid):
+    if not req.a.content.delete_location(int(lid)):
+        raise req.ApiError(404, "not_found", "No such location.")
+    return req.a.content.locations()

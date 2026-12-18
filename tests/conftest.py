@@ -11,6 +11,7 @@ Conventions
 """
 from __future__ import annotations
 
+import difflib
 import json
 import os
 import re
@@ -85,30 +86,45 @@ GAZETTEER = {
     "hotpot": ("Hotpot restaurant", 35.69, 139.70, "Japan", "restaurant"),
     "louvre": ("Louvre Museum", 48.8606, 2.3376, "France", "museum"),
     "belem tower": ("Tower of Belém", 38.6916, -9.2160, "Portugal", "attraction"),
+    # A village spelled like the typo, ~60 km from the city (the real "Naning" problem): only a cities/towns-only search
+    # (osm_tag=place:city / place:town) finds Nanning for "Naning".
+    "naning": ("Naning", 22.960, 108.966, "China", "village", "Guangxi"),
+    "nanning": ("Nanning", 22.8170, 108.3665, "China", "city", "Guangxi"),
 }
+PLACE_KINDS = {"city", "town", "village", "hamlet", "country", "state", "suburb"}
 
 
-def _photon_response(q: str) -> dict:
+def _photon_response(q: str, osm_tags=()) -> dict:
+    """osm_tags: Photon's osm_tag filters ("place:city", "place:town"): only those kinds, matched fuzzily like Photon
+    does when the exact-spelled village is filtered out."""
     ql = (q or "").strip().lower()
-    hits = [v for k, v in GAZETTEER.items() if k in ql or ql in k]
-    if not hits:
-        # Unknown query: return a single deterministic place named after the query.
-        h = abs(hash(ql)) % 1000
-        hits = [(q.strip().title(), 10 + h / 100, 20 + h / 100, "Nowhere", "attraction")]
+    allowed = {t.split(":", 1)[1] for t in osm_tags if ":" in t}
+    if allowed:
+        keys = [k for k, v in GAZETTEER.items() if v[4] in allowed]
+        hit_keys = [k for k in keys if k in ql or ql in k] or difflib.get_close_matches(ql, keys, n=5, cutoff=0.8)
+        hits = [GAZETTEER[k] for k in hit_keys]
+    else:
+        hits = [v for k, v in GAZETTEER.items() if k in ql or ql in k]
+        if not hits:
+            # Unknown query: return a single deterministic place named after the query.
+            h = abs(hash(ql)) % 1000
+            hits = [(q.strip().title(), 10 + h / 100, 20 + h / 100, "Nowhere", "attraction")]
     feats = []
-    for name, lat, lng, country, kind in hits[:8]:
+    for name, lat, lng, country, kind, *rest in hits[:8]:
         feats.append({
             "type": "Feature",
             "geometry": {"type": "Point", "coordinates": [lng, lat]},
-            "properties": {"name": name, "city": name if kind == "city" else None, "country": country, "osm_value": kind, "type": kind},
+            "properties": {"name": name, "city": name if kind == "city" else None, "country": country, "state": rest[0] if rest else None,
+                           "osm_key": "place" if kind in PLACE_KINDS else "tourism", "osm_value": kind, "type": kind},
         })
     return {"type": "FeatureCollection", "features": feats}
 
 
 def install_mocks(context):
     def photon(route):
-        q = urllib.parse.parse_qs(urllib.parse.urlparse(route.request.url).query).get("q", [""])[0]
-        route.fulfill(status=200, content_type="application/json", body=json.dumps(_photon_response(q)),
+        qs = urllib.parse.parse_qs(urllib.parse.urlparse(route.request.url).query)
+        q = qs.get("q", [""])[0]
+        route.fulfill(status=200, content_type="application/json", body=json.dumps(_photon_response(q, qs.get("osm_tag", []))),
                       headers={"Access-Control-Allow-Origin": "*"})
 
     context.route(re.compile(r"https://photon\.komoot\.io/.*"), photon)
@@ -445,7 +461,9 @@ def server():
         pytest.skip("server/tripboard_server.py not in this worktree yet")
     port = _free_port()
     data = tempfile.mkdtemp(prefix="tb-data-")
-    env = {**os.environ, "PORT": str(port), "HOST": "127.0.0.1", "DATA_DIR": data, "ALLOW_SIGNUP": "1", "PUBLIC_URL": f"http://127.0.0.1:{port}"}
+    env = {**os.environ, "PORT": str(port), "HOST": "127.0.0.1", "DATA_DIR": data, "ALLOW_SIGNUP": "1", "PUBLIC_URL": f"http://127.0.0.1:{port}", "XOTELO": "0", "HOTEL_CONTENT": "0"}
+    for k in ("LITEAPI_KEY", "SERPAPI_KEY", "TRAVELPAYOUTS_TOKEN", "GOOGLE_PLACES_KEY", "FOURSQUARE_KEY", "OPENTRIPMAP_KEY", "UNSPLASH_KEY"):
+        env.pop(k, None)   # tests never call real third-party services, even if the developer's shell has keys
     # Log to a file, never an unread pipe: a full pipe buffer blocks the server mid-request in long runs.
     log_path = os.path.join(data, "server.log")
     log = open(log_path, "wb")

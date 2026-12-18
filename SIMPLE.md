@@ -50,9 +50,20 @@ Map pane: pins of the stop/day in view (numbered in day order), route lines betw
   The hotel sheet is **non-modal**: on desktop it covers the plan pane (left) and the map stays usable on the right; on
   phones the map fills the top ~45% and the list the rest. Options are price pills on the map (exactly the filtered
   list; your hotel green). Hover a card ↔ its pin lights up; click/tap a pin → the list scrolls to its card.
-  "Search as I move the map" (on by default): after you pan/zoom, the list shows only hotels in view ("23 hotels in this
-  area · Show all"). Day pins and suggestion pins step aside while it's open. Test IDs: `hotel-count`,
-  `hotel-follow-map`, `hotel-show-all`.
+  The list is the map view: every known hotel (bundled, server `/api/hotels?bbox=` for the view, live prices for a
+  circle ≤ 50 km covering it) inside the visible area, following pans and zooms ("212 hotels in this area"); opening
+  fits the stop's area. Nothing in view: "No hotels in this map area. Zoom out, or Fix location if “X” is in the wrong
+  place" (Fix location = the stop's place search, prefilled; picking returns to the hotels). Empty server answers are
+  asked again on reopen after a minute. Every card: "Prices ↗" (Booking.com, 1 click), "Google ↗", "Website ↗" when
+  known; no price → "No price yet · check ↗"; no photo → placeholder with the initial; live offers "Agoda $124 ·
+  Booking.com $135 · +2". Bundled Chase research: one line "Prices from Chase Travel, checked Dec 17 for Jan 6–7
+  (· may have changed for your dates)", a small "Chase" marker per card and "or 9,800 pts". Day pins and suggestion
+  pins step aside while it's open. Test IDs: `hotel-count`, `hotel-none-here`, `hotel-fix-location`, `hotel-zoom-out`,
+  `hotel-prices`, `hotel-prices-google`, `hotel-website`, `hotel-no-price`, `hotel-offers`, `hotel-snapshot`,
+  `hotel-snap-mark`, `hotel-points`.
+- **Stop search** (new trip, "+ Stop", renaming a stop): the normal Photon search plus a cities/towns-only one
+  (`osm_tag=place:city/place:town`) in parallel; close-spelled cities/towns first ("Naning" → Nanning, not the village
+  Naning); rows "City · Guangxi, China"; Enter before the suggestions arrive waits and takes the close-spelled city.
 - **Guide** (per stop): hero photo, 2-line summary, **Places** and **Food** photo cards with **＋ Add** (adds to the first free day of that stop, toast with "Move to…"), "Good to know" (collapsed must-knows), sources link.
 - **To decide**: proposals needing my vote first, then others; each = author avatar, plain sentence, before/after, 👍/👎, comment line, Accept/Not now (organizers). "Compare plan versions" entry if copies exist.
 - **People / Invite**: copy invite link (role: can edit / can view), people with roles (organizer can change/remove), "Who can change the plan?" setting.

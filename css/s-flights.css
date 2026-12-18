@@ -1,0 +1,25 @@
+/* Live flight options in a flight leg's sheet (js/s/flights.js). */
+.fl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.fl-opt { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.fl-opt[hidden] { display: none; }
+.fl-air img { width: 24px; height: 24px; border-radius: 6px; object-fit: contain; display: block; }
+.fl-noic { display: inline-grid; place-items: center; width: 24px; height: 24px; color: var(--muted); }
+.fl-main { min-width: 0; }
+.fl-times { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 15px; }
+.fl-times sup { font-size: 10px; color: var(--red); margin-left: 1px; }
+.fl-sub { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.fl-tag { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 9px; }
+.fl-tag.cheap { background: var(--green-bg); color: var(--green); }
+.fl-tag.fast { background: var(--blue-bg); color: var(--blue); }
+.fl-price { display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 1px; }
+.fl-price b { font-size: 16px; }
+.fl-price small { font-size: 11.5px; color: var(--muted); }
+.fl-btns { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.fl-btns .s-btn[disabled] { opacity: .6; cursor: default; }
+.fl-note { font-size: 12.5px; margin: 6px 0 0; }
+.fl-more { margin-top: 6px; align-self: flex-start; }
+@media (max-width: 480px) {
+  .fl-opt { grid-template-columns: 24px 1fr; }
+  .fl-price { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 6px; }
+  .fl-btns { margin-top: 0; width: 100%; }
+}

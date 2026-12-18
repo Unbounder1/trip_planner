@@ -64,7 +64,8 @@ def live_server():
     port = _free_port()
     data = tempfile.mkdtemp(prefix="tb-live-")
     env = {**os.environ, "PORT": str(port), "HOST": "127.0.0.1", "DATA_DIR": data, "ALLOW_SIGNUP": "1", "PUBLIC_URL": f"http://127.0.0.1:{port}",
-           "ADMIN_EMAILS": ADMIN_EMAIL, "LITEAPI_KEY": "fake-key", "LITEAPI_URL": fake_url + "/lite", "OVERPASS_URL": fake_url + "/interpreter", "HOTEL_LIVE_OSM": "0"}
+           "ADMIN_EMAILS": ADMIN_EMAIL, "LITEAPI_KEY": "fake-key", "LITEAPI_URL": fake_url + "/lite", "OVERPASS_URL": fake_url + "/interpreter", "HOTEL_LIVE_OSM": "0",
+           "XOTELO": "0"}  # Xotelo (no key) would otherwise be the next provider: real network
     for k in ("SERPAPI_KEY", "HOTEL_LIVE_PROVIDERS"):
         env.pop(k, None)
     log = open(os.path.join(data, "server.log"), "wb")
@@ -154,7 +155,9 @@ def test_provider_failure_falls_back_silently(live_server, new_page):
     page.keyboard.press("Escape")
     create_trip(User(page), stops=[("Lisbon", 2)], start="2027-05-10")
     open_hotel_sheet(page, "Lisbon")
-    expect(tid(page, "hotel-empty")).to_contain_text(re.compile(r"don't have a hotel list for Lisbon"), timeout=12000)
+    # Online, nothing near the pin: says so, with a way to fix the stop's location
+    expect(tid(page, "hotel-none-here")).to_contain_text(re.compile(r"No hotels in this map area.*Fix location if “Lisbon”", re.S), timeout=12000)
+    expect(tid(page, "hotel-empty")).not_to_contain_text("Looking for hotels")
     expect(tid(page, "hotel-live-note")).to_have_count(0)
     expect(tid(page, "hotel-add-form")).to_be_visible()
     assert STATE["requests"], "the server did try the provider"

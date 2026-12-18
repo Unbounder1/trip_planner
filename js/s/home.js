@@ -469,7 +469,8 @@
 
   function wireSheet(el) {
     const form = $("form", el), input = $("[data-testid=nt-place]", el);
-    App.ui.placeSearch(input, { local: places, onPick: (p) => { addStop(p); input.value = ""; paint(el); input.focus(); } });
+    App.ui.placeSearch(input, { local: places, stops: true, onPick: (p) => { addStop(p); input.value = ""; paint(el); input.focus(); },
+      onText: (v) => { addStop(findLocal(v) || { name: v }); input.value = ""; paint(el); } });
     input.addEventListener("keydown", (e) => {
       if (e.key !== "Enter" || e.defaultPrevented) return; // handled by the suggestion list
       e.preventDefault();

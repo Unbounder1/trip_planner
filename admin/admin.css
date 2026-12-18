@@ -270,3 +270,9 @@ td.num { white-space: nowrap; }
 .live-panel { scroll-margin-top: 16px; }
 .panel.flash { animation: panel-flash 1.6s ease-out; }
 @keyframes panel-flash { 0% { box-shadow: 0 0 0 3px rgba(26, 115, 232, .55); } 100% { box-shadow: 0 0 0 3px rgba(26, 115, 232, 0); } }
+
+/* Xotelo locations (Server → Live prices) */
+.xo-box { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+.xo-box h3 { margin: 0 0 4px; font-size: 14px; }
+.xo-box form { flex-wrap: wrap; align-items: flex-end; }
+.xo-box li .row { justify-content: space-between; }

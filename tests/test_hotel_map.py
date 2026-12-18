@@ -89,11 +89,22 @@ def test_other_sheets_stay_modal(desktop):
 
 
 # ───────────────────────────── 2. Pins = the filtered list ─────────────────────────────
+IN_VIEW_JS = """(max) => { const b = App.tripmap.hotelBounds(), s = App.store.active().stays.find((x) => x.name === 'Guangzhou');
+    return App.hotelSheet.options(s).filter((h) => h.lat >= b.s && h.lat <= b.n && h.lng >= b.w && h.lng <= b.e && (!max || (h.pn != null && h.pn <= max))).length; }"""
+
+
+def in_view(page, max_price=0):
+    return page.evaluate(IN_VIEW_JS, max_price)
+
+
 def test_hotel_pins_match_the_filtered_list(desktop):
     s = open_hotels(desktop)
     d = dbg(desktop)
-    total = int(re.match(r"(\d+) hotels", count_text(desktop)).group(1))
+    total = desktop.evaluate("() => App.hotelSheet.options(App.store.active().stays.find((x) => x.name === 'Guangzhou')).length")
     assert d["hotelPins"] == total, (d["hotelPins"], total)
+    # The list is the map's visible area (the opening fit shows most of the city)
+    n = int(re.match(r"(\d+) hotels in this area", count_text(desktop)).group(1))
+    assert n == in_view(desktop) and total * 0.6 < n <= total, (n, total)
     assert d["hotelDots"] > total * 0.6, d  # most hotels are in the fitted view (outliers may be off screen)
     assert 5 < d["hotelPills"] < d["hotelDots"], d  # pills where they fit; the rest stay as dots
     assert d["actsVisible"] is False, "day pins should step aside while choosing a hotel"
@@ -101,15 +112,14 @@ def test_hotel_pins_match_the_filtered_list(desktop):
     desktop.screenshot(path=OUT + "desktop_hotel_map.png")
     # Max price filters the map too
     s.get_by_test_id("hotel-max").select_option("50")
-    m = re.match(r"(\d+) of (\d+) hotels", count_text(desktop))
+    m = re.match(r"(\d+) of (\d+) hotels in this area", count_text(desktop))
     assert m, count_text(desktop)
-    n = int(m.group(1))
-    desktop.wait_for_function("(n) => App.tripmap.debug().hotelPins === n", arg=n)
-    assert n < total
+    assert int(m.group(1)) == in_view(desktop, 50) and int(m.group(2)) == n
     # Every pin is a listed hotel at or under the limit
     prices = desktop.evaluate("""() => { const s = App.store.active().stays.find((x) => x.name === 'Guangzhou');
         return App.hotelSheet.options(s).filter((h) => h.pn != null && h.pn <= 50 && h.lat != null).length; }""")
-    assert prices == n
+    desktop.wait_for_function("(n) => App.tripmap.debug().hotelPins === n", arg=prices)
+    assert prices < total
 
 
 # ───────────────────────────── 3. Card ↔ pin ─────────────────────────────
@@ -162,41 +172,25 @@ def test_click_pin_scrolls_to_its_card(desktop):
     expect(card).to_have_class(re.compile(r"is-hl"))
 
 
-# ───────────────────────────── 4. Search as I move the map ─────────────────────────────
-def test_search_as_i_move_the_map_filters_the_list(desktop):
+# ───────────────────────────── 4. The list is what's in view ─────────────────────────────
+def test_list_follows_the_map_view(desktop):
     s = open_hotels(desktop)
-    follow = s.get_by_test_id("hotel-follow-map")
-    expect(follow).to_be_checked()
-    total = int(re.match(r"(\d+) hotels", count_text(desktop)).group(1))
-    # Zoom in with the wheel over the map
+    assert s.get_by_test_id("hotel-follow-map").count() == 0  # always on: no checkbox
+    start = int(re.match(r"(\d+) hotels? in this area", count_text(desktop)).group(1))
+    # Zoom in with the wheel over the map: fewer hotels, exactly the ones in view
     mb = map_box(desktop)
     desktop.mouse.move(mb["x"] + mb["width"] / 2, mb["y"] + mb["height"] / 2)
     desktop.mouse.wheel(0, -500)
     settle(desktop)
-    expect(tid(desktop, "hotel-count")).to_contain_text(re.compile(r"in this area"))
+    desktop.wait_for_function(f"() => {{ const n = ({IN_VIEW_JS})(0); return (document.querySelector('[data-testid=hotel-count]')?.textContent || '').startsWith(n + ' hotel'); }}")
     n = int(re.match(r"(\d+) hotels? in this area", count_text(desktop)).group(1))
-    expected = desktop.evaluate("""() => { const b = App.tripmap.hotelBounds(), s = App.store.active().stays.find((x) => x.name === 'Guangzhou');
-        return App.hotelSheet.options(s).filter((h) => h.lat >= b.s && h.lat <= b.n && h.lng >= b.w && h.lng <= b.e).length; }""")
-    assert n == expected and 0 < n < total, (n, expected, total)
-    shown = tid(desktop, "hotel-option").count()
-    assert shown == min(n, 30)
-    # Pan: the list follows again
+    assert 0 < n < start, (n, start)
+    assert tid(desktop, "hotel-option").count() == min(n, 30)
+    # Pan: the list follows
     drag_map(desktop, dx=260, dy=0)
     settle(desktop)
-    desktop.wait_for_function("""() => { const b = App.tripmap.hotelBounds(), s = App.store.active().stays.find((x) => x.name === 'Guangzhou');
-        const n = App.hotelSheet.options(s).filter((h) => h.lat >= b.s && h.lat <= b.n && h.lng >= b.w && h.lng <= b.e).length;
-        return (document.querySelector('[data-testid=hotel-count]')?.textContent || '').startsWith(n + ' hotel'); }""")
+    desktop.wait_for_function(f"() => {{ const n = ({IN_VIEW_JS})(0); return (document.querySelector('[data-testid=hotel-count]')?.textContent || '').startsWith(n + ' hotel'); }}")
     desktop.screenshot(path=OUT + "desktop_search_as_move.png")
-    # Show all → the whole list again
-    s.get_by_test_id("hotel-show-all").click()
-    expect(tid(desktop, "hotel-count")).to_have_text(f"{total} hotels")
-    settle(desktop)
-    # Turned off: moving the map leaves the list alone
-    follow.uncheck()
-    desktop.mouse.move(mb["x"] + mb["width"] / 2, mb["y"] + mb["height"] / 2)
-    desktop.mouse.wheel(0, -500)
-    settle(desktop)
-    expect(tid(desktop, "hotel-count")).to_have_text(f"{total} hotels")
 
 
 # ───────────────────────────── 5. Choosing still works; empty state ─────────────────────────────

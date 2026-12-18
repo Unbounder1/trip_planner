@@ -60,6 +60,8 @@
 .ht-linkbtn { border: 0; background: none; color: var(--blue); font-weight: 600; cursor: pointer; padding: 4px 6px; }
 .ht-ph { position: relative; background: var(--bg-3); display: grid; place-items: center; overflow: hidden; }
 .ht-ph > span { font-size: 28px; opacity: .45; }
+.ht-ph-ic { position: relative; line-height: 1; }
+.ht-ph-ic i { position: absolute; right: -10px; bottom: -6px; font: 700 13px/1 var(--font, system-ui); font-style: normal; color: var(--ink-2); background: var(--bg); border-radius: 50%; width: 20px; height: 20px; display: grid; place-items: center; box-shadow: 0 0 0 1px var(--line-2); }
 .ht-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 .ht-chosen { border: 1px solid var(--line-2); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-1); }
@@ -241,3 +243,13 @@
 
 /* "Add your own hotel": the name suggestions sit in the form flow (push the price down, never cover it). */
 .ht-ps .ht-sugg { position: static; margin-top: 4px; box-shadow: none; border: 1px solid var(--line-2); max-height: 260px; }
+
+/* Hotel cards: one-click price checks, live offers, snapshot line, nothing-in-view */
+.ht-opt-links { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12.5px; }
+.ht-opt-links a, .ht-offers a, .ht-price a { color: var(--blue); text-decoration: none; }
+.ht-opt-links a:hover, .ht-offers a:hover, .ht-price a:hover { text-decoration: underline; }
+.ht-offers { font-size: 12.5px; color: var(--muted); }
+.ht-pts { color: var(--muted); }
+.ht-snapline { margin: 0; font-size: 12px; color: var(--muted); }
+.ht-none { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 12px; background: var(--amber-bg); }
+.ht-none span { color: var(--ink-2); font-size: 13.5px; }

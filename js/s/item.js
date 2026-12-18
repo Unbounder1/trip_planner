@@ -198,6 +198,8 @@
         ${e.cost?.usd ? `<small class="s-muted">${pp ? `≈ ${U.money(e.cost.usd * Math.max(1, G.attendees(plan, e).length || plan.people))} for the group` : `≈ ${U.money(e.cost.usd / Math.max(1, G.attendees(plan, e).length || plan.people))} per person`}</small>` : ""}
       </div>
 
+      ${travel && App.flights?.applies(e) ? App.flights.sectionHTML(e) : ""}
+
       <label class="tb-field" data-testid="item-confirm-wrap" ${booked || confirm || e.confirmation ? "" : "hidden"}><span>Confirmation</span><input class="tb-input" data-testid="item-confirm" value="${esc(confirm?.url || e.confirmation || "")}" placeholder="Confirmation link or code"></label>
       ${otherLinks.length ? `<div class="tb-field"><span>${travel ? "Book" : "Links"}</span><div class="si-links">${otherLinks.map((l) => `<a class="s-btn sm" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || "Link")} ↗</a>`).join("")}</div></div>` : ""}
 
@@ -276,6 +278,12 @@
     // booking links (js/places.js); a title the user typed stays.
     $$("[data-testid=item-mode]", el).forEach((b) => b.addEventListener("click", () => { if (b.dataset.mode !== e.mode) save({ mode: b.dataset.mode, ...(e.status === "booked" ? { status: "planned" } : {}) }, "change mode"); }));
     if (travel) wireEnds();
+    // Live flight options (js/s/flights.js): "Use this flight" = one change (title, times, cost, link), undoable.
+    if (travel) App.flights?.mount(q("leg-flights"), e, plan, (patch, msg) => {
+      const pid = P().id;
+      save(patch, "use flight");
+      if (!G.suggestMode(pid)) setTimeout(() => App.undoToast(msg), 0);
+    });
     function wireEnds() {
       const picked = {};
       // The stop an end belongs to (its city): kept on the point so a later mode change can go back to it.

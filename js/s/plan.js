@@ -915,10 +915,10 @@
     if (!inp || inp._wired) return;
     inp._wired = true;
     let picked = false;
-    App.ui.placeSearch(inp, { onPick: (p) => { picked = true; addFirstStop(p); } });
+    App.ui.placeSearch(inp, { stops: true, onPick: (p) => { picked = true; addFirstStop(p); }, onText: (t) => { if (!picked) { picked = true; addFirstStop({ name: t }); } } });
     inp.addEventListener("keydown", (e) => {
       if (e.key !== "Enter" || picked) return;
-      setTimeout(() => { if (!picked && inp.value.trim() && !$(".tb-typeahead.open", inp.parentElement)) addFirstStop({ name: inp.value.trim() }); }, 0);
+      setTimeout(() => { if (!picked && !e.defaultPrevented && inp.value.trim() && !$(".tb-typeahead.open", inp.parentElement)) addFirstStop({ name: inp.value.trim() }); }, 0);
     });
   }
   function addFirstStop(p) {
@@ -1157,11 +1157,17 @@
       const refreshLeave = () => { const c = ci.value || cur.checkin; $(".sp-leave", el).textContent = c ? `Check out ${U.fmtDayLong(U.addDays(c, cur.nights))}${s ? ". Later stops move with it." : ""}` : "Dates not set yet: that's fine."; };
       let pickedName = null;
       const near = () => { const ref = s || last; return ref?.lat != null ? [ref.lng, ref.lat] : undefined; };
-      App.ui.placeSearch(name, { near, onPick: (p) => {
+      App.ui.placeSearch(name, { near, stops: true, onPick: (p, how) => {
         pickedName = p.name;
-        if (s) App.store.updateStay(plan.id, s.id, { name: p.name, lat: p.lat, lng: p.lng, dataKey: null });
-        else { Object.assign(d, { name: p.name, lat: p.lat, lng: p.lng }); if (save) save.disabled = false; }
-      } });
+        if (s) {
+          App.store.updateStay(plan.id, s.id, { name: p.name, lat: p.lat, lng: p.lng, dataKey: null });
+          // Came from the hotel list's "Fix location": straight back to the hotels, now at the right place.
+          if (args.fix) setTimeout(() => App.sheets.open("hotel", { stayId: s.id }), 0);
+        } else {
+          Object.assign(d, { name: p.name, lat: p.lat, lng: p.lng }); if (save) save.disabled = false;
+          if (how?.enter && save?.isConnected) save.click(); // Enter pressed before the suggestions came: add it now
+        }
+      }, onText: (t) => { if (!s && save?.isConnected) { d.name = t; d.lat = d.lng = null; save.disabled = false; save.click(); } } });
       name.addEventListener("input", () => { if (!s) { d.name = name.value; d.lat = d.lng = null; save.disabled = !name.value.trim(); } });
       name.addEventListener("change", () => { if (s && name.value.trim() && name.value.trim() !== s.name && name.value !== pickedName) App.store.updateStay(plan.id, s.id, { name: name.value.trim() }); });
       // Enter adds the stop right away (picking a highlighted place with Enter also adds it: one keystroke, no extra click).
@@ -1169,8 +1175,10 @@
       name.addEventListener("keydown", (e) => {
         if (e.key !== "Enter" || s) return;
         const wasOpen = !!$(".tb-typeahead.open", el);
-        setTimeout(() => { if (!wasOpen && d.name.trim() && save.isConnected) save.click(); }, 0);
+        setTimeout(() => { if (!wasOpen && !e.defaultPrevented && d.name.trim() && save.isConnected) save.click(); }, 0);
       }, true);
+      // "Fix location" (hotel list): the place search opens with the stop's name, ready to pick the right place.
+      if (s && args.fix) setTimeout(() => { if (!name.isConnected) return; name.focus(); name.select(); name.dispatchEvent(new Event("input")); }, 60);
       ci.addEventListener("change", () => {
         if (!ci.value) return;
         if (s) { const p = App.store.active(), f = Q.stay(p, s.id); changeStopDates(p, s.id, ci.value, Q.nights(f) || +f.nights || cur.nights); refreshLeave(); } else { d.checkin = ci.value; refreshLeave(); }

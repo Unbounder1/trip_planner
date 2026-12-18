@@ -11,6 +11,7 @@ directory) and a JSON API under /api/. See server/README.md for deployment and S
 Environment: HOST, PORT, DATA_DIR, PUBLIC_URL, SECURE_COOKIES, ALLOW_SIGNUP, MAX_BODY_MB, TRUST_PROXY, LOG_LEVEL,
 ADMIN_EMAILS (comma-separated), ADMIN_MAX_BODY_MB.
 GUIDES=0 turns off live city guides/photos (/api/guide, /api/photos; see server/guide_providers.py, docs/GUIDE_DATA.md).
+FLIGHTS=0 turns off live flight options (/api/flights; see server/flight_providers.py, docs/FLIGHT_DATA.md).
 
 Extension hook (used by the admin app, server/admin_jobs.py; optional):
     On startup the server tries `import admin_jobs` (from this directory). If found it calls
@@ -101,6 +102,7 @@ class Config:
         self.static_root = PROJECT_ROOT
         self.load_extensions = True
         self.load_guides = _env_bool("GUIDES", True)  # live city guides/photos (server/guide_providers.py)
+        self.load_flights = _env_bool("FLIGHTS", True)  # live flight options (server/flight_providers.py)
         # CSP override: unset = built-in policy, "off" = no CSP header, anything else = used verbatim.
         csp_env = os.environ.get("CSP")
         self.csp = CSP if csp_env is None else ("" if csp_env.strip().lower() == "off" else csp_env)
@@ -1579,6 +1581,20 @@ def load_guides(app):
         return None
 
 
+def load_flights(app):
+    """Live flight options (server/flight_providers.py): /api/flights. Optional; None if missing."""
+    if not app.cfg.load_flights:
+        return None
+    if SERVER_DIR not in sys.path:
+        sys.path.insert(0, SERVER_DIR)
+    try:
+        import flight_providers  # noqa: optional
+        return flight_providers.init(ExtContext(app))
+    except Exception:
+        log.exception("flight_providers failed to load; live flights are off")
+        return None
+
+
 # ───────────────────────────── HTTP layer ─────────────────────────────
 MIME = {
     ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
@@ -1713,7 +1729,7 @@ class Handler(BaseHTTPRequestHandler):
             if is_ext_path(path):
                 ctx = Ctx(self, method, path, dict(urllib.parse.parse_qsl(url.query)), b"", self.client_ip())
                 self._ext(ctx)
-            elif getattr(self.app, "guides", None) is not None and self.app.guides.owns(path):
+            elif self._svc(path) is not None:
                 if method not in ("GET", "HEAD"):
                     self._read_body()
                     raise ApiError(405, "method_not_allowed", "Method not allowed.")
@@ -1721,7 +1737,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.app.authenticate(ctx, self.headers.get("Cookie"))
                 if ctx.user is None:
                     raise ApiError(401, "unauthorized", "Please sign in.")
-                self.app.guides.handle(self, "GET", path, ctx.query, ctx.user) or self._json(404, {"error": "Unknown API endpoint.", "code": "not_found"}, ctx)
+                self._svc(path).handle(self, "GET", path, ctx.query, ctx.user) or self._json(404, {"error": "Unknown API endpoint.", "code": "not_found"}, ctx)
             elif path == "/api" or path.startswith("/api/"):
                 body = self._read_body() if method in ("POST", "PUT", "PATCH", "DELETE") else b""
                 ctx = Ctx(self, method, path, dict(urllib.parse.parse_qsl(url.query)), body, self.client_ip())
@@ -1748,6 +1764,10 @@ class Handler(BaseHTTPRequestHandler):
             uid = ctx.user["id"] if ctx is not None and ctx.user is not None else "-"
             lvl = logging.INFO if path.startswith("/api/") else logging.DEBUG
             log.log(lvl, "%s %s %s %s %.0fms user=%s", self.client_ip(), method, shown, self.status_logged or "-", ms, uid)
+
+    def _svc(self, path):
+        """The optional GET-only service (live guides, live flights) that owns this path, or None."""
+        return next((s for s in (getattr(self.app, "guides", None), getattr(self.app, "flights", None)) if s is not None and s.owns(path)), None)
 
     def _ext(self, ctx):
         """Extension paths: auth + CSRF checks first (before reading a possibly large body), then delegate."""
@@ -1910,6 +1930,7 @@ def make_server(config):
     app = App(config)
     app.ext = load_extension(app)
     app.guides = load_guides(app)
+    app.flights = load_flights(app)
     httpd = Server((config.host, config.port), app)
     threading.Thread(target=app.janitor, name="janitor", daemon=True).start()
     return httpd, app

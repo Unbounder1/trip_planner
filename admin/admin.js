@@ -12,7 +12,7 @@
   const num = (n) => (n == null ? "–" : nf.format(n));
   const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
   const PHOTON = "https://photon.komoot.io/api/";
-  const PROVIDER_LABEL = { osm: "OpenStreetMap", amadeus: "Amadeus", liteapi: "LiteAPI (live)", serpapi: "Google Hotels (live)", import: "Import", build: "build.py", images: "fetch_place_images.py", backup: "Backup" };
+  const PROVIDER_LABEL = { osm: "OpenStreetMap", amadeus: "Amadeus", liteapi: "LiteAPI", xotelo: "Xotelo (TripAdvisor)", serpapi: "Google Hotels (live)", import: "Import", build: "build.py", images: "fetch_place_images.py", backup: "Backup" };
 
   function fmtBytes(n) {
     if (n == null) return "–";
@@ -896,8 +896,8 @@
   });
 
   // ───────────────────────────── SERVER view ─────────────────────────────
-  views.server = { enter() { loadServer(); loadLive(); loadGuides(); every(10000, loadServer); every(10000, loadLive); every(30000, loadGuides); } };
-  $("#server-refresh").addEventListener("click", () => { loadServer(); loadLive(); loadGuides(); });
+  views.server = { enter() { loadServer(); loadLive(); loadGuides(); loadFlights(); every(10000, loadServer); every(10000, loadLive); every(30000, loadGuides); every(30000, loadFlights); } };
+  $("#server-refresh").addEventListener("click", () => { loadServer(); loadLive(); loadGuides(); loadFlights(); });
   async function loadServer() {
     let o, hs;
     try { [o, hs] = await Promise.all([api("GET", "/api/admin/overview"), api("GET", "/api/admin/hotels/stats")]); } catch (e) { return fail(e); }
@@ -907,7 +907,7 @@
     $("#server-kpis").innerHTML = [
       k("Users", num(o.users), `${num(o.activeUsers7d)} active this week${o.disabledUsers ? ` · ${num(o.disabledUsers)} disabled` : ""}`),
       k("Trips", num(o.plans), `${num(o.planVersions)} saved versions`),
-      k("Hotels", num(o.hotels), `${num(o.hotelsWithPrice)} with a stored USD price · ${num(o.hotelsLive || 0)} from live lookups`),
+      k("Hotels", num(o.hotels), `${num(o.hotelsWithPhotos || 0)} with photos · ${num(o.hotelsWithPrice)} with a stored USD price · ${num(o.hotelsLive || 0)} from live lookups`),
       k("Database", fmtBytes(o.dbBytes), o.disk ? `${fmtBytes(o.disk.free)} free on disk` : ""),
       k("Uptime", fmtDur(o.uptimeSeconds), "since " + new Date(o.startedAt).toLocaleString()),
       k("Jobs", num((o.jobs.running || 0) + (o.jobs.queued || 0)) + " active", `${num(o.jobs.done || 0)} done · ${num(o.jobs.failed || 0)} failed`),
@@ -917,7 +917,8 @@
       return `<div class="bars"><div class="muted small">${esc(title)}</div>${rows.length ? rows.map((r) => `<div class="bar-row"><span>${esc(label(r))}</span><span class="track"><i style="width:${(r.n / max) * 100}%"></i></span><span class="n">${num(r.n)}</span></div>`).join("") : `<div class="muted small">No hotels yet.</div>`}</div>`;
     };
     renderStatus(o);
-    $("#hotel-stats").innerHTML = `<dl class="kv" data-testid="hotel-price-stats"><dt>With a stored USD price</dt><dd>${num(hs.withPrice)} of ${num(hs.total)}</dd>` +
+    $("#hotel-stats").innerHTML = `<dl class="kv" data-testid="hotel-price-stats"><dt>With photos</dt><dd data-testid="hotel-photo-stats">${num(hs.withPhotos || 0)} with photos of ${num(hs.total)}${hs.osmWithPhotos ? ` (${num(hs.osmWithPhotos)} OpenStreetMap hotels gained one)` : ""}</dd>` +
+      `<dt>With a stored USD price</dt><dd>${num(hs.withPrice)} of ${num(hs.total)}</dd>` +
       `<dt>From live price lookups</dt><dd>${num(hs.live || 0)}${o.live && o.live.on ? ` (prices are fetched live for each trip's dates)` : ""}</dd></dl>` +
       bars("By source", hs.byProvider, (r) => PROVIDER_LABEL[r.provider] || r.provider) +
       bars("By type", hs.byKind, (r) => String(r.kind).replace("_", " ")) +
@@ -953,6 +954,55 @@
   }
   $("#guide-clear").addEventListener("click", () => loadGuides(true));
 
+  // ───────────────────────────── FLIGHTS card (Server view) ─────────────────────────────
+  async function loadFlights(clear) {
+    let d; try { d = await api("GET", "/api/flights/status" + (clear ? "?clear=1" : "")); } catch (e) {
+      $("#flight-summary").textContent = e.status === 404 ? "Not installed on this server (FLIGHTS=0 or flight_providers.py missing)" : "Unavailable"; return;
+    }
+    const on = d.providers.filter((p) => p.configured && p.inOrder);
+    $("#flight-summary").textContent = on.length ? "Trips use: " + on.map((p) => p.name).join(" → ") : "Off: set SERPAPI_KEY or TRAVELPAYOUTS_TOKEN and restart";
+    $("#flight-providers").innerHTML = d.providers.map((p) => `<li data-testid="flight-provider" data-id="${esc(p.id)}">
+      <div class="row gap-sm" style="justify-content:space-between"><b>${esc(p.name)}</b>${p.configured ? chip("done", p.inOrder ? "configured" : "configured · not in FLIGHT_PROVIDERS") : chip("plain", "not configured")}</div>
+      <small>${esc(p.detail)} Env: <code>${p.env.map(esc).join(", ")}</code>.${p.configured ? "" : ` <a href="${esc(p.signup)}" target="_blank" rel="noopener">Get a key ↗</a>`}</small></li>`).join("");
+    const c = d.cache;
+    const kv = [
+      ["Cache", `${num(c.fresh)} fresh of ${num(c.entries)} searches · ${num(c.hits)} hits · kept ${d.ttlHours} h`],
+      ["Searches this hour", `${num(d.lookupsLastHour)} of ${num(d.globalLimit)} (per user: ${num(d.userLimit)})`],
+      ["Provider requests since start", num(d.requests)],
+      ["Recent errors", d.recentErrors.length ? d.recentErrors.slice(-3).map((e) => `${e.provider}: ${e.error}`).join(" · ") : "none"],
+    ];
+    $("#flight-stats").innerHTML = kv.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
+    const sel = $("#flight-prov"), cur = sel.value;
+    sel.innerHTML = `<option value="">Normal order</option>` + d.providers.map((p) => `<option value="${esc(p.id)}" ${p.configured ? "" : "disabled"}>${esc(p.name)}</option>`).join("");
+    sel.value = cur;
+    if (clear) toast(`Flight cache cleared`, "ok");
+  }
+  $("#flight-clear").addEventListener("click", () => loadFlights(true));
+  $("#flight-date").value = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  $("#flight-test").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const out = $("#flight-result");
+    const q = { from: $("#flight-from").value.trim().toUpperCase(), to: $("#flight-to").value.trim().toUpperCase(), date: $("#flight-date").value, adults: 1, currency: "USD" };
+    if ($("#flight-prov").value) q.provider = $("#flight-prov").value;
+    if ($("#flight-fresh").checked) q.fresh = "1";
+    $("#flight-go").disabled = true; out.innerHTML = `<p class="muted">Looking up…</p>`;
+    const t0 = Date.now();
+    try {
+      const r = await api("GET", "/api/flights?" + new URLSearchParams(q));
+      const hm = (s) => (s ? s.slice(11, 16) : "–");
+      out.innerHTML = `<p data-testid="flight-test-summary"><b>${num(r.flights.length)} flights</b>${r.providerName ? ` from ${esc(r.providerName)}` : ""} · ${r.cached ? `cached ${esc(ago(r.cachedAt))}` : "fresh"} · ${num(Date.now() - t0)} ms</p>
+        ${r.note ? `<p class="small muted">${esc(r.note)}</p>` : ""}
+        ${(r.errors || []).length ? `<p class="small muted">${r.errors.map((x) => `${esc(x.provider)}: ${esc(x.message)}`).join("<br>")}</p>` : ""}
+        ${r.flights.length ? `<table><thead><tr><th>Flight</th><th>Times</th><th>Stops</th><th class="num">Per person</th></tr></thead><tbody>${r.flights.slice(0, 15).map((f) => `
+          <tr><td><b>${esc(f.airline)}</b><br><small class="muted">${esc((f.flightNumbers || []).join(" / "))}</small></td>
+          <td>${esc(hm(f.depart))}${f.arrive ? " → " + esc(hm(f.arrive)) : ""}<br><small class="muted">${f.durationMin ? Math.floor(f.durationMin / 60) + "h " + (f.durationMin % 60) + "m" : ""}</small></td>
+          <td>${f.stops ? esc(f.stops + " (" + (f.stopAirports || []).join(", ") + ")") : "nonstop"}</td>
+          <td class="num">${nf.format(Math.round(f.price))} ${esc(f.currency)}</td></tr>`).join("")}</tbody></table>` : ""}`;
+      loadFlights();
+    } catch (err) { out.innerHTML = `<p class="form-error">${esc(err.message)}</p>`; }
+    finally { $("#flight-go").disabled = false; }
+  });
+
   // ───────────────────────────── LIVE PRICES card (Server view) ─────────────────────────────
   const L = { place: null, status: null };
   async function loadLive() {
@@ -961,7 +1011,7 @@
     const active = d.providers.find((p) => p.id === d.active);
     $("#live-active").textContent = "Trips use: " + (active ? active.name : d.active);
     $("#live-providers").innerHTML = d.providers.map((p) => `<li data-testid="live-provider" data-id="${esc(p.id)}">
-      <div class="row gap-sm" style="justify-content:space-between"><b>${esc(p.name)}</b>${p.configured ? chip("done", p.priced ? "configured" : "always on") : chip("plain", "not configured")}</div>
+      <div class="row gap-sm" style="justify-content:space-between"><b>${esc(p.name)}</b>${p.configured ? chip("done", p.priced && !p.env.length ? "on (no key)" : p.priced ? "configured" : "always on") : chip("plain", p.env.length ? "not configured" : "off")}</div>
       <small>${esc(p.detail)}${p.env.length ? ` Env: <code>${p.env.map(esc).join(", ")}</code>.` : ""}${p.signup && !p.configured ? ` <a href="${esc(p.signup)}" target="_blank" rel="noopener">Get a key ↗</a>` : ""}</small></li>`).join("");
     const r = d.refresh;
     const kv = [
@@ -971,8 +1021,12 @@
       ["Upcoming stops", num(r.upcomingStops)],
       ["Last refresh", r.running ? "running…" : r.lastRun ? `${ago(r.lastRun)}${r.message ? ": " + r.message : ""}` : "never"],
     ];
+    const ct = d.content;
+    if (ct) kv.push(["Photos & details", !ct.enabled ? "off (HOTEL_CONTENT=0)" :
+      `${ct.liteapiContent ? `LiteAPI: ${num(ct.liteCells)} areas fetched (kept ${ct.ttlDays} days)` : "LiteAPI: set LITEAPI_KEY"} · Xotelo: ${num(ct.xoteloLists)} TripAdvisor locations listed`]);
     $("#live-stats").innerHTML = kv.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
     $("#live-refresh").disabled = !!r.running;
+    loadXotelo();
     const sel = $("#live-prov"), cur = sel.value;
     sel.innerHTML = `<option value="">Normal order</option>` + d.providers.map((p) => `<option value="${esc(p.id)}" ${p.configured ? "" : "disabled"}>${esc(p.name)}</option>`).join("");
     sel.value = cur;
@@ -1013,6 +1067,46 @@
       loadLive();
     } catch (err) { out.innerHTML = `<p class="form-error">${esc(err.message)}</p>`; }
     finally { $("#live-go").disabled = false; }
+  });
+  // ── Xotelo locations ──
+  async function loadXotelo() {
+    let d; try { d = await api("GET", "/api/admin/xotelo/locations"); } catch (e) { return; }
+    renderXotelo(d);
+  }
+  function renderXotelo(d) {
+    const where = (x) => `${Number(x.lat).toFixed(2)}, ${Number(x.lng).toFixed(2)}`;
+    $("#xotelo-needed").innerHTML = d.needed.map((x) => `<li data-testid="xotelo-needed" data-name="${esc(x.name)}">
+      <div class="row gap-sm"><span><b>${esc(x.name)}</b> needs a TripAdvisor location</span>
+      <button class="btn sm ghost" type="button" data-xo-fill="${x.id}">Fill in</button></div>
+      <small>Asked for near ${esc(where(x))} · not found on Wikidata</small></li>`).join("");
+    $("#xotelo-locations").innerHTML = d.locations.map((x) => `<li data-testid="xotelo-location" data-key="${esc(x.locationKey)}">
+      <div class="row gap-sm"><span><b>${esc(x.name)}</b> · <code>${esc(x.locationKey)}</code> · ${x.source === "admin" ? "set by an admin" : "from Wikidata"}</span>
+      ${x.source === "admin" ? `<button class="btn sm ghost danger-text" type="button" data-xo-del="${x.id}">Remove</button>` : ""}</div>
+      <small>${x.hotels != null ? `${num(x.hotels)} hotels listed` : x.listError ? `List failed: ${esc(x.listError)}` : "hotels not listed yet"} · near ${esc(where(x))}</small></li>`).join("");
+    L.xo = d;
+  }
+  $("#xotelo-panel").addEventListener("click", async (e) => {
+    const fill = e.target.closest("[data-xo-fill]"), del = e.target.closest("[data-xo-del]");
+    if (fill) {
+      const x = (L.xo.needed || []).find((n) => String(n.id) === fill.dataset.xoFill);
+      L.xoFor = x || null; $("#xotelo-name").value = x ? x.name : ""; $("#xotelo-loc").focus();
+    }
+    if (del) {
+      try { renderXotelo(await api("DELETE", `/api/admin/xotelo/locations/${del.dataset.xoDel}`)); toast("Location removed", "ok"); } catch (err) { fail(err); }
+    }
+  });
+  $("#xotelo-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = $("#xotelo-error"); err.hidden = true;
+    const name = $("#xotelo-name").value.trim(), x = L.xoFor && L.xoFor.name === name ? L.xoFor : null;
+    const body = { location: $("#xotelo-loc").value.trim(), name: name || undefined, lat: x ? x.lat : undefined, lng: x ? x.lng : undefined };
+    $("#xotelo-save").disabled = true;
+    try {
+      renderXotelo(await api("POST", "/api/admin/xotelo/locations", body));
+      $("#xotelo-loc").value = ""; $("#xotelo-name").value = ""; L.xoFor = null;
+      toast("Location saved", "ok");
+    } catch (ex) { err.textContent = ex.message; err.hidden = false; }
+    finally { $("#xotelo-save").disabled = false; }
   });
   $("#live-clear").addEventListener("click", async () => {
     if (!(await dialog({ title: "Clear the live price cache?", html: "<p>The next lookups go to the providers again (they count against your quota). Hotels already saved in the database stay.</p>", ok: "Clear cache", danger: true }))) return;

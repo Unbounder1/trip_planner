@@ -525,17 +525,24 @@ class AdminSetupAndStatusTests(AdminCase):
             self.cfg.admin_emails.discard(boss)
 
     def test_overview_live_and_guides_summary(self):
-        saved = {k: os.environ.pop(k, None) for k in ("LITEAPI_KEY", "SERPAPI_KEY", "HOTEL_LIVE_PROVIDERS")}
+        saved = {k: os.environ.pop(k, None) for k in ("LITEAPI_KEY", "SERPAPI_KEY", "HOTEL_LIVE_PROVIDERS", "XOTELO")}
+        os.environ["XOTELO"] = "0"
         try:
             o = self.admin.get("/api/admin/overview").json
             self.assertFalse(o["live"]["on"])
             self.assertIsNone(o["live"]["active"])
             ids = {p["id"]: p for p in o["live"]["providers"]}
-            self.assertEqual(set(ids), {"liteapi", "serpapi"})
+            self.assertEqual(set(ids), {"liteapi", "xotelo", "serpapi"})
             self.assertEqual(ids["liteapi"]["env"], ["LITEAPI_KEY"])
             self.assertFalse(ids["serpapi"]["configured"])
             self.assertIn("guides", o)
             self.assertEqual(o["hotelsLive"], 0)
+            os.environ["LITEAPI_KEY"] = "sand_secret-test-key"  # a sandbox key: photos & details only, never prices
+            o = self.admin.get("/api/admin/overview").json
+            self.assertFalse(o["live"]["on"])
+            self.assertNotIn("sand_secret-test-key", json.dumps(o))
+            os.environ["XOTELO"] = "1"
+            self.assertEqual(self.admin.get("/api/admin/overview").json["live"]["active"], "Xotelo (TripAdvisor partners)")
             os.environ["LITEAPI_KEY"] = "secret-test-key"
             o = self.admin.get("/api/admin/overview").json
             self.assertTrue(o["live"]["on"])

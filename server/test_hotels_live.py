@@ -32,7 +32,8 @@ CENTER = (31.2304, 121.4737)  # Shanghai
 CI = (date.today() + timedelta(days=30)).isoformat()
 CO = (date.today() + timedelta(days=33)).isoformat()
 ENV_KEYS = ("LITEAPI_KEY", "LITEAPI_URL", "SERPAPI_KEY", "SERPAPI_URL", "OVERPASS_URL", "OVERPASS_DELAY", "HOTEL_LIVE_PROVIDERS",
-            "HOTEL_LIVE_TTL_HOURS", "HOTEL_LIVE_USER_LIMIT", "HOTEL_LIVE_GLOBAL_LIMIT", "HOTEL_LIVE_OSM", "HOTEL_LIVE_REFRESH_HOURS")
+            "HOTEL_LIVE_TTL_HOURS", "HOTEL_LIVE_USER_LIMIT", "HOTEL_LIVE_GLOBAL_LIMIT", "HOTEL_LIVE_OSM", "HOTEL_LIVE_REFRESH_HOURS",
+            "XOTELO", "XOTELO_URL", "WIKIDATA_API_URL", "HOTEL_CONTENT")
 
 
 def lite_response(body):
@@ -154,7 +155,8 @@ class LiveCase(unittest.TestCase):
         for k in ENV_KEYS:
             os.environ.pop(k, None)
         os.environ.update({"OVERPASS_URL": self.up_url + "/interpreter", "OVERPASS_DELAY": "0",
-                           "LITEAPI_URL": self.up_url + "/lite", "SERPAPI_URL": self.up_url + "/serp/search.json"})
+                           "LITEAPI_URL": self.up_url + "/lite", "SERPAPI_URL": self.up_url + "/serp/search.json",
+                           "XOTELO": "0", "XOTELO_URL": self.up_url + "/xotelo", "WIKIDATA_API_URL": self.up_url + "/wikidata"})
         self.st.pop("lite_status", None)
         self.st.pop("lite_empty", None)
         for k in self.st:

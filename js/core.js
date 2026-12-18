@@ -341,13 +341,14 @@
   App.geo = {
     /** near: [lng, lat] (or { lng, lat, withinKm }) biases results; withinKm also drops anything farther away.
      *  Results with the same name within 2 km of each other (e.g. a node and a building) are merged. */
-    async search(q, { limit = 8, near, withinKm } = {}) {
+    async search(q, { limit = 8, near, withinKm, tags } = {}) {
       q = (q || "").trim(); if (q.length < 2) return [];
       if (near && !Array.isArray(near)) { withinKm = withinKm ?? near.withinKm; near = near.lng != null && near.lat != null ? [near.lng, near.lat] : null; }
       const radius = near && withinKm > 0 ? withinKm : null;
       const url = new URL("https://photon.komoot.io/api/");
       url.searchParams.set("q", q); url.searchParams.set("limit", radius ? Math.min(20, limit * 3) : limit + 2); url.searchParams.set("lang", "en");
       if (near) { url.searchParams.set("lat", near[1]); url.searchParams.set("lon", near[0]); }
+      (tags || []).forEach((t) => url.searchParams.append("osm_tag", t)); // e.g. place:city, place:town
       if (radius) {
         const dLat = radius / 111, dLng = radius / (111 * Math.max(0.05, Math.cos((near[1] * Math.PI) / 180)));
         url.searchParams.set("bbox", [near[0] - dLng, near[1] - dLat, near[0] + dLng, near[1] + dLat].map((x) => x.toFixed(4)).join(","));
@@ -357,7 +358,7 @@
       const all = json.features.map((f) => {
         const p = f.properties, [lng, lat] = f.geometry.coordinates;
         const parts = [p.name, p.city !== p.name ? p.city : null, p.state, p.country].filter(Boolean);
-        return { name: p.name || p.city || parts[0], label: [...new Set(parts)].join(", "), lat, lng, type: p.osm_value || p.type, country: p.country, city: p.city };
+        return { name: p.name || p.city || parts[0], label: [...new Set(parts)].join(", "), lat, lng, type: p.osm_value || p.type, osmKey: p.osm_key || null, country: p.country, city: p.city, state: p.state || null };
       });
       const key = (s) => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
       const out = [];
@@ -367,6 +368,62 @@
         out.push(r);
       });
       return out.slice(0, limit);
+    },
+    /** "City", "Town", "Village", "Country", "Airport", … for a search row (from Photon's osm_key/osm_value). */
+    kind(r) {
+      const v = String(r?.type || "").toLowerCase(), k = String(r?.osmKey || "").toLowerCase();
+      const map = { city: "City", town: "Town", village: "Village", hamlet: "Village", locality: "Place", suburb: "Neighbourhood", quarter: "Neighbourhood",
+        neighbourhood: "Neighbourhood", borough: "District", district: "District", county: "County", state: "Region", province: "Region", region: "Region",
+        country: "Country", island: "Island", aerodrome: "Airport", airport: "Airport", station: "Station", hotel: "Hotel" };
+      if (map[v]) return map[v];
+      if (k === "boundary" && v === "administrative") return "Area";
+      return v ? v.charAt(0).toUpperCase() + v.slice(1).replace(/_/g, " ") : "Place";
+    },
+    /** Is `name` a close spelling of what was typed (typos, a missing letter, or still typing)? "Naning" → Nanning. */
+    closeName(typed, name) {
+      const f = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+      const a = f(typed), b = f(name); if (!a || !b) return false;
+      if (b.startsWith(a) || a === b) return true;
+      const tol = a.length <= 4 ? 0 : a.length <= 7 ? 1 : 2;
+      if (!tol) return false;
+      const lev = (x, y) => {
+        let prev = Array.from({ length: y.length + 1 }, (_, i) => i);
+        for (let i = 1; i <= x.length; i++) {
+          const cur = [i];
+          for (let j = 1; j <= y.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
+          prev = cur;
+        }
+        return prev[y.length];
+      };
+      return lev(a, b) <= tol || (b.length > a.length && lev(a, b.slice(0, a.length)) <= tol);
+    },
+    /** Search for a place to stay (a stop): the normal search plus a cities/towns-only search in parallel, so a typo
+     *  ("Naning") finds the city (Nanning) and not just a village that happens to be spelled that way. Cities and towns
+     *  whose name is a close spelling of the query come first; each row is labelled "City · Guangxi, China". */
+    async searchStops(q, opts = {}) {
+      const [all, cities] = await Promise.all([
+        App.geo.search(q, opts).catch((e) => e),
+        App.geo.search(q, { ...opts, limit: 6, tags: ["place:city", "place:town"] }).catch((e) => e),
+      ]);
+      if (all instanceof Error && cities instanceof Error) throw all;
+      const A = Array.isArray(all) ? all : [], C = Array.isArray(cities) ? cities : [];
+      const isCity = (r) => ["city", "town"].includes(String(r.type || "").toLowerCase());
+      const close = (r) => isCity(r) && App.geo.closeName(q, r.name);
+      const fold = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+      const out = [];
+      const push = (r) => {
+        if (!r?.name) return;
+        if (out.some((o) => fold(o.name) === fold(r.name) && (o.lat == null || r.lat == null || U.km([o.lng, o.lat], [r.lng, r.lat]) <= 30))) return;
+        out.push(r);
+      };
+      [...C, ...A].filter(close).forEach(push);
+      A.forEach(push);
+      C.forEach(push);
+      return out.slice(0, opts.limit || 8).map((r) => {
+        const kind = App.geo.kind(r);
+        const region = [...new Set([r.state, r.country].filter((x) => x && fold(x) !== fold(r.name)))].join(", ");
+        return { ...r, kind, label: region ? `${kind} · ${region}` : kind };
+      });
     },
     async wiki(title) {
       const r = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title.replace(/ /g, "_")));
