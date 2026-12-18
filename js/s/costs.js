@@ -207,7 +207,7 @@
     el.innerHTML = `<div class="co">
       <div class="co-hero">
         <div><div class="co-total" data-testid="costs-total">${U.money(m.total)}</div><div class="s-muted">Trip total${m.estTotal > 0 ? ` · includes ${U.money(m.estTotal)} <span class="co-est">est.</span>` : ""}</div></div>
-        ${wait ? `<div class="co-pp" data-testid="costs-planned"><div class="co-ppn" data-testid="costs-each">${U.money(Math.round(m.total / wait.want))}</div><div class="s-muted">each · split across ${wait.want} planned (${wait.text} yet)</div></div>` : ""}
+        ${wait ? `<div class="co-pp" data-testid="costs-planned"><div class="co-ppn" data-testid="costs-each">${U.money(Math.round(m.total / wait.want))}</div><div class="s-muted">each · split across ${wait.want} travelers (${wait.text} yet)</div></div>` : ""}
         ${even ? "" : `<div class="co-pp"><div class="co-ppn" data-testid="costs-average">${U.money(avg)}</div><div class="s-muted">average per person · ${m.travelers} travelers</div></div>`}
       </div>
       ${m.estTotal > 0 ? `<p class="co-note"><span class="co-est">est.</span> = an estimate: hotels not chosen yet use a typical price for that city; sights without a price use the usual ticket price.</p>` : ""}

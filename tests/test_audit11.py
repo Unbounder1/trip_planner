@@ -187,7 +187,7 @@ def test_new_online_trip_has_no_placeholder_members(server, new_page):
     # Costs split by the planned group until friends join (not the whole total on the organizer)
     maya.evaluate("""() => { const p = App.store.active();
         App.store.addEvent(p.id, { title: 'Group dinner', kind: 'meal', date: p.stays[0].checkin, cost: { usd: 300, perPerson: false } }); }""")
-    expect(head.get_by_role("button", name=re.compile(r"Open costs"))).to_contain_text(re.compile(r"100\b.*each · 3 planned"))
+    expect(head.get_by_role("button", name=re.compile(r"Open costs"))).to_contain_text(re.compile(r"100\b.*each · 3 travelers"))
     code = _join_code(maya, u)
     s = sheet(maya)
     expect(s).not_to_contain_text("Not joined yet")

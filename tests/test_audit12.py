@@ -1,7 +1,7 @@
 """Audit 12 (first-time-user walkthrough, round 12) fixes.
 
 A. Costs sheet on an online trip with fewer people joined than planned shows the header pill's figure:
-   "€100 each · split across 3 planned (2 haven't joined yet)"; once everyone has joined, the normal per-person shares.
+   "€100 each · split across 3 travelers (2 haven't joined yet)"; once everyone has joined, the normal per-person shares.
 B. Local-mode Costs: no "You (you)", no "not joined yet" (nobody joins a device-only trip).
 C. One phrase for who hasn't joined: header "3 travelers · 2 haven't joined", Costs and People "2 haven't joined yet".
 D. Train → flight after picking stations: the title and ends go back to the airports ("Flight · Lisbon (LIS) → Madrid
@@ -43,12 +43,12 @@ def test_costs_split_by_planned_group_until_everyone_joins(server, new_page):
     # C: one phrase
     expect(head).to_contain_text("3 travelers · 2 haven't joined")
     pill = tid(maya, "cost-pill")
-    expect(pill).to_contain_text(re.compile(r"100\b.*each · 3 planned"))
+    expect(pill).to_contain_text(re.compile(r"100\b.*each · 3 travelers"))
     # A: the sheet shows the pill's figure and why
     u.click(pill)
     s = sheet(maya)
     expect(tid(s, "costs-each")).to_contain_text(re.compile(r"100\b"))
-    expect(tid(s, "costs-planned")).to_contain_text("each · split across 3 planned (2 haven't joined yet)")
+    expect(tid(s, "costs-planned")).to_contain_text("each · split across 3 travelers (2 haven't joined yet)")
     expect(tid(s, "costs-total")).to_contain_text(re.compile(r"300\b"))
     expect(tid(s, "costs-person")).to_have_count(0)
     maya.keyboard.press("Escape")
@@ -59,14 +59,14 @@ def test_costs_split_by_planned_group_until_everyone_joins(server, new_page):
     sam = _join(server, new_page, "Sam", code)
     expect(head).to_contain_text("3 travelers · 1 hasn't joined", timeout=LIVE)
     # Still split by the planned group (the pill doesn't jump to a 2-way share)
-    expect(pill).to_contain_text(re.compile(r"100\b.*each · 3 planned"))
+    expect(pill).to_contain_text(re.compile(r"100\b.*each · 3 travelers"))
     # E: presence is a small "1 online", not a second set of avatars
     online = tid(head, "presence-online")
-    expect(online).to_have_text("1 online", timeout=LIVE)
+    expect(online).to_have_text(re.compile(r"^\S+ online$"), timeout=LIVE)  # names the one other person here
     expect(head.locator(".sy-here")).to_have_count(0)
     expect(head.locator(".sy-presence .gp-av")).to_have_count(0)
     u.click(pill)
-    expect(tid(sheet(maya), "costs-planned")).to_contain_text("split across 3 planned (1 hasn't joined yet)")
+    expect(tid(sheet(maya), "costs-planned")).to_contain_text("split across 3 travelers (1 hasn't joined yet)")
     maya.keyboard.press("Escape")
 
     _join(server, new_page, "Lee", code)

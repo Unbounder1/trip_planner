@@ -82,6 +82,14 @@
     }
     return null;
   }
+  /** The place line under an item's title, without repeating the title ("Jerónimos Monastery, Lisbon, Portugal" under
+   *  "Jerónimos Monastery" → "Lisbon, Portugal"); empty when it would only repeat it. */
+  function placeLine(e) {
+    const loc = (e.location || "").trim(), t = (e.title || "").trim();
+    if (!loc || norm(loc) === norm(t)) return "";
+    if (t && norm(loc).startsWith(norm(t))) return loc.slice(t.length).replace(/^[\s,·–-]+/, "");
+    return loc;
+  }
   function costText(c, short) {
     if (!c || c.usd == null || isNaN(c.usd)) return "";
     if (c.label && !short) return c.label;
@@ -514,7 +522,7 @@
     const remAuthor = removing && G.member(plan, removing.authorId);
     const img = eventImage(plan, e);
     const badges = badgesHTML(plan, e);
-    const place = e.location && norm(e.location) !== norm(e.title) ? e.location : "";
+    const place = placeLine(e);
     // Today: every thing with a place gets a one-tap ➤ (the next one has the big Directions button)
     const go = today && !next && !dirNext ? directionsUrl(e, stay) : null;
     return `<div class="sp-item ${removing ? "gp-removing" : ""} ${next ? "is-next" : ""} k-${esc(e.kind)}" data-testid="item" data-id="${esc(e.id)}" data-act="open-item" tabindex="0">
@@ -549,7 +557,7 @@
     return `<div class="sp-ideas ${isOpen ? "open" : ""}" data-testid="ideas">
       <button class="sp-ideas-h" data-act="toggle-ideas" data-key="${esc(key)}" aria-expanded="${isOpen}">💡 Ideas <span>(${n})</span><small>${key === "none" ? "not tied to a stop" : "no day yet"}</small><span class="sp-chev">${isOpen ? "▾" : "▸"}</span></button>
       ${isOpen ? `<div class="sp-ideas-list">${ideas.map((e) => `<div class="sp-idea" data-testid="item" data-idea="1" data-id="${esc(e.id)}" data-act="open-item">
-          <span class="sp-ic">${U.eventIcon(e)}</span><span class="sp-idea-t"><b>${esc(e.title)}</b>${e.location && norm(e.location) !== norm(e.title) ? `<small>${esc(e.location)}</small>` : ""}</span>
+          <span class="sp-ic">${U.eventIcon(e)}</span><span class="sp-idea-t"><b>${esc(e.title)}</b>${placeLine(e) ? `<small>${esc(placeLine(e))}</small>` : ""}</span>
           <button class="s-btn sm" data-act="idea-move" data-id="${esc(e.id)}" data-testid="idea-move">Move to day…</button></div>`).join("")}
         ${sugs.map((s) => proposalHTML(plan, s, { open: s.type === "add_event" })).join("")}</div>` : ""}
     </div>`;
@@ -766,7 +774,12 @@
     if (!a || !b) return false;
     if (a === b) return true;
     const [s, l] = a.length <= b.length ? [a, b] : [b, a];
-    return l.startsWith(s) && s.length >= 0.8 * l.length;
+    if (l.startsWith(s) && s.length >= 0.8 * l.length) return true;
+    // Same words in another order, ignoring little words ("Belem Tower" ~ "Tower of Belém", "Museu Gulbenkian" ~ "Gulbenkian Museu")
+    const STOP = new Set(["of", "the", "de", "do", "da", "dos", "das", "del", "la", "le", "el", "di", "du", "des", "and", "&", "y", "e"]);
+    const words = (x) => new Set(x.split(" ").filter((w) => w && !STOP.has(w)));
+    const A = words(a), B = words(b);
+    return A.size >= 2 && A.size === B.size && [...A].every((w) => B.has(w));
   };
   /** Plain Enter adds free text, unless an option is what was typed (then use it: it has a place): any option with the
    *  same name, or the top guide pick / top place result when its name is a close match. */

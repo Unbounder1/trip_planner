@@ -84,6 +84,7 @@ GAZETTEER = {
     "sumo": ("Sumo practice (Arashio-beya)", 35.6896, 139.7864, "Japan", "attraction"),
     "hotpot": ("Hotpot restaurant", 35.69, 139.70, "Japan", "restaurant"),
     "louvre": ("Louvre Museum", 48.8606, 2.3376, "France", "museum"),
+    "belem tower": ("Tower of Belém", 38.6916, -9.2160, "Portugal", "attraction"),
 }
 
 

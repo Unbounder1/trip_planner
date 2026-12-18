@@ -280,7 +280,7 @@
     const wait = !ro && G.waiting(plan);
     if (wait) {                                       // friends haven't joined yet: split by the group you planned for
       const v = fmt(Math.round(m.total / wait.want));
-      return { html: `${v} <small class="s-pill-pp">each · ${wait.want} planned</small>`, aria: `${v} each, split across ${wait.want} planned travelers. Open costs` };
+      return { html: `${v} <small class="s-pill-pp">each · ${wait.want} travelers</small>`, aria: `${v} each, split across ${wait.want} travelers. Open costs` };
     }
     const mine = !ro && people.length > 1 && m.people?.find((r) => r.member.id === me);
     if (mine) {
