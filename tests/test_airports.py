@@ -217,3 +217,26 @@ def test_train_leg_finds_its_named_station_once(desktop):
     desktop.evaluate("() => App.places.resolveStations('plan_trn')")
     desktop.wait_for_timeout(300)
     assert len(calls) == n
+
+
+def test_city_pins_and_airport_pins_both_shown_and_linked(desktop):
+    """User choice 'show both': each stop keeps its city pin; every airport serving it gets its own pin labelled with
+    its code, joined to the city pin by a faint line."""
+    open_example(desktop)
+    stays = {s["name"]: s for s in plan_json(desktop)["stays"]}
+    src = desktop.evaluate("() => App.tripmap.sources()")
+    links = src["portlinks"]["features"]
+    pairs = {(f["properties"]["code"], f["properties"]["stay"]) for f in links}
+    for code, city in [("SZX", "Shenzhen"), ("HRB", "Harbin"), ("PVG", "Shanghai")]:
+        assert (code, stays[city]["id"]) in pairs, (code, city, pairs)
+    for f in links:
+        a, b = f["geometry"]["coordinates"]
+        st = next(s for s in stays.values() if s["id"] == f["properties"]["stay"])
+        assert km((a[1], a[0]), at(st)) < 0.01           # starts at the city pin
+        assert 0.5 < km((a[1], a[0]), (b[1], b[0])) < 120  # ends at that city's airport
+    # the airport pins carry their code
+    codes = {p["properties"]["code"] for p in src["ports"]["features"] if p["properties"]["kind"] == "airport"}
+    assert {"SZX", "HRB", "PVG"} <= codes, codes
+    # and the map actually has the layers
+    desktop.wait_for_function("() => App.tripmap.debug().ready", timeout=15000)
+    assert desktop.evaluate("() => App.tripmap.debug().layers") == ["portlinks", "ports-code"]
