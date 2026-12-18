@@ -101,10 +101,12 @@
     const q = [e?.title || e?.name, stay?.name].filter(Boolean).join(", ");
     return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : null;
   }
+  /** The one Directions button style on the Today card (next thing, the next thing with a place, tonight's hotel). */
+  const dirButton = (url, testid, what) => `<a class="s-btn primary sm sp-dir" data-act="link" href="${esc(url)}" target="_blank" rel="noopener" data-testid="${testid}"${what ? ` title="Directions to ${esc(what)}"` : ""}>➤ Directions</a>`;
   /** The next thing's one button: Directions, or "Add place" when it has no place yet. */
   function nextActHTML(plan, e, stay) {
     const url = directionsUrl(e, stay);
-    if (url) return `<a class="s-btn primary sm sp-dir" data-act="link" href="${esc(url)}" target="_blank" rel="noopener" data-testid="today-directions">Directions</a>`;
+    if (url) return dirButton(url, "today-directions", e.title || e.location);
     return App.readOnly?.(plan) ? "" : `<button class="s-btn sm sp-dir" data-act="add-place" data-id="${esc(e.id)}" data-testid="add-place">📍 Add place</button>`;
   }
   /** Where to book a chosen hotel: its own page, else a Booking.com search for the stop's dates and group. */
@@ -322,14 +324,16 @@
   }
   /** The stop you sleep at on night `iso` (none on the last day of the trip). */
   const tonightStay = (M, iso) => M.stays.find((s) => s.checkin && iso >= s.checkin && iso < s.checkout) || null;
-  /** What's next on day `t`: the first timed thing not over yet (on the real today), else the first "any time" one. */
+  /** What's next on day `t`: the first timed thing not over yet (on the real today), else the first "any time" one.
+   *  { next, go }: next is shown as NEXT even without a place (it offers "Add place", UX audit 12); go is then the
+   *  first thing after it that has a place, which gets the Directions button. */
   function nextUp(plan, t, real) {
     const evs = Q.eventsOn(plan, t).filter((e) => e.kind !== "note");
     const now = new Date().getHours() * 60 + new Date().getMinutes();
     const timed = evs.filter((e) => e.start).sort((a, b) => U.toMin(a.start) - U.toMin(b.start));
     const list = [...timed.filter((e) => !real || (U.toMin(e.end || e.start) ?? 0) >= now), ...evs.filter((e) => !e.start)];
-    // "Next" is where you go next: the first of them with a place (one tap to Directions); the rest stay listed.
-    return list.find((e) => directionsUrl(e)) || list[0] || null;
+    const next = list[0] || null;
+    return { next, go: next && !directionsUrl(next) ? list.find((e) => directionsUrl(e)) || null : null };
   }
   /** During the trip (or "Preview Day 1"): today's day itself sits at the top, marked Today: its things (with
    *  Directions on the next one), its add box and tonight's hotel. It is the real day, not a copy: the stop below
@@ -340,7 +344,7 @@
     const st = M.dayStay(t), g = st && M.byStay.get(st.id);
     const d = g?.days.find((x) => x.iso === t) || { iso: t, n: M.days.indexOf(t) + 1, rows: sortRows(M.dayRows[t] || []), today: t === M.tIso };
     const legs = M.stays.flatMap((s) => M.byStay.get(s.id).legs.filter((e) => e.date === t));
-    const next = nextUp(plan, t, !pv && t === U.today());
+    const { next, go } = nextUp(plan, t, !pv && t === U.today());
     const ts = tonightStay(M, t);
     const ro = App.readOnly?.(plan);
     const children = [];
@@ -348,7 +352,7 @@
     children.push({
       key: "day:" + t, wrap: `<div class="sp-day" data-testid="day" data-date="${t}"></div>`,
       children: [{ key: "h", html: dayHeadHTML(plan, { ...d, today: !pv && d.today }, M, { top: true }) },
-        { key: "items", html: dayItemsHTML(plan, d, M, { next, legs, stay: ts || st, today: true }) },
+        { key: "items", html: dayItemsHTML(plan, d, M, { next, go, legs, stay: ts || st, today: true }) },
         ...(ro ? [] : [{ key: "add", html: addHTML(t) }])],
     });
     if (ts) children.push({ key: "tonight", html: `<div class="sp-tonight" data-testid="tonight"><small class="sp-tonight-l">Tonight</small>${hotelRowHTML(plan, ts, { tonight: true })}</div>` });
@@ -399,7 +403,7 @@
     const x = short(a), y = short(b);
     return x && y && h.includes(x.toLowerCase()) && h.includes(y.toLowerCase()) ? "" : `${x} → ${y}`;
   }
-  function travelHTML(plan, e, M, { next = false, stay = null } = {}) {
+  function travelHTML(plan, e, M, { next = false, dirNext = false, stay = null } = {}) {
     const from = e.from?.name || "", to = e.to?.name || Q.stay(plan, e.stayId)?.name || "";
     const booked = e.status === "booked";
     const timeTxt = e.start ? U.fmtTimeRange(e.start, e.end) + (e.end ? ` · ${U.duration(e.start, e.end)}` : "") : "";
@@ -426,7 +430,7 @@
       </span>
         ${badges.length ? `<span class="sp-badges">${badges.join("")}</span>` : ""}
       </span>
-      <span class="sp-travel-links">${next ? nextActHTML(plan, e, stay) : ""}${bookState}${booked ? "" : links.map((l) => `<a class="sp-book" data-act="link" data-testid="travel-book" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.label || l.url)}">${esc(l.short)} ↗</a>`).join("")}</span>
+      <span class="sp-travel-links">${next ? nextActHTML(plan, e, stay) : dirNext ? dirButton(directionsUrl(e, stay), "today-directions", e.title) : ""}${bookState}${booked ? "" : links.map((l) => `<a class="sp-book" data-act="link" data-testid="travel-book" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.label || l.url)}">${esc(l.short)} ↗</a>`).join("")}</span>
     </div></div>${sugs.map((s) => proposalHTML(plan, s)).join("")}`;
   }
 
@@ -449,7 +453,7 @@
         ${booked ? `<span class="tb-chip green" data-testid="hotel-booked-state">Booked ✓</span>` : App.readOnly?.(plan) ? `<span class="tb-chip amber">Not booked</span>` : ""}</button>
       <span class="sp-hotel-acts">${toggle}
       ${booked ? "" : `<a class="sp-book" data-act="link" data-testid="hotel-book" href="${esc(hotelBookUrl(h, s, plan))}" target="_blank" rel="noopener" title="Book ${esc(h.name)}">Book ↗</a>`}
-      ${dir ? `<a class="sp-book" data-act="link" data-testid="tonight-directions" href="${esc(dir)}" target="_blank" rel="noopener" title="Directions to ${esc(h.name)}">➤ Directions</a>` : ""}</span></div>`;
+      ${dir ? dirButton(dir, "tonight-directions", h.name) : ""}</span></div>`;
   }
 
   function stopHeadHTML(plan, s, g, M, { noHotel = false } = {}) {
@@ -504,7 +508,7 @@
 
   /** 📍 only for an activity that is on the map; a neutral dot for one without a place (meals etc. keep theirs). */
   const itemIcon = (e) => (e.kind === "travel" || (e.kind && e.kind !== "activity") || e.lat != null ? U.eventIcon(e) : `<span class="sp-dot" aria-hidden="true">•</span>`);
-  function itemHTML(plan, e, M, { grouped = false, next = false, stay = null, today = false } = {}) {
+  function itemHTML(plan, e, M, { grouped = false, next = false, dirNext = false, stay = null, today = false } = {}) {
     const sugs = M.targets[e.id] || [];
     const removing = sugs.find((s) => s.type === "remove_event");
     const remAuthor = removing && G.member(plan, removing.authorId);
@@ -512,26 +516,26 @@
     const badges = badgesHTML(plan, e);
     const place = e.location && norm(e.location) !== norm(e.title) ? e.location : "";
     // Today: every thing with a place gets a one-tap ➤ (the next one has the big Directions button)
-    const go = today && !next ? directionsUrl(e, stay) : null;
+    const go = today && !next && !dirNext ? directionsUrl(e, stay) : null;
     return `<div class="sp-item ${removing ? "gp-removing" : ""} ${next ? "is-next" : ""} k-${esc(e.kind)}" data-testid="item" data-id="${esc(e.id)}" data-act="open-item" tabindex="0">
       <span class="sp-time">${e.start ? `${esc(U.fmtTime(e.start))}${e.end ? `<small>${esc(U.fmtTime(e.end))}</small>` : ""}` : grouped ? "" : `<span class="any">Any time</span>`}</span>
       <span class="sp-ic">${itemIcon(e)}</span>
       <span class="sp-body">${next ? `<small class="sp-next-l" data-testid="next-label">Next</small>` : ""}<b>${esc(e.title)}</b>${place ? `<small>${esc(place)}</small>` : ""}${badges.length ? `<span class="sp-badges">${badges.join("")}</span>` : ""}</span>
       ${remAuthor ? `<span class="sp-rem-av" title="${esc(remAuthor.name)} suggests removing this">${G.avatar(remAuthor, 20)}</span>` : ""}
       ${e.cost ? `<span class="sp-cost">${esc(costText(e.cost, true))}</span>` : ""}
-      ${img && !next && !go ? `<img class="sp-thumb" src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+      ${img && !next && !go && !dirNext ? `<img class="sp-thumb" src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
       ${go ? `<a class="sp-go" data-act="link" data-testid="item-go" href="${esc(go)}" target="_blank" rel="noopener" title="Directions to ${esc(e.title)}" aria-label="Directions to ${esc(e.title)}">➤</a>` : ""}
-      ${next ? nextActHTML(plan, e, stay) : ""}
+      ${next ? nextActHTML(plan, e, stay) : dirNext ? dirButton(directionsUrl(e, stay), "today-directions", e.title) : ""}
     </div>${sugs.map((s) => proposalHTML(plan, s)).join("")}`;
   }
 
   /** opts (today's day only): next = the next thing (gets Directions), legs = travel between stops that day. */
-  function dayItemsHTML(plan, d, M, { next = null, legs = [], stay = null, today = false } = {}) {
-    const legHTML = legs.map((e) => travelHTML(plan, e, M, { next: next?.id === e.id, stay })).join("");
+  function dayItemsHTML(plan, d, M, { next = null, go = null, legs = [], stay = null, today = false } = {}) {
+    const legHTML = legs.map((e) => travelHTML(plan, e, M, { next: next?.id === e.id, dirNext: go?.id === e.id, stay })).join("");
     if (!d.rows.length) return `<div class="sp-items">${legHTML || `<p class="sp-day-empty">Nothing planned yet.</p>`}</div>`;
     // Untimed activities come first (sortRows); when the day also has timed ones they sit under one small "Any time" label.
     const untimed = d.rows.filter((r) => !r.ev?.start).length, grouped = untimed > 0 && untimed < d.rows.length;
-    const row = (r) => (r.kind === "ghost" ? proposalHTML(plan, r.s, { open: true, inDay: true }) : itemHTML(plan, r.ev, M, { grouped: grouped && !r.ev?.start, next: !!next && next.id === r.ev.id, stay, today }));
+    const row = (r) => (r.kind === "ghost" ? proposalHTML(plan, r.s, { open: true, inDay: true }) : itemHTML(plan, r.ev, M, { grouped: grouped && !r.ev?.start, next: !!next && next.id === r.ev.id, dirNext: !!go && go.id === r.ev.id, stay, today }));
     return `<div class="sp-items">${legHTML}${grouped ? `<p class="sp-any-h" data-testid="any-time-label">Any time</p>${d.rows.slice(0, untimed).map(row).join("")}<div class="sp-any-end" aria-hidden="true"></div>${d.rows.slice(untimed).map(row).join("")}` : d.rows.map(row).join("")}</div>`;
   }
   const addHTML = (iso, d) => iso
@@ -775,6 +779,23 @@
       || ["guide", "geo"].map((t) => opts.find((o) => o.type === t)).find((o) => o && closeName(q, foldName(o.name)))
       || opts.find((o) => o.type === "guide" && q.length >= 4 && foldName(o.name).startsWith(q)) || null;
   }
+  /** Enter pressed before place results came (UX audit 12): when they arrive shortly after and one is what was typed
+   *  (the Enter-match rule: same name, or the top result's name is a close match), the item just added (or the
+   *  suggestion) gets that place: coordinates and address only, the title stays. Once; not an undo step of its own
+   *  (Undo of "Added …" removes the item with its place). */
+  function placeLater(planId, added, title, st) {
+    const q = foldName(title), t0 = Date.now(), sugId = added._sug?.id || null, evId = sugId ? null : added.id;
+    App.geo.search(title, { limit: 5, ...(st?.lat != null ? { near: [st.lng, st.lat], withinKm: NEAR_KM } : {}) }).then((r) => {
+      if (Date.now() - t0 > 10000 || !r?.length) return;
+      const m = r.find((p) => foldName(p.name) === q) || (closeName(q, foldName(r[0].name)) ? r[0] : null);
+      if (!m || m.lat == null) return;
+      const patch = (e) => { if (!e || e.lat != null || e.title !== title) return false; Object.assign(e, { location: m.label || m.name, lat: m.lat, lng: m.lng }); return true; };
+      const p = App.store.get(planId); if (!p) return;
+      const target = sugId ? p.suggestions?.find((x) => x.id === sugId && x.status === "open")?.data : p.events.find((x) => x.id === evId);
+      if (!target || target.lat != null || target.title !== title) return;
+      App.store.update(planId, (pl) => { patch(sugId ? pl.suggestions.find((x) => x.id === sugId)?.data : pl.events.find((x) => x.id === evId)); }, "set place", { undoable: false });
+    }).catch(() => {});
+  }
   function pickOpt(o) { if (dd.input) addFrom(dd.input, o); }
   function addFrom(input, o) {
     const plan = App.store.active(), iso = input.dataset.date || null;
@@ -802,7 +823,8 @@
         ev = { kind: f.kind, title: f.title, start: f.start, location: "" };
       }
       title = ev.title;
-      App.store.addEvent(plan.id, { ...ev, date: iso, stayId: st?.id || null, status: "planned" }, "add activity");
+      const added = App.store.addEvent(plan.id, { ...ev, date: iso, stayId: st?.id || null, status: "planned" }, "add activity");
+      if (!o && added && ev.title.length >= 3) placeLater(plan.id, added, ev.title, st);
     }
     input.value = "";
     // Place results still on their way belong to the text just added: drop them (no stale dropdown over the new item).
@@ -928,9 +950,11 @@
         // One tap: the ends move to airports/stations, an app-written title and the booking links follow (js/places.js)
         const ev = plan.events.find((x) => x.id === el.dataset.id), m = el.dataset.mode;
         if (!ev || ev.mode === m) break;
-        App.store.updateEvent(plan.id, ev.id, { mode: m }, "change mode");
+        // A train booking isn't a flight booking: a booked leg goes back to "Booked?" (same change, so Undo restores both).
+        const wasBooked = ev.status === "booked";
+        App.store.updateEvent(plan.id, ev.id, { mode: m, ...(wasBooked ? { status: "planned" } : {}) }, "change mode");
         const now = App.store.active().events.find((x) => x.id === ev.id) || ev, ends = App.places.shortEnds?.(now) || "";
-        if (!G.suggestMode(plan.id)) App.undoToast(`${NOW_A[m] || MODE_WORD[m]}${ends ? ` · ${ends}` : ""}`);
+        if (!G.suggestMode(plan.id)) App.undoToast(`${NOW_A[m] || MODE_WORD[m]}${ends ? ` · ${ends}` : ""}${wasBooked ? " · not booked yet" : ""}`);
         App.emit("select:item", { id: ev.id, source: "plan" });
         break;
       }

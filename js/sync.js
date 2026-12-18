@@ -1015,7 +1015,9 @@
     el.hidden = false;
     const label = `${listNames(here.map((m) => m.name))} ${here.length === 1 ? "is" : "are"} here`;
     el.title = label; el.setAttribute("aria-label", label); el.setAttribute("role", "button"); el.tabIndex = 0;
-    el.innerHTML = here.slice(0, 3).map((m) => `<span class="sy-here" title="${esc(m.name)} is here">${G().avatar(m, 28, { ring: true })}<i></i></span>`).join("") + (here.length > 3 ? `<span class="sy-more">+${here.length - 3}</span>` : "");
+    // Simple UI: the Invite button already shows everyone's avatars, so presence is just "● 2 online" (UX audit 12).
+    if (simple()) el.innerHTML = `<span class="sy-online" data-testid="presence-online"><i aria-hidden="true"></i>${here.length} online</span>`;
+    else el.innerHTML = here.slice(0, 3).map((m) => `<span class="sy-here" title="${esc(m.name)} is here">${G().avatar(m, 28, { ring: true })}<i></i></span>`).join("") + (here.length > 3 ? `<span class="sy-more">+${here.length - 3}</span>` : "");
     el.onclick = el.onkeydown = (e) => { if (e.type === "keydown" && e.key !== "Enter") return; if (simple()) App.sheets.open("people"); else App.router.go("group", "people"); };
   }
   App.on("plan:switched", () => { flash = null; paintPresence(); paintStatus(); });

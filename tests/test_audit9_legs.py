@@ -257,11 +257,14 @@ def test_phone_today_next_has_a_place_and_directions_is_one_tap(mobile):
     mobile.evaluate("""() => { const p = App.store.active(), d = '2027-04-01', st = p.stays[0].id;
         App.store.addEvent(p.id, { kind: 'activity', title: 'Louvre Museum', location: 'Louvre Museum', lat: 48.8606, lng: 2.3376, date: d, stayId: st });
         App.store.addEvent(p.id, { kind: 'activity', title: 'Eiffel Tower', location: 'Eiffel Tower', lat: 48.8584, lng: 2.2945, date: d, stayId: st }); }""")
+    # Audit 12: Next is the next thing in time even without a place ("Add place"); Directions goes on the next one
+    # that has a place
     nxt = today.locator(".sp-item.is-next")
     expect(nxt).to_have_count(1)
-    expect(nxt).to_contain_text("Louvre Museum")
-    expect(tid(mobile, "item").filter(has_text="Fado dinner")).to_have_count(1)  # still listed
-    d = nxt.get_by_test_id("today-directions")
+    expect(nxt).to_contain_text("Fado dinner")
+    expect(nxt.get_by_test_id("add-place")).to_be_visible()
+    expect(tid(mobile, "item").filter(has_text="Fado dinner")).to_have_count(1)  # listed once
+    d = today.get_by_test_id("item").filter(has_text="Louvre Museum").get_by_test_id("today-directions")
     expect(d).to_be_visible()
     assert "48.8606" in d.get_attribute("href")
     # Every other thing with a place: ➤ in one tap

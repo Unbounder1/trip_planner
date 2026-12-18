@@ -104,7 +104,9 @@
         if (pt.kind === "airport" && pt.picked) return; // the user chose this airport in the leg's From/To search
         // Our own airport name is not the user's words: then the title says which airport; else the name they typed first.
         const named = pt.kind === "airport" ? [...codesIn(i ? hB : hA), ...codesIn(pt.name)] : [...codesIn(pt.name), ...codesIn(i ? hB : hA)];
-        const city = cityOf(pt);
+        // The city it is in: a station/place picked or typed for a train may carry no city of its own; then the stop
+        // it sits at (UX audit 12: "Flight · Gare do Oriente (LIS) → …" read the station as the city).
+        const city = pt.city && has(pt.city) ? pt.city : (pt.kind !== "airport" && anchorNear(p, pt)) || cityOf(pt);
         const ap = named.length ? App.geo.airport(named[0]) : pt.kind === "airport" ? null : App.geo.airport(city);
         if (!ap || (pt.kind === "airport" && pt.code === ap.code)) return;
         e[k] = airportPoint(ap, has(city) ? city : null, pt.kind === "station" ? pt : pt.kind === "airport" ? pt.prev : null);

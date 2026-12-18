@@ -190,25 +190,29 @@
     const avg = Math.round(m.average);
     // No repeated numbers (UX audit 10): the average only when shares differ (an even split shows the same amount on
     // every row, and a solo trip's share is the total); the category breakdown only with 2+ categories.
-    const even = solo || m.people.every((r) => Math.abs(r.total - m.people[0].total) < 0.5);
+    // Online, before everyone planned has joined (UX audit 12): the header pill splits by the planned group, so the
+    // sheet shows that same figure ("€260 each · split across 3 planned (2 haven't joined yet)") instead of shares.
+    const wait = App.readOnly(plan) ? null : G_.waiting(plan);
+    const even = wait || solo || m.people.every((r) => Math.abs(r.total - m.people[0].total) < 0.5);
     const nCats = CATS.filter((c) => m.byCat[c.id].total > 0).length;
     const people = m.people.slice().sort((a, b) => (a.member.id === me ? -1 : b.member.id === me ? 1 : b.total - a.total)).map((r) => {
       const reason = reasonFor(r);
-      return `<li class="co-person" data-testid="costs-person" data-member="${esc(r.member.id)}">${G_.avatar(r.member, 32)}<span class="co-pn"><b>${esc(G_.displayName(r.member))}${r.member.id === me && !solo ? ` <small class="s-muted">(you)</small>` : ""}</b>${reason ? `<small>${esc(reason)}</small>` : ""}</span><b class="co-amt">${U.money(r.total)}</b></li>`;
+      return `<li class="co-person" data-testid="costs-person" data-member="${esc(r.member.id)}">${G_.avatar(r.member, 32)}<span class="co-pn"><b>${esc(G_.displayName(r.member))}${r.member.id === me && !solo && G_.youTag(r.member) ? ` <small class="s-muted">(you)</small>` : ""}</b>${reason ? `<small>${esc(reason)}</small>` : ""}</span><b class="co-amt">${U.money(r.total)}</b></li>`;
     }).join("");
     const st = settle(plan, m);
     const nm = (id) => (id === me ? "You" : esc(firstName(G_.member(plan, id))));
-    const opts = (cur) => `<option value="">Not paid yet</option>${G_.members(plan).map((x) => `<option value="${esc(x.id)}" ${cur === x.id ? "selected" : ""}>${esc(x.name)}${x.id === me ? " (you)" : ""}</option>`).join("")}`;
+    const opts = (cur) => `<option value="">Not paid yet</option>${G_.members(plan).map((x) => `<option value="${esc(x.id)}" ${cur === x.id ? "selected" : ""}>${esc(x.name)}${x.id === me ? G_.youTag(x) : ""}</option>`).join("")}`;
     const paidRows = m.lines.filter((l) => !l.est).map((l) => `<li class="co-paid-row"><span class="co-pl">${esc(l.label)}<small>${l.date ? esc(U.fmtDate(l.date)) + " · " : ""}${U.money(l.total)}</small></span><select data-paid="${esc(l.key)}" aria-label="Who paid for ${esc(l.label)}">${opts(l.paidBy)}</select></li>`).join("");
 
     el.innerHTML = `<div class="co">
       <div class="co-hero">
         <div><div class="co-total" data-testid="costs-total">${U.money(m.total)}</div><div class="s-muted">Trip total${m.estTotal > 0 ? ` · includes ${U.money(m.estTotal)} <span class="co-est">est.</span>` : ""}</div></div>
+        ${wait ? `<div class="co-pp" data-testid="costs-planned"><div class="co-ppn" data-testid="costs-each">${U.money(Math.round(m.total / wait.want))}</div><div class="s-muted">each · split across ${wait.want} planned (${wait.text} yet)</div></div>` : ""}
         ${even ? "" : `<div class="co-pp"><div class="co-ppn" data-testid="costs-average">${U.money(avg)}</div><div class="s-muted">average per person · ${m.travelers} travelers</div></div>`}
       </div>
       ${m.estTotal > 0 ? `<p class="co-note"><span class="co-est">est.</span> = an estimate: hotels not chosen yet use a typical price for that city; sights without a price use the usual ticket price.</p>` : ""}
       ${m.missingHotels.length ? `<p class="co-note">No hotel price yet for ${esc(m.missingHotels.map((s) => s.name).join(", "))}.</p>` : ""}
-      ${solo ? "" : `<h3 class="sg-h">Each person</h3><ul class="co-people">${people}</ul>`}
+      ${solo || wait ? "" : `<h3 class="sg-h">Each person</h3><ul class="co-people">${people}</ul>`}
       ${nCats > 1 ? `<h3 class="sg-h">Where it goes</h3><ul class="co-cats" data-testid="costs-cats">${cats}</ul>` : ""}
       ${solo ? "" : `<section class="co-paid ${ui.paidOpen ? "open" : ""}">
         <button type="button" class="s-btn co-paid-btn" data-testid="settle-toggle" aria-expanded="${!!ui.paidOpen}" aria-controls="co-paid-body"><span>Who paid? · Settle up</span>${st.transfers.length ? ` <span class="sg-n">${st.transfers.length}</span>` : ""}<span class="co-chev" aria-hidden="true">▾</span></button>

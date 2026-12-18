@@ -50,8 +50,18 @@
   G.initials = (name) => (name || "?").trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   /** An auto-made seat from "How many people?" ("Traveler 2") that nobody has joined or named yet. */
   G.unjoined = (m) => !!m && !m.userId && !m.viewer && /^Traveler \d+$/i.test((m.name || "").trim()) && (m.placeholder === true || G.online());
-  /** Name as shown in lists: "Traveler 2 · not joined yet" for an empty seat, else the name. */
-  G.displayName = (m) => (!m ? "Someone" : G.unjoined(m) ? `${m.name} · not joined yet` : m.name);
+  /** Name as shown in lists: online, "Traveler 2 · not joined yet" for an empty seat, else the name. Local mode has
+   *  no joining (UX audit 12), so a seat there is just "Traveler 2". */
+  G.displayName = (m) => (!m ? "Someone" : G.unjoined(m) && G.online() ? `${m.name} · not joined yet` : m.name);
+  /** " (you)" after a name, unless the name already says it (a local trip's first member is called "You"). */
+  G.youTag = (m) => (/^you$/i.test((m?.name || "").trim()) ? "" : " (you)");
+  /** Online trip planned for more people than have joined (plan.expectedPeople): { want, have, missing, text }, with
+   *  text = "2 haven't joined" / "1 hasn't joined" (the one phrase used by the header, Costs and People); else null. */
+  G.waiting = (plan) => {
+    const want = +plan?.expectedPeople || 0, have = G.members(plan).length, missing = want - have;
+    if (!plan || !G.online() || App.sync?.anon || missing <= 0 || App.sync?.role?.(plan.id) === "viewer") return null;
+    return { want, have, missing, text: `${missing} ${missing === 1 ? "hasn't" : "haven't"} joined` };
+  };
   /** Avatar chip HTML. size: px. opts.ring adds a white ring (for stacks). Empty seats get a neutral person icon. */
   G.avatar = (m, size = 24, opts = {}) => {
     if (G.unjoined(m)) return `<span class="gp-av pending ${opts.ring ? "ring" : ""}" style="width:${size}px;height:${size}px" title="${esc(G.displayName(m))}"><svg viewBox="0 0 24 24" width="${Math.round(size * 0.62)}" height="${Math.round(size * 0.62)}" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg></span>`;

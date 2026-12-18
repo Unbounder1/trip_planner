@@ -143,9 +143,9 @@
   /** Online, a new trip planned for more people than have joined (UX audit 11: one line instead of placeholder
    *  "Traveler 2 · not joined yet" rows): "2 travelers planned · 1 hasn't joined yet. Share the invite link." */
   function waitingLine(plan) {
-    const want = +plan.expectedPeople || 0, have = G().members(plan).length, n = want - have;
-    if (!online() || App.sync?.anon || n <= 0 || App.sync?.role?.(plan.id) === "viewer") return "";
-    return `<p class="s-muted pp-small" data-testid="people-waiting">${want} travelers planned · ${n === 1 ? "1 hasn't" : `${n} haven't`} joined yet. ${G().isOrganizer(plan) ? "Share the invite link above." : ""}</p>`;
+    const w = G().waiting(plan);
+    if (!w) return "";
+    return `<p class="s-muted pp-small" data-testid="people-waiting">${w.want} travelers · ${w.text} yet. ${G().isOrganizer(plan) ? "Share the invite link above." : ""}</p>`;
   }
 
   function render(el, args, plan) {

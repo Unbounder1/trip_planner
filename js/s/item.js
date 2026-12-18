@@ -274,7 +274,7 @@
     }
     // The store snaps the ends to airports/stations for the new mode and rewrites an app-written title and the
     // booking links (js/places.js); a title the user typed stays.
-    $$("[data-testid=item-mode]", el).forEach((b) => b.addEventListener("click", () => { if (b.dataset.mode !== e.mode) save({ mode: b.dataset.mode }, "change mode"); }));
+    $$("[data-testid=item-mode]", el).forEach((b) => b.addEventListener("click", () => { if (b.dataset.mode !== e.mode) save({ mode: b.dataset.mode, ...(e.status === "booked" ? { status: "planned" } : {}) }, "change mode"); }));
     if (travel) wireEnds();
     function wireEnds() {
       const picked = {};

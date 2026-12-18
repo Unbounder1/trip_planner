@@ -183,16 +183,16 @@ def test_new_online_trip_has_no_placeholder_members(server, new_page):
     assert [m["name"] for m in p["members"]] == ["Maya"], p["members"]
     assert maya.evaluate("() => App.roomsFor(App.store.active())") == 2     # rooms still follow the planned group
     head = tid(maya, "trip-head")
-    expect(head).to_contain_text("3 travelers · 1 joined")
+    expect(head).to_contain_text("3 travelers · 2 haven't joined")
     # Costs split by the planned group until friends join (not the whole total on the organizer)
     maya.evaluate("""() => { const p = App.store.active();
         App.store.addEvent(p.id, { title: 'Group dinner', kind: 'meal', date: p.stays[0].checkin, cost: { usd: 300, perPerson: false } }); }""")
-    expect(head.get_by_role("button", name=re.compile(r"Open costs"))).to_contain_text(re.compile(r"100\b.*per person · 3 planned"))
+    expect(head.get_by_role("button", name=re.compile(r"Open costs"))).to_contain_text(re.compile(r"100\b.*each · 3 planned"))
     code = _join_code(maya, u)
     s = sheet(maya)
     expect(s).not_to_contain_text("Not joined yet")
     expect(s).not_to_contain_text("Traveler 2")
-    expect(tid(s, "people-waiting")).to_have_text(re.compile(r"3 travelers planned · 2 haven't joined yet"))
+    expect(tid(s, "people-waiting")).to_have_text(re.compile(r"3 travelers · 2 haven't joined yet"))
     maya.keyboard.press("Escape")
     # Join by code still works without seats to take
     sam = _person(server, new_page, "Sam")
@@ -201,7 +201,7 @@ def test_new_online_trip_has_no_placeholder_members(server, new_page):
     sam.keyboard.press("Enter")
     expect(tid(sam, "trip")).to_be_visible(timeout=10000)
     expect(sam.get_by_test_id("toast").filter(has_text="You joined")).to_contain_text("as Sam")
-    expect(tid(maya, "trip-head")).to_contain_text("3 travelers · 2 joined", timeout=LIVE)
+    expect(tid(maya, "trip-head")).to_contain_text("3 travelers · 1 hasn't joined", timeout=LIVE)
     u.click(tid(maya, "invite-btn"))
     expect(tid(sheet(maya), "people-waiting")).to_have_text(re.compile(r"1 hasn't joined yet"), timeout=LIVE)
     names = sorted(m["name"] for m in plan_json(maya)["members"])
