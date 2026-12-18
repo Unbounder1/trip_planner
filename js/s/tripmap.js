@@ -5,6 +5,8 @@
  * A calm MapLibre map (OpenFreeMap "liberty" style, English labels). No filters, no panels. It shows:
  *   - stop pins (numbered, stop color, photo tooltip on hover)          HTML markers
  *   - routes between stops: train solid, flight dashed arc, car/bus dotted   "routes" source
+ *     (legs run between airports / stations when the leg has them, js/places.js; stop pins stay at the stop)
+ *   - those airports ✈ and stations 🚉 as small badges, name on hover   "ports" source
  *   - activities: the selected day's in time order as numbered pins; others faint   "acts" source
  *   - the selected day's path (hotel → 1 → 2 …) as a thin line            "daypath" source
  *   - chosen hotels as star pins                                          "hotels" source
@@ -81,6 +83,17 @@
       return { type: "Feature", properties: { id: e.id, mode }, geometry: { type: "LineString", coordinates: mode === "flight" ? arc(a, b) : [a, b] } };
     }));
   }
+  /** Airports and stations at the legs' ends (one badge per place). */
+  function portsData() {
+    if (!plan) return fc([]);
+    const seen = new Map();
+    Q.intercity(plan).forEach((e) => [e.from, e.to].forEach((p) => {
+      if (!has(p) || (p.kind !== "airport" && p.kind !== "station")) return;
+      const k = `${(+p.lat).toFixed(3)},${(+p.lng).toFixed(3)}`;
+      if (!seen.has(k)) seen.set(k, pt([p.lng, p.lat], { id: e.id, kind: p.kind, name: p.name, code: p.code || "" }));
+    }));
+    return fc([...seen.values()]);
+  }
   function actsData() {
     if (!plan) return fc([]);
     const order = {};
@@ -140,6 +153,18 @@
     return [g.getImageData(0, 0, W * pr, H * pr), { pixelRatio: pr, stretchX: [[(r + 1) * pr, (W - r - 1) * pr]], stretchY: [[(r - 2) * pr, (H - r + 2) * pr]], content: [8 * pr, 3 * pr, (W - 8) * pr, (H - 3) * pr] }];
   }
 
+  /** A small round badge with an emoji (airport / station). */
+  function badgeImage(glyph, size = 22) {
+    const pr = 2, c = document.createElement("canvas"); c.width = c.height = size * pr;
+    const g = c.getContext("2d"); g.scale(pr, pr);
+    g.shadowColor = "rgba(0,0,0,.3)"; g.shadowBlur = 2; g.shadowOffsetY = 1;
+    g.beginPath(); g.arc(size / 2, size / 2, size / 2 - 1.5, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill();
+    g.shadowColor = "transparent"; g.lineWidth = 1.2; g.strokeStyle = "#5f6368"; g.stroke();
+    g.font = `${Math.round(size * 0.55)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+    g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#202124"; g.fillText(glyph, size / 2, size / 2 + 1);
+    return [g.getImageData(0, 0, size * pr, size * pr), { pixelRatio: pr }];
+  }
+
   function createMap() {
     mapEl = U.h(`<div class="tm-map"></div>`);
     host.appendChild(mapEl);
@@ -177,7 +202,9 @@
   function onLoad() {
     englishLabels();
     map.addImage("tm-star", ...starImage());
-    ["routes", "acts", "daypath", "hotels"].forEach((id) => map.addSource(id, { type: "geojson", data: fc([]) }));
+    map.addImage("tm-airport", ...badgeImage("✈"));
+    map.addImage("tm-station", ...badgeImage("🚉"));
+    ["routes", "ports", "acts", "daypath", "hotels"].forEach((id) => map.addSource(id, { type: "geojson", data: fc([]) }));
     // Routes
     map.addLayer({ id: "route-casing", type: "line", source: "routes", filter: ["==", ["get", "mode"], "train"], layout: { "line-cap": "round" }, paint: { "line-color": "#fff", "line-width": 7, "line-opacity": 0.9 } });
     [["train", "#1a73e8", null, 3.5], ["flight", "#5f6368", [2, 2], 2.5], ["car", "#5f6368", [0.2, 2], 3.5]].forEach(([mode, color, dash, w]) => {
@@ -185,6 +212,14 @@
       if (dash) paint["line-dasharray"] = dash;
       map.addLayer({ id: "route-" + mode, type: "line", source: "routes", filter: ["==", ["get", "mode"], mode], layout: { "line-cap": "round", "line-join": "round" }, paint });
     });
+    // Airports / stations at the legs' ends
+    map.addLayer({ id: "ports", type: "symbol", source: "ports", minzoom: 3.5, layout: {
+      "icon-image": ["case", ["==", ["get", "kind"], "airport"], "tm-airport", "tm-station"], "icon-allow-overlap": true,
+      "icon-size": ["interpolate", ["linear"], ["zoom"], 4, 0.75, 10, 1],
+    } });
+    map.addLayer({ id: "ports-label", type: "symbol", source: "ports", minzoom: 10, layout: {
+      "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-offset": [0, 1.2], "text-anchor": "top", "text-optional": true, "text-max-width": 10,
+    }, paint: { "text-color": "#3c4043", "text-halo-color": "#fff", "text-halo-width": 1.8 } });
     // Day path
     map.addLayer({ id: "daypath", type: "line", source: "daypath", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ["get", "color"], "line-width": 3, "line-opacity": 0.55, "line-dasharray": [1, 1.6] } });
     // Activities
@@ -249,6 +284,13 @@
       tip.setLngLat(f.geometry.coordinates).setHTML(`<div class="tm-tipc">${img ? `<img src="${esc(img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<b>${esc(ev.title)}</b><span>${esc([ev.date ? U.fmtDay(ev.date) : "Idea", ev.start ? U.fmtTime(ev.start) : ""].filter(Boolean).join(" · "))}</span></div>`).addTo(map);
     });
     map.on("mouseleave", "acts", () => { pointer(false); tip.remove(); });
+    map.on("mousemove", "ports", (e) => {
+      pointer(true);
+      const p = e.features[0].properties;
+      tip.setLngLat(e.features[0].geometry.coordinates).setHTML(`<div class="tm-tipc"><b>${esc(p.name)}</b><span>${p.kind === "airport" ? "Airport" : "Station"}</span></div>`).addTo(map);
+    });
+    map.on("mouseleave", "ports", () => { pointer(false); tip.remove(); });
+    map.on("click", "ports", (e) => { tip.remove(); App.emit("select:item", { id: e.features[0].properties.id }); });
     map.on("click", "acts", (e) => { const id = e.features[0].properties.id; tip.remove(); setHover(id); App.emit("select:item", { id }); });
     map.on("mousemove", "hotels", (e) => {
       pointer(true);
@@ -359,7 +401,7 @@
   // ───────────── updates ─────────────
   function push() {
     if (!ready || !map) return;
-    const d = { routes: routesData(), acts: actsData(), daypath: dayPathData(), hotels: hotelsData() };
+    const d = { routes: routesData(), ports: portsData(), acts: actsData(), daypath: dayPathData(), hotels: hotelsData() };
     Object.entries(d).forEach(([k, v]) => { map.getSource(k).setData(v); counts[k] = v.features.length; });
     buildStopMarkers();
     buildSugMarkers();
@@ -540,6 +582,8 @@
       const r = map.getCanvas().getBoundingClientRect();
       return map.queryRenderedFeatures({ layers: ["hopts-pill", "hopts-ch"] }).map((f) => { const p = map.project(f.geometry.coordinates); return { id: f.properties.id, x: r.left + p.x, y: r.top + p.y }; });
     },
+    /** For tests: the route lines and airport/station badges as GeoJSON. */
+    sources: () => ({ routes: routesData(), ports: portsData() }),
     /** For tests: what's on the map right now. */
     debug: () => ({ ready, day, autoView, hoverId, stops: stopMarkers.length, sugs: sugMarkers.length, zoom: map?.getZoom(), center: map?.getCenter(), moving: !!map?.isMoving?.(),
       dayPins: day ? dayItems(day).length : 0, ...counts,

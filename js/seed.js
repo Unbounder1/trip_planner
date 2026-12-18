@@ -7,13 +7,22 @@
 (function () {
   "use strict";
   const App = window.App, U = App.util;
-  const SEED_VERSION = 3; // bump to force-rebuild the sample plan in existing browsers
+  const SEED_VERSION = 4; // bump to force-rebuild the sample plan in existing browsers
+
+  // Stations the legs name (WGS84, OpenStreetMap). Flights use the bundled airport data (js/places.js).
+  const STN = {
+    chengduEast: { name: "Chengdu East Station", lat: 30.6296, lng: 104.1415 },
+    zjjWest: { name: "Zhangjiajie West Station", lat: 29.1714, lng: 110.458 },
+    gzSouth: { name: "Guangzhou South Station", lat: 22.9911, lng: 113.2647 },
+    westKowloon: { name: "West Kowloon Station", lat: 22.3043, lng: 114.1662 },
+    futian: { name: "Futian Station", lat: 22.5413, lng: 114.0512 },
+  };
 
   // The original plan, day by day. t: [start, end] only where the original plan gave times.
   // a: activity name from itinerary.js (for coordinates); other fields override.
   const PLAN = [
     { date: "2026-12-28", items: [
-      { leg: "2026-12-28", t: ["08:00", "11:58"], title: "Train G2445 · Chengdu East → Zhangjiajie West", cost: 62,
+      { leg: "2026-12-28", t: ["08:00", "11:58"], title: "Train G2445 · Chengdu East → Zhangjiajie West", cost: 62, from: STN.chengduEast, to: STN.zjjWest,
         notes: "3h 58m. About £46 (~$62) per person, ~$310 for the group.\nBackup trains: G2417 at 12:56 or G2447 at 14:10 (4h 39m).\nWhy not fly: Kiwi has no nonstop flights on this route; the cheapest option is an overnight self-transfer via Hangzhou (11–12 h, $881 for 5).\nCheck before booking: a later date-specific search did not show G2445 running on Dec 28 (it showed T2321 10:30 and T2447 14:10)." },
       { kind: "travel", mode: "bus", title: "Bus or taxi to Wulingyuan (~1 hr), check in mid-afternoon", stay: "wulingyuan" },
     ] },
@@ -33,7 +42,7 @@
       { a: "Tianmen Mountain", title: "Tianmen Mountain (Line C)", notes: "Use Line C. It's New Year's Eve and will be busy, so go up early." },
     ] },
     { date: "2027-01-01", items: [
-      { leg: "2027-01-01", title: "Train · Zhangjiajie West → Guangzhou", cost: 73,
+      { leg: "2027-01-01", title: "Train · Zhangjiajie West → Guangzhou", cost: 73, from: STN.zjjWest,
         notes: "About 5.5–6.5 hrs, roughly £55 (~$73) per person. 12 trains a day; the earliest leaves at 07:05. Arrivals are split across Guangzhou South, Guangzhou North and Guangzhou station: pick the one closest to your hotel." },
       { kind: "meal", title: "Evening dim sum", stay: "guangzhou" },
       { a: "Canton Tower" },
@@ -42,7 +51,7 @@
       { a: "Shamian Island" }, { a: "Chen Clan Ancestral Hall" }, { a: "Beijing Road" },
     ] },
     { date: "2027-01-03", items: [
-      { leg: "2027-01-03", title: "Train · Guangzhou South → West Kowloon", cost: 30,
+      { leg: "2027-01-03", title: "Train · Guangzhou South → West Kowloon", cost: 30, from: STN.gzSouth, to: STN.westKowloon,
         notes: "About 1 hr, ~£22 (~$30) per person. 53 trains a day. Last day of the New Year holiday: book as soon as tickets go on sale (about Dec 19)." },
       { a: "TST Promenade", title: "Tsim Sha Tsui promenade" },
       { a: "Temple Street Night Market", title: "Temple Street" },
@@ -54,14 +63,14 @@
       { a: "Ngong Ping 360 / Tian Tan Buddha", title: "Ngong Ping 360 and Tian Tan Buddha", notes: "The cable car's maintenance doesn't start until Jan 12." },
     ] },
     { date: "2027-01-06", items: [
-      { leg: "2027-01-06", title: "Train · West Kowloon → Shenzhen North or Futian", cost: 11,
+      { leg: "2027-01-06", title: "Train · West Kowloon → Shenzhen North or Futian", cost: 11, from: STN.westKowloon, to: STN.futian,
         notes: "14–19 mins, ~£8 (~$11) per person. 137 trains a day; Futian is the more central station." },
       { a: "OCT Loft" }, { a: "Huaqiangbei" },
       { a: "Dongmen Pedestrian St", title: "Dongmen (evening)" },
       { a: "Window of the World (alt)", title: "Window of the World (instead of Dongmen)", optional: true },
     ] },
     { date: "2027-01-07", items: [
-      { leg: "2027-01-07", title: "Flight · Shenzhen (SZX) → Harbin (HRB)", cost: 178, costMax: 286,
+      { leg: "2027-01-07", title: "Flight · Shenzhen (SZX) → Harbin (HRB)", cost: 178, costMax: 286, from: "SZX", to: "HRB",
         notes: "Fastest: 4h15m, $1,431 for 5, probably nonstop.\nCheapest: Spring Airlines 1-stop through Huai'an, 06:55 → 12:40, $891 for 5.\nPick: the nonstop if the budget allows (the cheap one means a very early start, and Spring Airlines charges for bags).\nThe train is not an option (37 hrs). Flying from Guangzhou instead isn't worth it: fastest $1,339, saves only ~$90." },
       { kind: "travel", mode: "car", title: "6-seater Didi to the center", stay: "harbin" },
       { a: "Central Street", title: "Evening walk on Central Street" },
@@ -75,7 +84,7 @@
       { a: "Songhua River ice", title: "Songhua River", notes: "It's a Saturday, so expect crowds and go early." },
     ] },
     { date: "2027-01-10", items: [
-      { leg: "2027-01-10", t: ["11:35", "14:45"], title: "Flight · Juneyao nonstop Harbin → Pudong (PVG)", cost: 166,
+      { leg: "2027-01-10", t: ["11:35", "14:45"], title: "Flight · Juneyao nonstop Harbin → Pudong (PVG)", cost: 166, from: "HRB", to: "PVG",
         notes: "$829 for 5. Other flights: Juneyao 18:50 ($829), China Eastern 17:05 ($927). The fastest train takes 12.5 hrs, so it isn't worth it." },
       { a: "The Bund", title: "Evening on the Bund" },
     ] },
@@ -112,7 +121,9 @@
           const id = `s_${day.date}_${i}`;
           if (it.leg) {
             const l = T.legs.find((x) => x.iso === it.leg);
-            const a = posOf(l.from), b = posOf(l.to);
+            // Legs start/end where you board: the named station or the airport (city stays the fallback).
+            const end = (o, city) => (typeof o === "string" ? App.places?.airportPoint?.(o, city) : o ? { ...o, kind: "station", city } : null) || city;
+            const a = end(it.from, posOf(l.from)), b = end(it.to, posOf(l.to));
             const trainLeg = (App.data.trains?.legs || []).find((x) => x.date === l.iso);
             const links = [];
             if (l.link) links.push({ label: l.mode === "flight" ? "Kiwi.com search" : "Trip.com route timetable", url: l.link });

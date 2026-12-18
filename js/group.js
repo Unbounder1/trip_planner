@@ -432,7 +432,7 @@
     v.events = v.events.filter((e) => e.stayId !== "shenzhen" || e.intercity);
     v.events = v.events.filter((e) => !(e.intercity && e.date === "2027-01-06"));
     const fl = v.events.find((e) => e.intercity && e.date === "2027-01-07");
-    if (fl) { fl.title = "Flight · Hong Kong (HKG) → Harbin (HRB)"; fl.from = { name: "Hong Kong (HKG)", lat: 22.308, lng: 113.9185 }; fl.lat = 22.308; fl.lng = 113.9185; fl.location = "Hong Kong (HKG)"; fl.notes = "Dana's idea: fly straight from HKG. Check prices: may be higher than SZX."; fl.cost = { usd: 240, perPerson: true }; }
+    if (fl) { fl.title = "Flight · Hong Kong (HKG) → Harbin (HRB)"; fl.from = App.places?.airportPoint?.("HKG", { name: hk?.name || "Hong Kong", lat: hk?.lat, lng: hk?.lng }) || { name: "Hong Kong (HKG)", lat: 22.3118, lng: 113.9149 }; fl.lat = fl.from.lat; fl.lng = fl.from.lng; fl.location = fl.from.name; fl.notes = "Dana's idea: fly straight from HKG. Check prices: may be higher than SZX."; fl.cost = { usd: 240, perPerson: true }; }
     v.events.push(App.model.normalizeEvent({ id: "dana_1", kind: "activity", title: "Lamma Island hike + seafood", date: "2027-01-06", stayId: "hongkong", location: "Lamma Island", lat: 22.2056, lng: 114.1273, notes: "Instead of Shenzhen: ferry from Central, Yung Shue Wan → Sok Kwu Wan walk.", createdBy: "m_dana", cost: { usd: 35, perPerson: true } }));
     v.activity = [{ id: "va0", at: "2026-12-16T15:00:00Z", actorId: "m_dana", text: `created this version from “${root.name}”`, icon: "🔀" }];
     return App.model.normalizePlan(v);

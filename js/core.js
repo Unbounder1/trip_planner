@@ -25,7 +25,8 @@
  *   endDate "YYYY-MM-DD"|null (multi-day; rarely used), stayId|null,
  *   location: string, lat|null, lng|null,
  *   mode: "train"|"flight"|"car"|"bus"|"ferry"|"walk"|"metro"|null,  // travel only
- *   from: {name, lat, lng}|null, to: {name, lat, lng}|null,           // travel only
+ *   from: {name, lat, lng}|null, to: {name, lat, lng}|null,           // travel only; intercity ends may also carry
+ *                                                // kind "airport"|"station", code, city {name, lat, lng} (js/places.js)
  *   intercity: bool,                             // travel between stays (drawn as a route on the map)
  *   cost: { usd: number, perPerson: bool, label?: string } | null,
  *   status: "idea"|"planned"|"booked",
@@ -191,8 +192,9 @@
     const before = JSON.stringify(plan);
     mutate(plan);
     App.model.normalizePlan(plan);
+    App.places?.fixPlan?.(plan); // flights start/end at airports (js/places.js)
     plan.updatedAt = new Date().toISOString();
-    if (reason !== "seed") plan.userEdited = true;
+    if (reason !== "seed" && reason !== "auto") plan.userEdited = true;
     if (undoable) { undoStack.push({ id, json: before, reason }); if (undoStack.length > 60) undoStack.shift(); redoStack.length = 0; }
     persist();
     if (!silent) App.emit("plan:changed", { plan, reason });
@@ -218,6 +220,7 @@
       currency: "USD", origin: null, stays: [], events: [], checklist: {}, budgetExtras: [], seed: null,
       createdAt: new Date().toISOString(), ...partial,
     });
+    App.places?.fixPlan?.(plan);
     plan.userEdited = true;
     db.plans[plan.id] = plan; db.order.unshift(plan.id); db.activeId = plan.id; persist();
     App.emit("plan:created", plan); App.emit("plan:switched", plan);
@@ -256,7 +259,7 @@
     const plan = parsed.plan || parsed;
     if (!plan || !Array.isArray(plan.stays) || !Array.isArray(plan.events)) throw new Error("This file isn't a Tripboard plan.");
     plan.id = U.uid("plan"); plan.seed = null; plan.userEdited = true;
-    db.plans[plan.id] = App.model.normalizePlan(plan); db.order.unshift(plan.id); db.activeId = plan.id; persist();
+    db.plans[plan.id] = App.model.normalizePlan(plan); App.places?.fixPlan?.(plan); db.order.unshift(plan.id); db.activeId = plan.id; persist();
     App.emit("plan:created", plan); App.emit("plan:switched", plan);
     return plan;
   };

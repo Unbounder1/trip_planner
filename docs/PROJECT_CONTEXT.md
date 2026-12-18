@@ -116,6 +116,11 @@ Only the `simple` product is on GitHub (clean snapshot). Other branches exist in
   (`build.py`, `fetch_place_images.py`), backups, user management, sign-up toggle.
 - Data pipeline: research JSON in `data/` (hotels per stop, trains, flights, activities, `data/guides/*` city guides +
   essentials) → `python3 build.py` → `data/bundle.js`.
+- **Airports/stations:** intercity legs run where you board, not city center to city center (stop pins stay at the
+  stop). `data/airports.js` (≈3,200 large/medium airports with scheduled service, from OurAirports, public domain;
+  rebuild with `python3 scripts/build_airports.py`) + `js/places.js`: flight ends snap to the airport named by an IATA
+  code ("(SZX)", "SZX → HRB") or else the nearest large airport, on every store update and once on load for old plans;
+  train ends that a leg names as a station ("Guangzhou South") are looked up online (Photon) and stored in the plan.
 
 ## 5. How quality was established
 

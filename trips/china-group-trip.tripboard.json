@@ -122,12 +122,24 @@
     "from": {
      "name": "Chengdu East Station",
      "lat": 30.6296,
-     "lng": 104.1415
+     "lng": 104.1415,
+     "kind": "station",
+     "city": {
+      "name": "Chengdu East Station",
+      "lat": 30.6296,
+      "lng": 104.1415
+     }
     },
     "to": {
-     "name": "Zhangjiajie · Wulingyuan",
-     "lat": 29.348,
-     "lng": 110.548
+     "name": "Zhangjiajie West Station",
+     "lat": 29.1714,
+     "lng": 110.458,
+     "kind": "station",
+     "city": {
+      "name": "Zhangjiajie · Wulingyuan",
+      "lat": 29.348,
+      "lng": 110.548
+     }
     },
     "intercity": true,
     "cost": {
@@ -426,14 +438,20 @@
     "end": null,
     "endDate": null,
     "stayId": "guangzhou",
-    "location": "Zhangjiajie City",
-    "lat": 29.117,
-    "lng": 110.479,
+    "location": "Zhangjiajie West Station",
+    "lat": 29.1714,
+    "lng": 110.458,
     "mode": "train",
     "from": {
-     "name": "Zhangjiajie City",
-     "lat": 29.117,
-     "lng": 110.479
+     "name": "Zhangjiajie West Station",
+     "lat": 29.1714,
+     "lng": 110.458,
+     "kind": "station",
+     "city": {
+      "name": "Zhangjiajie City",
+      "lat": 29.117,
+      "lng": 110.479
+     }
     },
     "to": {
      "name": "Guangzhou",
@@ -595,19 +613,31 @@
     "end": null,
     "endDate": null,
     "stayId": "hongkong",
-    "location": "Guangzhou",
-    "lat": 23.1291,
-    "lng": 113.29,
+    "location": "Guangzhou South Station",
+    "lat": 22.9911,
+    "lng": 113.2647,
     "mode": "train",
     "from": {
-     "name": "Guangzhou",
-     "lat": 23.1291,
-     "lng": 113.29
+     "name": "Guangzhou South Station",
+     "lat": 22.9911,
+     "lng": 113.2647,
+     "kind": "station",
+     "city": {
+      "name": "Guangzhou",
+      "lat": 23.1291,
+      "lng": 113.29
+     }
     },
     "to": {
-     "name": "Hong Kong",
-     "lat": 22.2988,
-     "lng": 114.1722
+     "name": "West Kowloon Station",
+     "lat": 22.3043,
+     "lng": 114.1662,
+     "kind": "station",
+     "city": {
+      "name": "Hong Kong",
+      "lat": 22.2988,
+      "lng": 114.1722
+     }
     },
     "intercity": true,
     "cost": {
@@ -790,19 +820,31 @@
     "end": null,
     "endDate": null,
     "stayId": "shenzhen",
-    "location": "Hong Kong",
-    "lat": 22.2988,
-    "lng": 114.1722,
+    "location": "West Kowloon Station",
+    "lat": 22.3043,
+    "lng": 114.1662,
     "mode": "train",
     "from": {
-     "name": "Hong Kong",
-     "lat": 22.2988,
-     "lng": 114.1722
+     "name": "West Kowloon Station",
+     "lat": 22.3043,
+     "lng": 114.1662,
+     "kind": "station",
+     "city": {
+      "name": "Hong Kong",
+      "lat": 22.2988,
+      "lng": 114.1722
+     }
     },
     "to": {
-     "name": "Shenzhen",
-     "lat": 22.5431,
-     "lng": 114.0579
+     "name": "Futian Station",
+     "lat": 22.5413,
+     "lng": 114.0512,
+     "kind": "station",
+     "city": {
+      "name": "Shenzhen",
+      "lat": 22.5431,
+      "lng": 114.0579
+     }
     },
     "intercity": true,
     "cost": {
@@ -933,19 +975,33 @@
     "end": null,
     "endDate": null,
     "stayId": "harbin",
-    "location": "Shenzhen",
-    "lat": 22.5431,
-    "lng": 114.0579,
+    "location": "Shenzhen Bao'an (SZX)",
+    "lat": 22.6395,
+    "lng": 113.8033,
     "mode": "flight",
     "from": {
-     "name": "Shenzhen",
-     "lat": 22.5431,
-     "lng": 114.0579
+     "name": "Shenzhen Bao'an (SZX)",
+     "code": "SZX",
+     "lat": 22.6395,
+     "lng": 113.8033,
+     "kind": "airport",
+     "city": {
+      "name": "Shenzhen",
+      "lat": 22.5431,
+      "lng": 114.0579
+     }
     },
     "to": {
-     "name": "Harbin",
-     "lat": 45.774,
-     "lng": 126.617
+     "name": "Harbin Taiping (HRB)",
+     "code": "HRB",
+     "lat": 45.6234,
+     "lng": 126.25,
+     "kind": "airport",
+     "city": {
+      "name": "Harbin",
+      "lat": 45.774,
+      "lng": 126.617
+     }
     },
     "intercity": true,
     "cost": {
@@ -1130,19 +1186,33 @@
     "end": "14:45",
     "endDate": null,
     "stayId": "shanghai",
-    "location": "Harbin",
-    "lat": 45.774,
-    "lng": 126.617,
+    "location": "Harbin Taiping (HRB)",
+    "lat": 45.6234,
+    "lng": 126.25,
     "mode": "flight",
     "from": {
-     "name": "Harbin",
-     "lat": 45.774,
-     "lng": 126.617
+     "name": "Harbin Taiping (HRB)",
+     "code": "HRB",
+     "lat": 45.6234,
+     "lng": 126.25,
+     "kind": "airport",
+     "city": {
+      "name": "Harbin",
+      "lat": 45.774,
+      "lng": 126.617
+     }
     },
     "to": {
-     "name": "Shanghai",
-     "lat": 31.235,
-     "lng": 121.48
+     "name": "Shanghai Pudong (PVG)",
+     "code": "PVG",
+     "lat": 31.1434,
+     "lng": 121.805,
+     "kind": "airport",
+     "city": {
+      "name": "Shanghai",
+      "lat": 31.235,
+      "lng": 121.48
+     }
     },
     "intercity": true,
     "cost": {

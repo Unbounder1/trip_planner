@@ -219,11 +219,16 @@
     }
     $$("[data-testid=item-mode]", el).forEach((b) => b.addEventListener("click", () => {
       const m = b.dataset.mode;
-      save({ mode: m, title: e.from?.name && e.to?.name ? `${MODE_WORD[m] || m} · ${e.from.name} → ${e.to.name}` : e.title }, "change mode");
+      // Airports/stations were found for the old mode: name the leg by its cities (the store re-snaps the ends).
+      const city = (x) => x?.city?.name || x?.name, live = P().events.find((x) => x.id === e.id) || e;
+      save({ mode: m, title: city(live.from) && city(live.to) ? `${MODE_WORD[m] || m} · ${city(live.from)} → ${city(live.to)}` : live.title }, "change mode");
     }));
     ["from", "to"].forEach((k) => q("item-" + k)?.addEventListener("change", (ev) => {
-      const v = ev.target.value.trim();
-      save({ [k]: v ? { ...(e[k] || {}), name: v } : null });
+      const v = ev.target.value.trim(), cur = e[k] || {};
+      if (v === (cur.name || "")) return;
+      // A typed name replaces a found airport/station: back at its city, so "PVG" or "Pudong (PVG)" can snap again.
+      const at = cur.kind && cur.city ? cur.city : cur;
+      save({ [k]: v ? { name: v, lat: at.lat ?? null, lng: at.lng ?? null, ...(cur.city ? { city: cur.city } : {}) } : null });
     }));
 
     const cost = q("item-cost");
