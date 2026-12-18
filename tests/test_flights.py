@@ -2,9 +2,12 @@
 
 Runs its own Tripboard servers whose SerpApi base URL (SERPAPI_URL) points at a fake Google Flights engine in this
 process (no real network): one with a key, one without. The example trip's SZX → HRB flight on Jan 7 is the leg.
+The airlines-on-the-route list (Wikipedia) is off (FLIGHT_ROUTES=0) except on the servers that point it at the fake
+Wikidata / Wikipedia in server/fake_wiki.py.
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import re
@@ -24,6 +27,10 @@ from playwright.sync_api import expect
 
 from conftest import ROOT, SERVER_SCRIPT, User, _free_port, open_example, plan_json, sheet, tid
 from test_server import signup
+
+_spec = importlib.util.spec_from_file_location("fake_wiki", ROOT / "server" / "fake_wiki.py")
+fake_wiki = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(fake_wiki)
 
 pytestmark = pytest.mark.server
 STATE = {"requests": []}
@@ -57,7 +64,7 @@ def _start(extra):
     port = _free_port()
     data = tempfile.mkdtemp(prefix="tb-flights-")
     env = {**os.environ, "PORT": str(port), "HOST": "127.0.0.1", "DATA_DIR": data, "ALLOW_SIGNUP": "1", "PUBLIC_URL": f"http://127.0.0.1:{port}",
-           "ADMIN_EMAILS": ADMIN_EMAIL, "XOTELO": "0", "HOTEL_LIVE_OSM": "0", "HOTEL_CONTENT": "0", "GUIDES": "0", **extra}
+           "ADMIN_EMAILS": ADMIN_EMAIL, "XOTELO": "0", "HOTEL_LIVE_OSM": "0", "HOTEL_CONTENT": "0", "GUIDES": "0", "FLIGHT_ROUTES": "0", **extra}
     for k in ("TRAVELPAYOUTS_TOKEN", "LITEAPI_KEY", "FLIGHT_PROVIDERS", "HOTEL_LIVE_PROVIDERS") + (() if "SERPAPI_KEY" in extra else ("SERPAPI_KEY",)):
         env.pop(k, None)
     log = open(os.path.join(data, "server.log"), "wb")
@@ -105,6 +112,29 @@ def flights_server(fake_serp):
 @pytest.fixture(scope="module")
 def keyless_server(fake_serp):
     base, *rest = _start({"OVERPASS_URL": fake_serp})
+    yield base
+    _stop(*rest)
+
+
+@pytest.fixture(scope="module")
+def fake_wiki_url():
+    fake = fake_wiki.FakeWiki.start()
+    yield fake
+    fake.stop()
+
+
+@pytest.fixture(scope="module")
+def routes_server(fake_serp, fake_wiki_url):
+    """No flight key; airline lists from the fake Wikipedia."""
+    base, *rest = _start({"OVERPASS_URL": fake_serp, "FLIGHT_ROUTES": "1", **fake_wiki_url.env()})
+    yield base
+    _stop(*rest)
+
+
+@pytest.fixture(scope="module")
+def routes_key_server(fake_serp, fake_wiki_url):
+    """A SerpApi key and the airline lists."""
+    base, *rest = _start({"SERPAPI_KEY": "fake-serp-key", "SERPAPI_URL": fake_serp, "OVERPASS_URL": fake_serp, "FLIGHT_ROUTES": "1", **fake_wiki_url.env()})
     yield base
     _stop(*rest)
 
@@ -197,6 +227,67 @@ def test_no_key_says_so_once(keyless_server, new_page):
     expect(tid(s, "flights-needs-key")).to_have_text("Live flight prices need a free SerpApi or Travelpayouts key (Admin → Server)", timeout=10000)
     expect(tid(s, "flight-option")).to_have_count(0)
     expect(s.locator(".si-links a").first).to_be_visible()  # the existing search links stay
+
+
+def test_no_key_lists_the_airlines_on_the_route(routes_server, new_page):
+    page = new_page("flights-routes")
+    example_online(page, routes_server, "Rae")
+    fid = leg_id(page, r"SZX.*HRB")
+    u = User(page)
+    with u.budget("see which airlines fly a leg (no key)", 1):
+        u.click(leg_card(page, fid))
+        s = sheet(page)
+        sec = tid(s, "leg-flights")
+        expect(tid(sec, "flights-routes-title")).to_have_text("Airlines flying SZX → HRB", timeout=15000)
+    rows = tid(sec, "flight-route")
+    expect(rows).to_have_count(7)
+    expect(rows.first).to_contain_text("China Southern Airlines")
+    expect(rows.first).to_contain_text("CZ")
+    check = tid(rows.first, "flight-route-check")
+    expect(check).to_have_text("Check prices ↗")
+    expect(check).to_have_attribute("href", "https://www.google.com/travel/flights?q=Flights%20from%20SZX%20to%20HRB%20on%202027-01-07%20on%20China%20Southern%20Airlines")
+    expect(check).to_have_attribute("target", "_blank")
+    expect(tid(rows.first, "flight-route-airline")).to_have_attribute("href", "https://www.csair.com/")
+    hainan = rows.filter(has_text="Hainan Airlines")
+    expect(hainan).to_contain_text("Seasonal")
+    expect(rows.filter(has_text="Tibet Airlines")).to_contain_text("Charter")
+    expect(rows.filter(has_text="Spring Airlines").locator(".fl-tag")).to_have_count(0)
+    links = tid(sec, "flights-search-links")
+    expect(links.locator("a")).to_have_text(["Trip.com ↗", "Kiwi.com ↗"])
+    src = tid(sec, "flights-routes-source")
+    expect(src).to_have_text("Routes: Wikipedia (CC BY-SA)")
+    expect(src.locator("a")).to_have_attribute("href", "https://en.wikipedia.org/wiki/Shenzhen_Bao%27an_International_Airport")
+    expect(tid(sec, "flights-key-hint")).to_have_text("A free SerpApi key adds live prices and times (Admin → Server)")
+    expect(tid(sec, "flights-needs-key")).to_have_count(0)
+    expect(tid(sec, "flight-option")).to_have_count(0)
+
+
+def test_no_airline_listed_says_so(routes_server, new_page):
+    page = new_page("flights-routes-none")
+    example_online(page, routes_server, "Ned")
+    # SETUP: ask the server about SZX → XYZ (an airport the fake Wikidata doesn't know) instead of HRB
+    page.route("**/api/flights?*", lambda route: route.continue_(url=route.request.url.replace("to=HRB", "to=XYZ")))
+    fid = leg_id(page, r"SZX.*HRB")
+    leg_card(page, fid).click()
+    sec = tid(sheet(page), "leg-flights")
+    expect(tid(sec, "flights-no-routes")).to_have_text("No direct flights listed on Wikipedia; connections may still exist", timeout=15000)
+    expect(tid(sec, "flights-search-links").locator("a")).to_have_text(["Google Flights ↗", "Trip.com ↗", "Kiwi.com ↗"])
+    expect(tid(sec, "flights-key-hint")).to_be_visible()
+
+
+def test_priced_flights_keep_airlines_collapsed(routes_key_server, new_page):
+    page = new_page("flights-routes-key")
+    example_online(page, routes_key_server, "Kai")
+    leg_card(page, leg_id(page, r"SZX.*HRB")).click()
+    sec = tid(sheet(page), "leg-flights")
+    expect(tid(sec, "flight-option")).to_have_count(2, timeout=15000)
+    more = tid(sec, "flights-routes-more")
+    expect(more.locator("summary")).to_have_text("All airlines on this route (7)")
+    expect(tid(more, "flight-route").first).to_be_hidden()
+    more.locator("summary").click()
+    expect(tid(more, "flight-route")).to_have_count(7)
+    expect(tid(more, "flight-route").first).to_be_visible()
+    expect(tid(sec, "flights-key-hint")).to_have_count(0)
 
 
 def test_local_mode_shows_links_only(desktop):

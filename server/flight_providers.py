@@ -6,6 +6,10 @@ Routes (wired by tripboard_server.py; signed-in users only, GET only):
                        perPerson: true, bookingUrl, provider, cheapest?, fastest?}],
             provider, providerName, cachedAt, cached, note, links: [{label, url}], from, to, date, adults, currency}
         No provider configured -> {flights: [], needsKey: true, env: [...], note, links}
+        Every answer (unless FLIGHT_ROUTES=0) also has the airlines that fly the route, from Wikipedia (no key):
+            routes: [{airline, iata?, seasonal, charter, listedAt: [IATA...], links: {googleFlights, airline?}}] | null,
+            routesSource: {name: "Wikipedia", url, license: "CC BY-SA 4.0"}, routesSources: [{airport, title, url}]
+        (server/flight_routes.py; routes is null with routesNote when the lookup failed or ran out of time).
     GET /api/flights/status[?clear=1]   admins: providers, cache stats, limits, recent errors (clear=1 empties the cache)
     Admins may add &provider=<id>&fresh=1 to /api/flights (the admin console's test lookup).
 
@@ -25,6 +29,8 @@ Answers are cached in DATA_DIR/flights.sqlite3 for FLIGHTS_TTL_HOURS (default 6)
 currency. Limits on uncached lookups: FLIGHTS_USER_LIMIT per user per hour (default 20; then 429) and
 FLIGHTS_GLOBAL_LIMIT for the whole server per hour (default 100; then an empty answer with a note). FLIGHTS_TIMEOUT
 (seconds per provider request, default 10). Keys are read at request time and never returned or logged.
+FLIGHT_ROUTES=0 turns the Wikipedia airline list off; FLIGHT_ROUTES_BUDGET (seconds a request waits for it, default 12),
+FLIGHT_ROUTES_USER_LIMIT (uncached airport lookups per user per hour, default 60), FLIGHT_ROUTES_TTL_DAYS (default 30).
 """
 import json
 import os
@@ -37,6 +43,8 @@ import urllib.parse
 import urllib.request
 from collections import deque
 from datetime import date, datetime, timedelta
+
+import flight_routes
 
 VERSION = "1"
 _svc = None
@@ -104,8 +112,9 @@ def parse_query(q, today=None):
     return FlightQuery(o, d, day.isoformat(), adults, cur)
 
 
-def google_flights_url(o, d, day):
-    return "https://www.google.com/travel/flights?q=" + urllib.parse.quote("Flights from %s to %s on %s" % (o, d, day))
+def google_flights_url(o, d, day, airline=None):
+    q = "Flights from %s to %s on %s" % (o, d, day) + (" on %s" % airline if airline else "")
+    return "https://www.google.com/travel/flights?q=" + urllib.parse.quote(q)
 
 
 def search_links(fq):
@@ -133,6 +142,31 @@ AIRLINES = {
     "AF": "Air France", "KL": "KLM", "TP": "TAP Air Portugal", "IB": "Iberia", "FR": "Ryanair", "U2": "easyJet", "VY": "Vueling",
     "AZ": "ITA Airways", "LX": "Swiss", "TK": "Turkish Airlines", "QF": "Qantas", "NZ": "Air New Zealand",
 }
+
+
+def _airline_key(name):
+    s = re.sub(r"[^a-z0-9]", "", (name or "").lower())
+    return re.sub(r"(airlines|airline|airways|aviation|lines|air)$", "", s) or s
+
+
+AIRLINE_ALIASES = {"XiamenAir": "MF", "China Southern Airlines": "CZ", "China Eastern Airlines": "MU", "Air China": "CA",
+                   "Hainan Airlines": "HU", "LJ Air": "LT", "Ruili Airlines": "DR", "Juneyao Airlines": "HO",
+                   "China United Airlines": "KN", "Okay Airways": "BK", "Chongqing Airlines": "OQ", "Urumqi Air": "UQ",
+                   "Air Guilin": "GT", "GX Airlines": "GX", "Hong Kong Express": "UO", "Colorful Guizhou Airlines": "GY",
+                   "Kunming Airlines": "KY", "Tibet Airlines": "TV", "Jiangxi Air": "RY", "Tianjin Airlines": "GS",
+                   "Suparna Airlines": "Y8", "Fuzhou Airlines": "FU", "Grand China Air": "CN", "Beijing Capital Airlines": "JD"}
+_AIRLINE_CODES = None
+
+
+def airline_code(name):
+    """Best-effort IATA code for an airline name from Wikipedia (None when unsure)."""
+    global _AIRLINE_CODES
+    if name in AIRLINE_ALIASES:
+        return AIRLINE_ALIASES[name]
+    if _AIRLINE_CODES is None:
+        _AIRLINE_CODES = {_airline_key(v): k for k, v in AIRLINES.items()}
+        _AIRLINE_CODES.update({_airline_key(k): v for k, v in AIRLINE_ALIASES.items()})
+    return _AIRLINE_CODES.get(_airline_key(name))
 
 
 # ───────────────────────────── HTTP ─────────────────────────────
@@ -340,6 +374,8 @@ class Cache:
         with self._conn() as c:
             c.execute("CREATE TABLE IF NOT EXISTS flight_cache (key TEXT PRIMARY KEY, provider TEXT, value TEXT NOT NULL, "
                       "created REAL NOT NULL, expires REAL NOT NULL)")
+            c.execute("CREATE TABLE IF NOT EXISTS route_cache (key TEXT PRIMARY KEY, value TEXT NOT NULL, "
+                      "created REAL NOT NULL, expires REAL NOT NULL)")
 
     def _conn(self):
         return sqlite3.connect(self.path, timeout=10)
@@ -383,10 +419,47 @@ class Cache:
             c = self._conn()
             try:
                 n = c.execute("DELETE FROM flight_cache").rowcount
+                c.execute("DELETE FROM route_cache")
                 c.commit()
             finally:
                 c.close()
         return n
+
+
+class RouteCache:
+    """Wikipedia airport data (flight_routes.py), in the same sqlite file as the flight answers: get(key) / put(key, value, ttl)."""
+
+    def __init__(self, cache):
+        self.c = cache
+
+    def get(self, key):
+        with self.c.lock:
+            c = self.c._conn()
+            try:
+                row = c.execute("SELECT value FROM route_cache WHERE key=? AND expires > ?", (key, time.time())).fetchone()
+            finally:
+                c.close()
+        return json.loads(row[0]) if row else None
+
+    def put(self, key, value, ttl):
+        with self.c.lock:
+            c = self.c._conn()
+            try:
+                now = time.time()
+                c.execute("INSERT OR REPLACE INTO route_cache (key, value, created, expires) VALUES (?,?,?,?)",
+                          (key, json.dumps(value, ensure_ascii=False), now, now + ttl))
+                c.execute("DELETE FROM route_cache WHERE expires < ?", (now - 86400,))
+                c.commit()
+            finally:
+                c.close()
+
+    def count(self):
+        with self.c.lock:
+            c = self.c._conn()
+            try:
+                return c.execute("SELECT count(*) FROM route_cache WHERE key LIKE 'airport:%' AND expires > ?", (time.time(),)).fetchone()[0]
+            finally:
+                c.close()
 
 
 class Window:
@@ -428,6 +501,8 @@ class FlightService:
         self.limits = Window()
         self.inflight = {}
         self.inflight_lock = threading.Lock()
+        self.route_cache = RouteCache(self.cache)
+        self.route_finder = flight_routes.RouteFinder(self.http, self.route_cache, self.log)
 
     @staticmethod
     def owns(path):
@@ -447,7 +522,8 @@ class FlightService:
         return {"providers": self.providers(), "order": self.order(), "cache": self.cache.stats(),
                 "ttlHours": self.ttl() / 3600, "lookupsLastHour": self.limits.count("*"),
                 "userLimit": _int_env("FLIGHTS_USER_LIMIT", 20), "globalLimit": _int_env("FLIGHTS_GLOBAL_LIMIT", 100),
-                "requests": self.http.count, "recentErrors": list(self.http.errors)[-10:]}
+                "requests": self.http.count, "recentErrors": list(self.http.errors)[-10:],
+                "routes": {"enabled": flight_routes.enabled(), "source": "Wikipedia", "airportsCached": self.route_cache.count()}}
 
     @staticmethod
     def ttl():
@@ -482,6 +558,74 @@ class FlightService:
         return True
 
     def lookup(self, fq, user_id, only=None, fresh=False):
+        routes = self._routes_async(fq, user_id)
+        out = self._lookup(fq, user_id, only, fresh)
+        if routes is not None:
+            out.update(routes())
+        return out
+
+    # ── airlines on the route (Wikipedia; no key) ──
+    def _routes_async(self, fq, user_id):
+        """Start the Wikipedia lookup next to the priced search; returns a function that waits (bounded) for it."""
+        if not flight_routes.enabled():
+            return None
+        box = {}
+
+        def run():
+            try:
+                box["ans"] = self.routes(fq, user_id)
+            except Exception as ex:  # network / parse trouble: the answer just has no airline list
+                msg = str(ex)[:160]
+                self.http.errors.append({"provider": "wikipedia", "error": msg, "at": iso(time.time())})
+                self.log.warning("flights: route lookup %s-%s failed: %s", fq.origin, fq.dest, msg)
+                box["err"] = msg
+
+        t = threading.Thread(target=run, name="flight-routes", daemon=True)
+        t.start()
+        started = time.time()
+
+        def wait():
+            try:
+                budget = float(_env("FLIGHT_ROUTES_BUDGET", "12"))
+            except ValueError:
+                budget = 12.0
+            t.join(max(0.0, budget - (time.time() - started)))
+            if "ans" in box:
+                return box["ans"]
+            return {"routes": None, "routesNote": "Airline list unavailable right now." if "err" in box else "Still looking up airlines; try again shortly."}
+
+        return wait
+
+    def routes(self, fq, user_id):
+        cached = all(self.route_cache.get("airport:" + c) is not None for c in (fq.origin, fq.dest))
+        if not cached:
+            lim = _int_env("FLIGHT_ROUTES_USER_LIMIT", 60)
+            if self.limits.count("r:%s" % user_id) >= lim:
+                return {"routes": None, "routesNote": "Too many airline lookups this hour. Try again later."}
+            self.limits.add("r:%s" % user_id)
+        r = self.route_finder.routes(fq.origin, fq.dest)
+        sites = {}
+        arts = [x["article"] for x in r["routes"] if x.get("article")]
+        if arts:
+            try:
+                sites = self.route_finder.websites(arts)
+            except Exception as ex:  # websites are a nicety
+                self.log.info("flights: airline websites failed: %s", ex)
+        out = []
+        for x in r["routes"]:
+            links = {"googleFlights": google_flights_url(fq.origin, fq.dest, fq.date, x["airline"])}
+            if sites.get(x.get("article")):
+                links["airline"] = sites[x["article"]]
+            item = {"airline": x["airline"], "seasonal": x["seasonal"], "charter": x["charter"], "listedAt": x["listedAt"], "links": links}
+            code = airline_code(x["airline"])
+            if code:
+                item["iata"] = code
+            if x.get("article"):
+                item["wiki"] = flight_routes.article_url(x["article"])
+            out.append(item)
+        return {"routes": out, "routesSource": r["source"], "routesSources": r["sources"]}
+
+    def _lookup(self, fq, user_id, only=None, fresh=False):
         base = {"from": fq.origin, "to": fq.dest, "date": fq.date, "adults": fq.adults, "currency": fq.currency, "links": search_links(fq)}
         order = [only] if only else self.order()
         active = [PROVIDERS[i] for i in order if i in PROVIDERS and PROVIDERS[i].configured()]

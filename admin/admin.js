@@ -969,6 +969,7 @@
       ["Cache", `${num(c.fresh)} fresh of ${num(c.entries)} searches · ${num(c.hits)} hits · kept ${d.ttlHours} h`],
       ["Searches this hour", `${num(d.lookupsLastHour)} of ${num(d.globalLimit)} (per user: ${num(d.userLimit)})`],
       ["Provider requests since start", num(d.requests)],
+      ["Airlines per route (Wikipedia, no key)", d.routes ? (d.routes.enabled ? `on · ${num(d.routes.airportsCached)} airports cached` : "off (FLIGHT_ROUTES=0)") : "–"],
       ["Recent errors", d.recentErrors.length ? d.recentErrors.slice(-3).map((e) => `${e.provider}: ${e.error}`).join(" · ") : "none"],
     ];
     $("#flight-stats").innerHTML = kv.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
@@ -992,6 +993,7 @@
       const hm = (s) => (s ? s.slice(11, 16) : "–");
       out.innerHTML = `<p data-testid="flight-test-summary"><b>${num(r.flights.length)} flights</b>${r.providerName ? ` from ${esc(r.providerName)}` : ""} · ${r.cached ? `cached ${esc(ago(r.cachedAt))}` : "fresh"} · ${num(Date.now() - t0)} ms</p>
         ${r.note ? `<p class="small muted">${esc(r.note)}</p>` : ""}
+        ${Array.isArray(r.routes) ? `<p class="small" data-testid="flight-test-routes">Airlines on this route (Wikipedia): ${r.routes.length ? r.routes.map((x) => esc(x.airline + (x.seasonal ? " (seasonal)" : ""))).join(", ") : "none listed"}</p>` : r.routesNote ? `<p class="small muted">${esc(r.routesNote)}</p>` : ""}
         ${(r.errors || []).length ? `<p class="small muted">${r.errors.map((x) => `${esc(x.provider)}: ${esc(x.message)}`).join("<br>")}</p>` : ""}
         ${r.flights.length ? `<table><thead><tr><th>Flight</th><th>Times</th><th>Stops</th><th class="num">Per person</th></tr></thead><tbody>${r.flights.slice(0, 15).map((f) => `
           <tr><td><b>${esc(f.airline)}</b><br><small class="muted">${esc((f.flightNumbers || []).join(" / "))}</small></td>

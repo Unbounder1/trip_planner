@@ -5,8 +5,12 @@
  * (server/flight_providers.py: SerpApi Google Flights, then Travelpayouts/Aviasales; cached 6 h on the server):
  * airline, times, duration, stops, price per person and × travelers, "Book ↗", and "Use this flight", which fills the
  * leg's title (flight number), times, cost per person and booking link in ONE undoable change.
- * No key on the server: one line saying so (the leg's search links stay below). Offline / local mode / train legs:
- * nothing (the existing search links only).
+ * Every answer also lists the airlines that actually fly the route, from Wikipedia airport articles (no key needed;
+ * server/flight_routes.py): with no priced flights (no key, nothing that day) "Airlines flying SZX → HRB" shows them
+ * one per row with "Check prices ↗" (a Google Flights search for that airline, route and date), plus Trip.com / Kiwi
+ * links and "Routes: Wikipedia (CC BY-SA)"; with priced flights they stay collapsed under "All airlines on this route".
+ * Routes off (FLIGHT_ROUTES=0) or unavailable and no key: one line saying a key is needed. Offline / local mode /
+ * train legs: nothing (the existing search links only).
  *
  *   App.flights.applies(e) → bool                  flight leg with from/to codes and a date
  *   App.flights.mount(el, e, plan, use)             fill the section; use(patch, message) saves the pick
@@ -40,7 +44,8 @@
         .then((r) => r.json().catch(() => null).then((j) => (j && (r.ok || j.code === "rate_limited") ? j : null))),
       new Promise((res) => { timer = setTimeout(() => { try { ctl?.abort(); } catch (err) { /* */ } res(null); }, TIMEOUT); }),
     ]).catch(() => null).finally(() => clearTimeout(timer)).then((data) => {
-      if (data && data.code !== "rate_limited") memo.set(k, { at: Date.now(), data }); else memo.delete(k);
+      // keep answers for a while, but not a failed / still-running airline lookup (null routes): ask again next time
+      if (data && data.code !== "rate_limited" && data.routes !== null) memo.set(k, { at: Date.now(), data }); else memo.delete(k);
       return data;
     });
     memo.set(k, { at: Date.now(), pending: p });
@@ -91,15 +96,54 @@
     </li>`;
   }
 
+  // ───────────── airlines on the route (Wikipedia) ─────────────
+  const ext = (url, label, cls = "", tid = "") => `<a class="${cls}" ${tid ? `data-testid="${tid}"` : ""} href="${esc(url)}" target="_blank" rel="noopener">${esc(label)} ↗</a>`;
+  function routeRowHTML(r) {
+    const tags = [r.seasonal ? `<span class="fl-tag season" title="Flies only part of the year">Seasonal</span>` : "",
+      r.charter ? `<span class="fl-tag charter" title="Charter flights">Charter</span>` : ""].join("");
+    return `<li class="fl-route" data-testid="flight-route">
+      <div class="fl-rname"><b>${esc(r.airline)}</b>${r.iata ? ` <small class="s-muted">${esc(r.iata)}</small>` : ""}${tags}</div>
+      <div class="fl-rlinks">${ext(r.links.googleFlights, "Check prices", "s-btn sm", "flight-route-check")}${r.links.airline ? ext(r.links.airline, "Airline", "sp-link", "flight-route-airline") : ""}</div>
+    </li>`;
+  }
+  function searchLinksHTML(d, skipGoogle) {
+    const ls = (d.links || []).filter((l) => !(skipGoogle && /google/i.test(l.label)));
+    return ls.length ? `<p class="fl-note fl-search" data-testid="flights-search-links">Search: ${ls.map((l) => ext(l.url, l.label, "sp-link")).join(" · ")}</p>` : "";
+  }
+  function sourceHTML(d) {
+    const s = d.routesSource;
+    if (!s) return "";
+    const lic = s.license ? ` (${esc(s.license.replace(/ \d.*$/, ""))})` : "";
+    return `<p class="fl-note s-muted" data-testid="flights-routes-source">Routes: <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name || "Wikipedia")}</a>${lic}</p>`;
+  }
+  function routesHTML(d, e, open) {
+    const rs = d.routes || [], A = codeOf(e.from), B = codeOf(e.to);
+    if (!rs.length) {
+      return `<p class="fl-note" data-testid="flights-no-routes">No direct flights listed on Wikipedia; connections may still exist</p>${searchLinksHTML(d, false)}`;
+    }
+    const list = `<ul class="fl-routes">${rs.map(routeRowHTML).join("")}</ul>`;
+    if (open) {
+      return `<div class="fl-rhead" data-testid="flights-routes-title">Airlines flying ${esc(A)} → ${esc(B)}</div>${list}${searchLinksHTML(d, true)}${sourceHTML(d)}`;
+    }
+    return `<details class="fl-rmore" data-testid="flights-routes-more"><summary>All airlines on this route (${rs.length})</summary>${list}${sourceHTML(d)}</details>`;
+  }
+
   function bodyHTML(d, e, plan) {
     if (!d) return "";
-    const flights = (d.flights || []).slice(0, MAX);
-    if (d.needsKey) return `<p class="fl-note s-muted" data-testid="flights-needs-key">Live flight prices need a free SerpApi or Travelpayouts key (Admin → Server)</p>`;
-    if (!flights.length) return d.note ? `<p class="fl-note s-muted" data-testid="flights-note">${esc(d.note)}</p>` : "";
+    const flights = (d.flights || []).slice(0, MAX), hasRoutes = Array.isArray(d.routes);
+    const keyHint = `<p class="fl-note s-muted" data-testid="flights-key-hint">A free SerpApi key adds live prices and times (Admin → Server)</p>`;
+    if (!flights.length) {
+      if (!hasRoutes) {
+        if (d.needsKey) return `<p class="fl-note s-muted" data-testid="flights-needs-key">Live flight prices need a free SerpApi or Travelpayouts key (Admin → Server)</p>`;
+        return d.note ? `<p class="fl-note s-muted" data-testid="flights-note">${esc(d.note)}</p>` : "";
+      }
+      return routesHTML(d, e, true) + (d.needsKey ? keyHint : d.note ? `<p class="fl-note s-muted" data-testid="flights-note">${esc(d.note)}</p>` : "");
+    }
     const n = travelers(plan, e), cur = pickedOf(e);
     return `<ul class="fl-list">${flights.map((f, i) => rowHTML(f, i, n, cur)).join("")}</ul>
       ${flights.length > SHOW ? `<button type="button" class="sp-link fl-more" data-testid="flights-more">Show ${flights.length - SHOW} more</button>` : ""}
-      <p class="fl-note s-muted" data-testid="flights-source" title="${esc(d.note || "")}">${esc(PROVIDER[d.provider] || d.providerName || "")} · ${esc(d.cached ? `updated ${ago(d.cachedAt)}` : "just now")} · per person, one way</p>`;
+      <p class="fl-note s-muted" data-testid="flights-source" title="${esc(d.note || "")}">${esc(PROVIDER[d.provider] || d.providerName || "")} · ${esc(d.cached ? `updated ${ago(d.cachedAt)}` : "just now")} · per person, one way</p>
+      ${hasRoutes && d.routes.length ? routesHTML(d, e, false) : ""}`;
   }
 
   /** The flight number(s) already chosen for this leg, from its "Book …" pick link. */

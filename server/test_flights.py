@@ -4,8 +4,8 @@
     python3 -m unittest -v server/test_flights.py
 
 A real Tripboard server on a random port (temporary DATA_DIR) plus ONE fake upstream on localhost that answers as
-SerpApi Google Flights (/serp/search.json) and the Travelpayouts Data API (/tp/aviasales/v3/prices_for_dates).
-No real network access.
+SerpApi Google Flights (/serp/search.json) and the Travelpayouts Data API (/tp/aviasales/v3/prices_for_dates), and a
+fake Wikidata / Wikipedia (server/fake_wiki.py) for the airlines-on-the-route list. No real network access.
 """
 import json
 import os
@@ -22,6 +22,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import tripboard_server as tb  # noqa: E402
 import flight_providers as fp  # noqa: E402
+import flight_routes as fr  # noqa: E402
+from fake_wiki import FakeWiki, HRB_TITLE, HRB_WIKITEXT, SZX_TITLE, SZX_WIKITEXT  # noqa: E402
 from test_server import Client  # noqa: E402
 
 tb.logging.getLogger("tripboard").setLevel(tb.logging.CRITICAL)
@@ -29,7 +31,9 @@ ADMIN = "flights-admin@example.com"
 DAY = (date.today() + timedelta(days=40)).isoformat()
 SERP_KEY, TP_TOKEN = "serp-secret-key-123", "tp-secret-token-456"
 ENV_KEYS = ("SERPAPI_KEY", "SERPAPI_URL", "SERPAPI_GL", "SERPAPI_HL", "TRAVELPAYOUTS_TOKEN", "TRAVELPAYOUTS_URL", "TRAVELPAYOUTS_MARKER",
-            "FLIGHT_PROVIDERS", "FLIGHTS_TTL_HOURS", "FLIGHTS_USER_LIMIT", "FLIGHTS_GLOBAL_LIMIT", "FLIGHTS_TIMEOUT")
+            "FLIGHT_PROVIDERS", "FLIGHTS_TTL_HOURS", "FLIGHTS_USER_LIMIT", "FLIGHTS_GLOBAL_LIMIT", "FLIGHTS_TIMEOUT",
+            "FLIGHT_ROUTES", "FLIGHT_ROUTES_BUDGET", "FLIGHT_ROUTES_USER_LIMIT", "FLIGHT_ROUTES_TTL_DAYS",
+            "GUIDE_WIKIDATA_API", "GUIDE_WIKIPEDIA_API", "WIKIDATA_SPARQL_URL", "GUIDE_CONTACT")
 
 
 def serp_response(q):
@@ -111,6 +115,7 @@ class FlightCase(unittest.TestCase):
         cls.up = ThreadingHTTPServer(("127.0.0.1", 0), FakeUpstream)
         threading.Thread(target=cls.up.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True).start()
         cls.up_url = "http://127.0.0.1:%d" % cls.up.server_address[1]
+        cls.wiki = FakeWiki.start()
         cls.env_backup = {k: os.environ.get(k) for k in ENV_KEYS}
         cls.cfg = tb.Config(host="127.0.0.1", port=0, data_dir=os.path.join(cls.tmp, "data"), keepalive=1.0, load_extensions=False,
                             allow_signup=True, public_url="", secure_cookies=False, trust_proxy="auto", admin_emails={ADMIN},
@@ -129,6 +134,7 @@ class FlightCase(unittest.TestCase):
         cls.httpd.server_close()
         cls.up.shutdown()
         cls.up.server_close()
+        cls.wiki.stop()
         for k, v in cls.env_backup.items():
             if v is None:
                 os.environ.pop(k, None)
@@ -147,6 +153,9 @@ class FlightCase(unittest.TestCase):
         for k in ENV_KEYS:
             os.environ.pop(k, None)
         os.environ.update({"SERPAPI_URL": self.up_url + "/serp/search.json", "TRAVELPAYOUTS_URL": self.up_url + "/tp"})
+        # the Wikipedia airline list is off unless a test turns it on, and always points at the fake
+        os.environ.update(dict(self.wiki.env(), FLIGHT_ROUTES="0"))
+        self.wiki.reset()
         for k in ("serp_fail", "serp_empty", "tp_fail"):
             self.st.pop(k, None)
         self.st["serp"].clear()
@@ -350,6 +359,148 @@ class SecretTests(FlightCase):
         provs = {p["id"]: p for p in st.json["providers"]}
         self.assertTrue(provs["serpapi"]["configured"] and provs["travelpayouts"]["configured"])
         self.assertEqual(provs["serpapi"]["env"], ["SERPAPI_KEY"])
+
+
+# ───────────────────────────── airlines on the route (Wikipedia) ─────────────────────────────
+class RouteParseTests(unittest.TestCase):
+    def test_strip_and_split(self):
+        t = fr.strip_noise('a<ref name="x/y" />b<ref>{{cite web|url=http://x|t=1}}</ref>c<!-- | -->d<REF name=z>q</REF>e')
+        self.assertEqual(t, "abcde")
+        self.assertEqual(fr.split_cells("\n| [[A|a]] | [[B|b]], {{nowrap|c}} | x = 1"), [" [[A|a]] ", " [[B|b]], {{nowrap|c}} ", " x = 1"])
+
+    def test_szx_section(self):
+        rows = fr.parse_section(SZX_WIKITEXT)
+        names = [r["airline"] for r in rows]
+        self.assertEqual(names, ["Air China", "China Southern Airlines", "Hainan Airlines", "Spring Airlines", "Tibet Airlines", "XiamenAir", "Thai AirAsia"])
+        self.assertNotIn("SF Airlines", names)  # the cargo table is skipped
+        cz = rows[1]
+        self.assertEqual([d["label"] for d in cz["destinations"]], ["Guangzhou", "Harbin", "Shenyang", "Sanya"])
+        self.assertEqual([d["seasonal"] for d in cz["destinations"]], [False, False, False, True])
+        self.assertEqual(cz["destinations"][1]["target"], HRB_TITLE)
+        found = fr.find_route(rows, [HRB_TITLE, "Harbin Airport"], ["Harbin"])
+        self.assertEqual([(r["airline"], r["seasonal"], r["charter"]) for r in found],
+                         [("China Southern Airlines", False, False), ("Hainan Airlines", True, False), ("Spring Airlines", False, False),
+                          ("Tibet Airlines", False, True), ("XiamenAir", False, False)])
+        # without the redirect, XiamenAir's [[Harbin Airport|Harbin]] link is another airport: not matched by its label
+        self.assertNotIn("XiamenAir", [r["airline"] for r in fr.find_route(rows, [HRB_TITLE], ["Harbin"])])
+
+    def test_hrb_section_without_headings(self):
+        rows = fr.parse_section(HRB_WIKITEXT)
+        self.assertEqual([r["airline"] for r in rows], ["China Southern Airlines", "Loong Air", "Shandong Airlines", "Okay Airways"])
+        found = fr.find_route(rows, [SZX_TITLE, "Shenzhen Airport"], ["Shenzhen"])
+        self.assertEqual([(r["airline"], r["seasonal"], r["charter"]) for r in found],
+                         [("China Southern Airlines", False, False), ("Loong Air", False, False), ("Okay Airways", True, True)])
+
+    def test_city_label_match(self):
+        rows = fr.parse_section("{{Airport destination list\n| [[Foo Air]] | [[Harbin (city)|Harbin]]\n| [[Bar Air]] | [[Harbin East Airport|Harbin]]\n}}")
+        self.assertEqual([r["airline"] for r in fr.find_route(rows, [HRB_TITLE], ["Harbin"])], ["Foo Air"])
+
+    def test_airline_codes_and_links(self):
+        self.assertEqual([fp.airline_code(n) for n in ("China Southern Airlines", "XiamenAir", "Spring Airlines", "Nowhere Air")], ["CZ", "MF", "9C", None])
+        self.assertEqual(fp.google_flights_url("SZX", "HRB", "2027-01-07", "China Southern Airlines"),
+                         "https://www.google.com/travel/flights?q=Flights%20from%20SZX%20to%20HRB%20on%202027-01-07%20on%20China%20Southern%20Airlines")
+
+
+class RouteTests(FlightCase):
+    def setUp(self):
+        super().setUp()
+        os.environ["FLIGHT_ROUTES"] = "1"
+
+    def wiki_requests(self):
+        return list(self.wiki.state["requests"])
+
+    def test_no_key_lists_airlines_from_both_articles(self):
+        j = self.joe.get(self.path()).json
+        self.assertTrue(j["needsKey"])
+        self.assertEqual(j["flights"], [])
+        got = [(r["airline"], r["seasonal"], r["charter"], r["listedAt"]) for r in j["routes"]]
+        self.assertEqual(got, [
+            ("China Southern Airlines", False, False, ["SZX", "HRB"]),
+            ("Loong Air", False, False, ["HRB"]),
+            ("Spring Airlines", False, False, ["SZX"]),
+            ("XiamenAir", False, False, ["SZX"]),
+            ("Hainan Airlines", True, False, ["SZX"]),
+            ("Tibet Airlines", False, True, ["SZX"]),
+            ("Okay Airways", True, True, ["HRB"]),
+        ])
+        cz = j["routes"][0]
+        self.assertEqual(cz["iata"], "CZ")
+        self.assertEqual(cz["links"]["googleFlights"], fp.google_flights_url("SZX", "HRB", j["date"], "China Southern Airlines"))
+        self.assertEqual(cz["links"]["airline"], "https://www.csair.com/")
+        self.assertNotIn("airline", j["routes"][1]["links"])  # no website known for Loong Air
+        self.assertEqual(j["routesSource"], {"name": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Shenzhen_Bao%27an_International_Airport",
+                                             "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"})
+        self.assertEqual([s["airport"] for s in j["routesSources"]], ["SZX", "HRB"])
+        self.assertEqual(self.st["serp"], [])
+        # polite User-Agent with a contact
+        self.assertTrue(all(a.startswith("Tripboard/") for a in self.wiki.state["agents"]), self.wiki.state["agents"])
+        self.assertNotIn("/sparql", [p for p, _ in self.wiki_requests()])  # the API answered; no SPARQL needed
+
+    def test_cached_per_airport(self):
+        self.joe.get(self.path())
+        n = len(self.wiki_requests())
+        self.assertGreaterEqual(n, 8)
+        j = self.kim.get(self.path(date=(date.today() + timedelta(days=50)).isoformat())).json
+        self.assertEqual(len(j["routes"]), 7)
+        self.assertEqual(len(self.wiki_requests()), n)  # both airports (and the airline websites) came from the cache
+        # the other direction uses the same two airports
+        j = self.joe.get(self.path(**{"from": "HRB", "to": "SZX"})).json
+        self.assertEqual(len(self.wiki_requests()), n)
+        self.assertEqual(j["routes"][0]["listedAt"], ["HRB", "SZX"])  # the origin's article first
+        self.assertEqual(j["routesSource"]["url"], "https://en.wikipedia.org/wiki/Harbin_Taiping_International_Airport")
+        st = self.admin.get("/api/flights/status").json
+        self.assertEqual(st["routes"], {"enabled": True, "source": "Wikipedia", "airportsCached": 2})
+
+    def test_with_a_key_flights_and_routes(self):
+        self.keys(tp=False)
+        j = self.joe.get(self.path()).json
+        self.assertEqual(j["provider"], "serpapi")
+        self.assertEqual(len(j["flights"]), 2)
+        self.assertEqual(len(j["routes"]), 7)
+        j = self.joe.get(self.path()).json  # cached flights still carry the routes
+        self.assertTrue(j["cached"])
+        self.assertEqual(len(j["routes"]), 7)
+
+    def test_sparql_fallback(self):
+        self.wiki.state["fail"].add("wd")
+        j = self.joe.get(self.path()).json
+        self.assertEqual([r["airline"] for r in j["routes"]][:2], ["China Southern Airlines", "Loong Air"])
+        self.assertIn("/sparql", [p for p, _ in self.wiki_requests()])
+        self.assertNotIn("airline", j["routes"][0]["links"])  # websites come from the (failing) API: skipped
+
+    def test_one_airport_without_article(self):
+        j = self.joe.get(self.path(to="XYZ")).json
+        self.assertEqual(j["routes"], [])
+        self.assertEqual(j["routesSources"][0]["airport"], "SZX")
+
+    def test_route_not_listed(self):
+        j = self.joe.get(self.path(to="PVG")).json  # PVG: article without a destinations table; SZX lists Air China + Spring
+        self.assertEqual([r["airline"] for r in j["routes"]], ["Air China", "Spring Airlines"])
+        self.assertEqual([s["airport"] for s in j["routesSources"]], ["SZX"])
+
+    def test_upstream_down_is_not_fatal_and_not_cached(self):
+        self.wiki.state["fail"].update({"wd", "sparql", "wp"})
+        r = self.joe.get(self.path())
+        self.assertEqual(r.status, 200)
+        self.assertTrue(r.json["needsKey"])
+        self.assertIsNone(r.json["routes"])
+        self.assertTrue(r.json["routesNote"])
+        self.wiki.state["fail"].clear()
+        self.assertEqual(len(self.joe.get(self.path()).json["routes"]), 7)
+
+    def test_off_switch(self):
+        os.environ["FLIGHT_ROUTES"] = "0"
+        j = self.joe.get(self.path()).json
+        self.assertNotIn("routes", j)
+        self.assertEqual(self.wiki_requests(), [])
+        self.assertFalse(self.admin.get("/api/flights/status").json["routes"]["enabled"])
+
+    def test_user_limit(self):
+        os.environ["FLIGHT_ROUTES_USER_LIMIT"] = "1"
+        self.assertEqual(len(self.joe.get(self.path()).json["routes"]), 7)
+        j = self.joe.get(self.path(to="PVG")).json  # PVG not cached yet: over the limit
+        self.assertIsNone(j["routes"])
+        self.assertEqual(len(self.joe.get(self.path(date=(date.today() + timedelta(days=45)).isoformat())).json["routes"]), 7)  # cached: fine
 
 
 if __name__ == "__main__":

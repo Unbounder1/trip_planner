@@ -461,7 +461,8 @@ def server():
         pytest.skip("server/tripboard_server.py not in this worktree yet")
     port = _free_port()
     data = tempfile.mkdtemp(prefix="tb-data-")
-    env = {**os.environ, "PORT": str(port), "HOST": "127.0.0.1", "DATA_DIR": data, "ALLOW_SIGNUP": "1", "PUBLIC_URL": f"http://127.0.0.1:{port}", "XOTELO": "0", "HOTEL_CONTENT": "0"}
+    env = {**os.environ, "PORT": str(port), "HOST": "127.0.0.1", "DATA_DIR": data, "ALLOW_SIGNUP": "1", "PUBLIC_URL": f"http://127.0.0.1:{port}", "XOTELO": "0", "HOTEL_CONTENT": "0",
+           "FLIGHT_ROUTES": "0"}  # never ask the real Wikipedia for airline lists (tests/test_flights.py uses a fake)
     for k in ("LITEAPI_KEY", "SERPAPI_KEY", "TRAVELPAYOUTS_TOKEN", "GOOGLE_PLACES_KEY", "FOURSQUARE_KEY", "OPENTRIPMAP_KEY", "UNSPLASH_KEY"):
         env.pop(k, None)   # tests never call real third-party services, even if the developer's shell has keys
     # Log to a file, never an unread pipe: a full pipe buffer blocks the server mid-request in long runs.
