@@ -7,7 +7,8 @@
  *   - routes between stops: train solid, flight dashed arc, car/bus dotted   "routes" source
  *     (legs run between airports / stations when the leg has them, js/places.js; stop pins stay at the stop)
  *   - those airports ✈ and stations 🚉 as small badges, name on hover   "ports" source (airports labelled with their code)
- *   - a faint dashed line from each stop's city pin to the airport serving it   "portlinks" source
+ *   - a dotted line from each stop's city pin to the airport or train station serving it   "portlinks" source
+ *     (stations also get a short name label at region zoom: "ports-station")
  *   - activities: the selected day's in time order as numbered pins; others faint   "acts" source
  *   - the selected day's path (hotel → 1 → 2 …) as a thin line            "daypath" source
  *   - chosen hotels as star pins                                          "hotels" source
@@ -92,7 +93,7 @@
       if (!has(p) || (p.kind !== "airport" && p.kind !== "station")) return;
       const k = `${(+p.lat).toFixed(3)},${(+p.lng).toFixed(3)}`;
       const off = portOff[k] || [0, 0];
-      if (!seen.has(k)) seen.set(k, pt([p.lng, p.lat], { id: e.id, kind: p.kind, name: p.name, code: p.code || "", key: k, off, toff: [off[0] / 11, off[1] / 11 + 1.2] }));
+      if (!seen.has(k)) seen.set(k, pt([p.lng, p.lat], { id: e.id, kind: p.kind, name: p.name, code: p.code || "", short: String(p.name || "").replace(/\s+(Railway\s+)?Station$/i, "").replace(/^(.{0,22}).*$/, "$1"), key: k, off, toff: [off[0] / 11, off[1] / 11 + 1.2] }));
     }));
     return fc([...seen.values()]);
   }
@@ -105,7 +106,7 @@
     const km = (a, b) => { const R = 6371, r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r;
       const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
     Q.intercity(plan).forEach((e) => [e.from, e.to].forEach((p) => {
-      if (!has(p) || p.kind !== "airport") return;
+      if (!has(p) || (p.kind !== "airport" && p.kind !== "station")) return;
       // the stop it serves: the one named as its city, else the nearest stop within 120 km
       const byCity = p.city && stays.find((s) => norm(s.name) === norm(p.city.name));
       let st = byCity, best = Infinity;
@@ -114,7 +115,7 @@
       const k = `${st.id}|${(+p.lat).toFixed(3)},${(+p.lng).toFixed(3)}`;
       if (seen.has(k) || km(st, p) < 0.5) return;
       seen.add(k);
-      out.push({ type: "Feature", properties: { stay: st.id, code: p.code || "", color: st.color || Q.colorOf?.(plan, st) || "#5f6368" }, geometry: { type: "LineString", coordinates: [[st.lng, st.lat], [p.lng, p.lat]] } });
+      out.push({ type: "Feature", properties: { stay: st.id, code: p.code || "", kind: p.kind, name: p.name || "", color: st.color || Q.colorOf?.(plan, st) || "#5f6368" }, geometry: { type: "LineString", coordinates: [[st.lng, st.lat], [p.lng, p.lat]] } });
     }));
     return fc(out);
   }
@@ -269,6 +270,9 @@
     map.addLayer({ id: "ports-code", type: "symbol", source: "ports", minzoom: 4, maxzoom: 10, filter: ["all", ["==", ["get", "kind"], "airport"], ["!=", ["get", "code"], ""]], layout: {
       "text-field": ["get", "code"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-offset": ["get", "toff"], "text-anchor": "top", "text-allow-overlap": true,
     }, paint: { "text-color": "#3c4043", "text-halo-color": "#fff", "text-halo-width": 1.8 } });
+    map.addLayer({ id: "ports-station", type: "symbol", source: "ports", minzoom: 6, maxzoom: 10, filter: ["==", ["get", "kind"], "station"], layout: {
+      "text-field": ["get", "short"], "text-font": ["Noto Sans Bold"], "text-size": 10.5, "text-offset": ["get", "toff"], "text-anchor": "top", "text-optional": true, "text-max-width": 9,
+    }, paint: { "text-color": "#1a73e8", "text-halo-color": "#fff", "text-halo-width": 1.8 } });
     map.addLayer({ id: "ports-label", type: "symbol", source: "ports", minzoom: 10, layout: {
       "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-offset": ["get", "toff"], "text-anchor": "top", "text-optional": true, "text-max-width": 10,
     }, paint: { "text-color": "#3c4043", "text-halo-color": "#fff", "text-halo-width": 1.8 } });
@@ -671,7 +675,7 @@
     },
     fitLeg: (id) => whenReady(() => fitLeg(id)),
     /** For tests: what's on the map right now. */
-    debug: () => ({ hotelLabels: hm ? Object.fromEntries((hm.list || []).map((h) => [h.name, h.label])) : {}, layers: map ? ["portlinks", "ports-code"].filter((id) => map.getLayer(id)) : [], ready, day, autoView, hoverId, stops: stopMarkers.length, sugs: sugMarkers.length, zoom: map?.getZoom(), center: map?.getCenter(), moving: !!map?.isMoving?.(),
+    debug: () => ({ portLinks: airportLinksData().features.map((f) => [f.properties.kind, f.properties.name]), hotelLabels: hm ? Object.fromEntries((hm.list || []).map((h) => [h.name, h.label])) : {}, layers: map ? ["portlinks", "ports-code", "ports-station"].filter((id) => map.getLayer(id)) : [], ready, day, autoView, hoverId, stops: stopMarkers.length, sugs: sugMarkers.length, zoom: map?.getZoom(), center: map?.getCenter(), moving: !!map?.isMoving?.(),
       dayPins: day ? dayItems(day).length : 0, ...counts,
       hotelMode: !!hm, hotelHl: hm ? hm.hl || hm.sel || null : null, hotelSel: hm?.sel || null,
       // hotel pins actually drawn in the current view (dots: one per hotel; pills: the ones that fit without overlap)

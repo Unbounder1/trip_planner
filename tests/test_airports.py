@@ -239,4 +239,22 @@ def test_city_pins_and_airport_pins_both_shown_and_linked(desktop):
     assert {"SZX", "HRB", "PVG"} <= codes, codes
     # and the map actually has the layers
     desktop.wait_for_function("() => App.tripmap.debug().ready", timeout=15000)
-    assert desktop.evaluate("() => App.tripmap.debug().layers") == ["portlinks", "ports-code"]
+    assert desktop.evaluate("() => App.tripmap.debug().layers") == ["portlinks", "ports-code", "ports-station"]
+
+
+def test_train_stations_are_linked_to_their_city_on_the_map(desktop):
+    """Trains too: named stations (Guangzhou South, West Kowloon) get their own 🚉 pin, a short name label and a dotted
+    line to the city pin they serve, like airports."""
+    open_example(desktop)
+    stays = {s["name"]: s for s in plan_json(desktop)["stays"]}
+    src = desktop.evaluate("() => App.tripmap.sources()")
+    st_links = [f for f in src["portlinks"]["features"] if f["properties"]["kind"] == "station"]
+    by_stay = {(f["properties"]["stay"], f["properties"]["name"]) for f in st_links}
+    assert any(sid == stays["Guangzhou"]["id"] and "Guangzhou South" in n for sid, n in by_stay), by_stay
+    assert any(sid == stays["Hong Kong"]["id"] and "West Kowloon" in n for sid, n in by_stay), by_stay
+    for f in st_links:
+        a, b = f["geometry"]["coordinates"]
+        st = next(s for s in stays.values() if s["id"] == f["properties"]["stay"])
+        assert km((a[1], a[0]), at(st)) < 0.01 and km((a[1], a[0]), (b[1], b[0])) < 120
+    shorts = {p["properties"]["short"] for p in src["ports"]["features"] if p["properties"]["kind"] == "station"}
+    assert any(x.startswith("Guangzhou South") for x in shorts), shorts
