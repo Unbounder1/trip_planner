@@ -68,6 +68,31 @@
   const fnText = (f) => (f.flightNumbers || []).map((x) => String(x).replace(/\s+/g, "")).join(" / ");
   const PROVIDER = { serpapi: "Google Flights", travelpayouts: "Aviasales" };
 
+  // ───────────── researched fares (bundled data/flights.json: real fares collected by hand, e.g. on Chase Travel) ─────────────
+  const toMin = (t) => { const m = /(\d+)h\s*(\d+)?/.exec(t || ""); return m ? +m[1] * 60 + (+m[2] || 0) : null; };
+  const isoAt = (date, hhmm) => { const m = /(\d\d):(\d\d)(?:\s*\(\+(\d+) day)?/.exec(hhmm || ""); if (!m || !date) return null;
+    const d = new Date(date + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + (+m[3] || 0)); return `${d.toISOString().slice(0, 10)}T${m[1]}:${m[2]}`; };
+  /** Researched options for this leg (same date; departing from its airport, arriving at its airport), as flight rows. */
+  function researched(e) {
+    const R = App.data?.flights, A = codeOf(e.from), B = codeOf(e.to);
+    if (!R?.routes || !A || !B) return null;
+    const route = R.routes.find((r) => r.date === e.date && (r.options || []).some((o) => o.fromAirport === A && o.toAirport === B));
+    if (!route) return null;
+    const flights = route.options.filter((o) => o.fromAirport === A && o.toAirport === B && o.perPersonUsd != null).map((o) => {
+      const nums = String(o.flights || "").split(/\s*,\s*/).filter(Boolean);
+      return { airline: o.airline, flightNumbers: nums, depart: isoAt(route.date, o.depart), arrive: isoAt(route.date, o.arrive),
+        durationMin: toMin(o.duration), stops: o.stops || 0, stopAirports: o.via ? [o.via] : [], price: o.perPersonUsd, currency: "USD",
+        points: o.points || null, refundable: !!o.refundable,
+        bookingUrl: `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from ${A} to ${B} on ${route.date} ${nums.join(" ")}`)}` };
+    }).sort((a, b) => a.price - b.price || (a.durationMin || 0) - (b.durationMin || 0));
+    if (!flights.length) return null;
+    flights[0].cheapest = true;
+    const fast = flights.reduce((x, y) => ((y.durationMin || 1e9) < (x.durationMin || 1e9) ? y : x)); if (fast !== flights[0]) fast.fastest = true;
+    const when = R.collectedAt ? new Date(R.collectedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "";
+    const pax = /(\d+) adults?/.exec(R.notes || "")?.[1];
+    return { flights, provider: "research", researched: { source: R.source || "research", when, pax } };
+  }
+
   function ago(iso) {
     const t = Date.parse(iso || "");
     if (!isFinite(t)) return "";
@@ -88,6 +113,7 @@
       <div class="fl-price">
         <b data-testid="flight-price">${esc(U.money(f.price))}</b><small>per person</small>
         ${n > 1 ? `<small data-testid="flight-total">${esc(U.money(f.price * n))} for ${n}</small>` : ""}
+        ${f.points ? `<small data-testid="flight-points">or ${esc(Math.round(f.points).toLocaleString())} pts</small>` : ""}
         <div class="fl-btns">
           ${f.bookingUrl ? `<a class="s-btn sm" data-testid="flight-book" href="${esc(f.bookingUrl)}" target="_blank" rel="noopener">Book ↗</a>` : ""}
           <button type="button" class="s-btn sm primary" data-testid="flight-use" ${same ? "disabled" : ""}>${same ? "Chosen" : "Use this flight"}</button>
@@ -142,7 +168,10 @@
     const n = travelers(plan, e), cur = pickedOf(e);
     return `<ul class="fl-list">${flights.map((f, i) => rowHTML(f, i, n, cur)).join("")}</ul>
       ${flights.length > SHOW ? `<button type="button" class="sp-link fl-more" data-testid="flights-more">Show ${flights.length - SHOW} more</button>` : ""}
-      <p class="fl-note s-muted" data-testid="flights-source" title="${esc(d.note || "")}">${esc(PROVIDER[d.provider] || d.providerName || "")} · ${esc(d.cached ? `updated ${ago(d.cachedAt)}` : "just now")} · per person, one way</p>
+      <p class="fl-note s-muted" data-testid="flights-source" title="${esc(d.note || "")}">${d.researched
+        ? esc(`Researched on ${d.researched.source}${d.researched.when ? `, ${d.researched.when}` : ""}${d.researched.pax ? ` for ${d.researched.pax} adults` : ""} · per person, one way · prices may have changed`)
+        : `${esc(PROVIDER[d.provider] || d.providerName || "")} · ${esc(d.cached ? `updated ${ago(d.cachedAt)}` : "just now")} · per person, one way`}</p>
+      ${d.researched && d.needsKey ? `<p class="fl-note s-muted" data-testid="flights-key-hint">A free SerpApi key adds live prices (Admin → Server)</p>` : ""}
       ${hasRoutes && d.routes.length ? routesHTML(d, e, false) : ""}`;
   }
 
@@ -169,17 +198,22 @@
 
   function mount(el, e, plan, use) {
     if (!el) return;
-    if (!applies(e) || !online()) { el.hidden = true; return; }
+    const res = applies(e) ? researched(e) : null;
+    if (!applies(e) || (!online() && !res)) { el.hidden = true; return; }
     const q = query(e, plan), k = keyOf(q), body = el.querySelector(".fl-body");
     let data = null;
+    // No live prices (offline, no key, nothing found): show researched fares for this exact flight, if any.
+    const withResearch = (d) => (res && !(d?.flights || []).length ? { ...(d || {}), ...res, routes: d?.routes, routesSource: d?.routesSource, routesSources: d?.routesSources } : d);
+    if (!online()) { data = res; body.innerHTML = bodyHTML(data, e, plan); }
     const paint = () => {
       body.innerHTML = data ? bodyHTML(data, e, plan) : `<p class="fl-note s-muted" data-testid="flights-loading">Looking up flights…</p>`;
       if (data && !body.innerHTML.trim()) el.hidden = true;
     };
     const m = memo.get(k);
-    if (m && m.data) { data = m.data; paint(); } else {
-      paint();
-      load(q).then((d) => { if (!el.isConnected) return; data = d || { flights: [] }; paint(); });
+    if (!online()) { /* researched only (painted above) */ }
+    else if (m && m.data) { data = withResearch(m.data); paint(); } else {
+      if (res) { data = res; paint(); } else paint();
+      load(q).then((d) => { if (!el.isConnected) return; data = withResearch(d || { flights: [] }); paint(); });
     }
     el.addEventListener("click", (ev) => {
       const more = ev.target.closest("[data-testid=flights-more]");
@@ -196,5 +230,5 @@
     return `<div class="tb-field fl" data-testid="leg-flights"><span>Flights on ${esc(U.fmtDay(e.date))}</span><div class="fl-body"></div></div>`;
   }
 
-  App.flights = { applies: (e) => applies(e) && online(), mount, sectionHTML, patchFor, _memo: memo };
+  App.flights = { applies: (e) => applies(e) && (online() || !!researched(e)), mount, sectionHTML, patchFor, researched, _memo: memo };
 })();

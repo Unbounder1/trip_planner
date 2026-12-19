@@ -357,7 +357,7 @@
     const hoptsAt = (e) => map.queryRenderedFeatures(e.point, { layers: ["hopts-hl", "hopts-ch", "hopts-pill", "hopts-dot"] })[0];
     const hotelTip = (f) => {
       const p = f.properties;
-      tip.setLngLat(f.geometry.coordinates).setHTML(`<div class="tm-tipc">${p.img ? `<img src="${esc(p.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<b>${esc(p.name)}</b><span>${esc([p.label !== "Hotel" ? p.label + " /night" : "", p.sub].filter(Boolean).join(" · "))}</span></div>`).addTo(map);
+      tip.setLngLat(f.geometry.coordinates).setHTML(`<div class="tm-tipc">${p.img ? `<img src="${esc(p.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<b>${esc(p.name)}</b><span>${esc([p.priced ? p.label + " /night" : "No price yet", p.sub].filter(Boolean).join(" · "))}</span></div>`).addTo(map);
     };
     map.on("mousemove", (e) => {
       if (!hm) return;
@@ -544,7 +544,7 @@
   const bounds = () => { const b = map.getBounds(); return { w: b.getWest(), s: b.getSouth(), e: b.getEast(), n: b.getNorth() }; };
   function paintHl() { if (ready && hm) map.setFilter("hopts-hl", ["==", ["get", "id"], hm.hl || hm.sel || ""]); }
   function hotelData() {
-    return fc(hm.list.filter(has).map((h, i) => pt([h.lng, h.lat], { id: h.id, name: h.name, label: h.label || "Hotel", img: h.img || "", sub: h.sub || "", chosen: h.chosen ? 1 : 0, sk: h.chosen ? -1 : i })));
+    return fc(hm.list.filter(has).map((h, i) => pt([h.lng, h.lat], { id: h.id, name: h.name, label: h.label || "?", priced: h.priced === false ? 0 : (h.priced ? 1 : (/\d/.test(h.label || "") && !/^★/.test(h.label || "") ? 1 : 0)), img: h.img || "", sub: h.sub || "", chosen: h.chosen ? 1 : 0, sk: h.chosen ? -1 : i })));
   }
   /** Center the map on the stop's hotels; outliers (an airport hotel 30 km out) don't zoom the city away. */
   function fitHotels(duration = 650) {
@@ -671,7 +671,7 @@
     },
     fitLeg: (id) => whenReady(() => fitLeg(id)),
     /** For tests: what's on the map right now. */
-    debug: () => ({ layers: map ? ["portlinks", "ports-code"].filter((id) => map.getLayer(id)) : [], ready, day, autoView, hoverId, stops: stopMarkers.length, sugs: sugMarkers.length, zoom: map?.getZoom(), center: map?.getCenter(), moving: !!map?.isMoving?.(),
+    debug: () => ({ hotelLabels: hm ? Object.fromEntries((hm.list || []).map((h) => [h.name, h.label])) : {}, layers: map ? ["portlinks", "ports-code"].filter((id) => map.getLayer(id)) : [], ready, day, autoView, hoverId, stops: stopMarkers.length, sugs: sugMarkers.length, zoom: map?.getZoom(), center: map?.getCenter(), moving: !!map?.isMoving?.(),
       dayPins: day ? dayItems(day).length : 0, ...counts,
       hotelMode: !!hm, hotelHl: hm ? hm.hl || hm.sel || null : null, hotelSel: hm?.sel || null,
       // hotel pins actually drawn in the current view (dots: one per hotel; pills: the ones that fit without overlap)

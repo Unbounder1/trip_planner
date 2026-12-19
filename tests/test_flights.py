@@ -222,6 +222,7 @@ def test_train_legs_have_no_flight_list(flights_server, new_page):
 def test_no_key_says_so_once(keyless_server, new_page):
     page = new_page("flights-nokey")
     example_online(page, keyless_server, "Nia")
+    page.evaluate("() => { window.FLIGHTS = null; }")  # this leg also has researched fares; test the no-research case
     leg_card(page, leg_id(page, r"SZX.*HRB")).click()
     s = sheet(page)
     expect(tid(s, "flights-needs-key")).to_have_text("Live flight prices need a free SerpApi or Travelpayouts key (Admin → Server)", timeout=10000)
@@ -235,6 +236,7 @@ def test_no_key_lists_the_airlines_on_the_route(routes_server, new_page):
     fid = leg_id(page, r"SZX.*HRB")
     u = User(page)
     with u.budget("see which airlines fly a leg (no key)", 1):
+        page.evaluate("() => { window.FLIGHTS = null; }")  # this leg also has researched fares; test the no-research case
         u.click(leg_card(page, fid))
         s = sheet(page)
         sec = tid(s, "leg-flights")
@@ -268,6 +270,7 @@ def test_no_airline_listed_says_so(routes_server, new_page):
     # SETUP: ask the server about SZX → XYZ (an airport the fake Wikidata doesn't know) instead of HRB
     page.route("**/api/flights?*", lambda route: route.continue_(url=route.request.url.replace("to=HRB", "to=XYZ")))
     fid = leg_id(page, r"SZX.*HRB")
+    page.evaluate("() => { window.FLIGHTS = null; }")  # this leg also has researched fares; test the no-research case
     leg_card(page, fid).click()
     sec = tid(sheet(page), "leg-flights")
     expect(tid(sec, "flights-no-routes")).to_have_text("No direct flights listed on Wikipedia; connections may still exist", timeout=15000)
@@ -293,6 +296,7 @@ def test_priced_flights_keep_airlines_collapsed(routes_key_server, new_page):
 def test_local_mode_shows_links_only(desktop):
     open_example(desktop)
     fid = leg_id(desktop, r"SZX.*HRB")
+    desktop.evaluate("() => { window.FLIGHTS = null; }")  # this leg also has researched fares; test the no-research case
     leg_card(desktop, fid).click()
     s = sheet(desktop)
     expect(tid(s, "item-title")).to_be_visible()
@@ -322,3 +326,25 @@ def test_admin_flights_card(flights_server, new_page):
     expect(page.locator("#flight-stats")).to_contain_text(re.compile(r"[1-9]\d* fresh of [1-9]\d* searches · [1-9]\d* hits"))
     page.locator("#flight-clear").click()
     expect(page.locator("#flight-stats")).to_contain_text(re.compile(r"0 fresh of 0 searches"))
+
+
+
+def test_researched_fares_show_with_times_and_prices_without_a_key(keyless_server, new_page):
+    """The trip's real fares researched by hand (data/flights.json: Chase Travel, 5 adults) show for the matching leg,
+    with times, price per person / for the group and points, labelled with their source; 'Use this flight' works."""
+    page = new_page("research")
+    example_online(page, keyless_server, "Rae")
+    leg_card(page, leg_id(page, r"SZX.*HRB")).click()
+    s = sheet(page)
+    opts = tid(s, "flight-option")
+    expect(opts.first).to_be_visible(timeout=10000)
+    cz = opts.filter(has_text="CZ6481").first      # several nonstops tie at $532; the shortest sorts first
+    expect(cz).to_contain_text("08:30 → 13:00")
+    expect(cz).to_contain_text("China Southern Airlines · CZ6481")
+    expect(cz.get_by_test_id("flight-price")).to_have_text("$532")
+    expect(cz.get_by_test_id("flight-total")).to_contain_text("$2,660 for 5")
+    expect(cz.get_by_test_id("flight-points")).to_contain_text("53,190 pts")
+    expect(opts.first).to_contain_text("Cheapest")
+    expect(tid(s, "flights-source")).to_contain_text(re.compile(r"Researched on Chase Travel.*for 5 adults.*prices may have changed"))
+    cz.get_by_test_id("flight-use").click()
+    page.wait_for_function("() => App.store.active().events.some(e => e.intercity && /CZ6481/.test(e.title) && e.start === '08:30')", timeout=5000)

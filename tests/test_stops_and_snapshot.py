@@ -8,7 +8,7 @@
    after a minute.
 3. Bundled Chase Travel prices: one line above the list ("Prices from Chase Travel, checked Dec 17 for Jan 6–7"
    + "· may have changed for your dates"), a small marker per card, and the points price.
-4. Every card can check prices in one click (Prices ↗ / Google ↗, Website ↗ when known); no price → "No price yet ·
+4. Every card can check prices in one click (Prices ↗ / Google ↗, Website ↗ when known); no price → the star rating ("★4") or a "?" bubble + "Check price
    check ↗"; no photo → a placeholder with the initial. Live offers: "Agoda $124 · Booking.com $135 · +2"; `pending`
    offers fill in after a refetch.
 """
@@ -168,7 +168,14 @@ def test_no_hotels_near_pin_offers_fix_location(server, new_page):
     # A card with no price or photo: placeholder with the initial, "No price yet · check ↗", Prices/Google links
     card = cards.filter(has_text="Nanning Test Hotel 2").first
     expect(card.locator(".ht-ph-ic")).to_contain_text("N")
-    expect(card.get_by_test_id("hotel-no-price")).to_contain_text("No price yet · check ↗")
+    # no price: the star rating stands in ("★3"), else a "?" bubble (owner's request), plus "Check price ↗"
+    stars = page.evaluate("(n) => { const h = App.hotelSheet.options(App.store.active().stays[0]).find(x => x.name === n); return h && h.stars; }", "Nanning Test Hotel 2")
+    expect(card.get_by_test_id("hotel-no-price-badge")).to_have_text(f"★{round(stars)}" if stars else "?")
+    expect(card.get_by_test_id("hotel-no-price")).to_contain_text("Check price ↗")
+    # and the same on its map pin (pins carry the label)
+    pin_label = page.evaluate("(n) => (App.tripmap.debug && App.tripmap.debug().hotelLabels || {})[n] || null", "Nanning Test Hotel 2")
+    if pin_label is not None:
+        assert pin_label == (f"★{round(stars)}" if stars else "?"), pin_label
     expect(card.get_by_test_id("hotel-prices")).to_have_attribute("href", re.compile(r"booking\.com/searchresults.*ss=Nanning%20Test%20Hotel%202%2C%20Nanning.*checkin=2027-05-14"))
     expect(card.get_by_test_id("hotel-prices-google")).to_have_attribute("href", re.compile(r"google\.com/travel/search"))
     expect(card.get_by_test_id("hotel-website")).to_have_count(0)

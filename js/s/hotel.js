@@ -230,11 +230,15 @@
     return { pn: h.pn, nights: n, rooms: r, perRoom: per, total: per != null ? per * r : null };
   }
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  /** What stands in for a missing price: the star rating ("★4"), else "?" (same rule on cards and map pins). */
+  const noPriceLabel = (h) => (h?.stars ? `★${Math.round(h.stars)}` : "?");
+  const noPriceBubble = (h) => `<span class="ht-np${h?.stars ? "" : " unknown"}" data-testid="hotel-no-price-badge" title="${h?.stars ? `${Math.round(h.stars)}-star hotel, no price yet` : "No price or rating yet"}">${esc(noPriceLabel(h))}</span>`;
   /** "$180 /night per room" + "Total for 2 rooms · 2 nights: $720" */
   function priceHTML(h, stay, plan, { big, card } = {}) {
     const x = stayNums(h, stay, plan);
     if (x.pn == null && x.total == null) {
-      if (card) return `<div class="ht-price"><small class="s-muted" data-testid="hotel-no-price">No price yet · <a href="${esc(siteLinks(h, stay, plan).booking)}" target="_blank" rel="noopener" data-testid="hotel-check">check ↗</a></small></div>`;
+      // No price: the star rating in the price spot ("★4"), else an empty "?" bubble; plus a link to check the price.
+      if (card) return `<div class="ht-price">${noPriceBubble(h)}<small class="s-muted" data-testid="hotel-no-price"><a href="${esc(siteLinks(h, stay, plan).booking)}" target="_blank" rel="noopener" data-testid="hotel-check">Check price ↗</a></small></div>`;
       return `<div class="ht-price"><small class="s-muted">${big ? "No price yet" : "Price not listed"}</small></div>`;
     }
     // Bundled research (Chase Travel) also has a points price.
@@ -619,7 +623,7 @@
   function syncMap(stay, list, chosen) {
     if (!App.tripmap?.showHotels) return;
     const chosenId = chosen ? hid(chosen) : null;
-    const pin = (h) => ({ id: hid(h), name: h.name, lng: h.lng, lat: h.lat, label: h.pn != null ? U.money(Math.round(h.pn)) : "Hotel", img: (h.images || [])[0] || "",
+    const pin = (h) => ({ id: hid(h), name: h.name, lng: h.lng, lat: h.lat, label: h.pn != null ? U.money(Math.round(h.pn)) : noPriceLabel(h), priced: h.pn != null, img: (h.images || [])[0] || "",
       sub: [h.stars ? `${Math.round(h.stars)}★` : "", h.rating ? `${h.rating}` : ""].filter(Boolean).join(" · "), chosen: hid(h) === chosenId });
     const pins = list.filter(has).map(pin);
     if (chosen && has(chosen) && !pins.some((p) => p.chosen)) pins.unshift(pin(normHotel(chosen, stay, "own")));
